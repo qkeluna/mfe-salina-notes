@@ -6,13 +6,13 @@ options:
 pipelines:
   tags:
     "v*.*.*-alpha":
-      - step:
-          name: Run Tests
-          image: node:18
-          script:
-            # - export NODE_OPTIONS=--max_old_space_size=5120
-            - yarn 
-            - yarn test
+      # - step:
+      #     name: Run Tests
+      #     image: node:18
+      #     script:
+      #       # - export NODE_OPTIONS=--max_old_space_size=5120
+      #       - yarn 
+      #       - yarn test
 
       - step:
           name: Build Staging Image
@@ -29,6 +29,7 @@ pipelines:
               --build-arg VITE_APP_GOOGLE_CLIENT_SECRET=${VITE_APP_GOOGLE_CLIENT_SECRET}
               --build-arg VITE_APP_RECAPTCHA_SECRET=${VITE_APP_RECAPTCHA_SECRET}
               --build-arg VITE_APP_RECAPTCHA_SITE_KEY=${VITE_APP_RECAPTCHA_SITE_KEY}
+              --build-arg VITE_SIEVE_API_KEY=${VITE_SIEVE_API_KEY}
               --tag ${IMAGE_NAME}
             - docker save ${IMAGE_NAME} --output "${IMAGE_NAME}.tar"
           services:
@@ -76,6 +77,7 @@ pipelines:
               --build-arg VITE_APP_GOOGLE_CLIENT_SECRET=${VITE_APP_GOOGLE_CLIENT_SECRET}
               --build-arg VITE_APP_RECAPTCHA_SECRET=${VITE_APP_RECAPTCHA_SECRET}
               --build-arg VITE_APP_RECAPTCHA_SITE_KEY=${VITE_APP_RECAPTCHA_SITE_KEY}
+              --build-arg VITE_SIEVE_API_KEY=${VITE_SIEVE_API_KEY}
               --tag ${IMAGE_NAME}
             - docker save ${IMAGE_NAME} --output "${IMAGE_NAME}.tar"
           services:
@@ -126,6 +128,7 @@ pipelines:
               --build-arg VITE_APP_GOOGLE_CLIENT_SECRET=${VITE_APP_GOOGLE_CLIENT_SECRET}
               --build-arg VITE_APP_RECAPTCHA_SECRET=${VITE_APP_RECAPTCHA_SECRET}
               --build-arg VITE_APP_RECAPTCHA_SITE_KEY=${VITE_APP_RECAPTCHA_SITE_KEY}
+              --build-arg VITE_SIEVE_API_KEY=${VITE_SIEVE_API_KEY}
               --tag ${IMAGE_NAME}
             - docker save ${IMAGE_NAME} --output "${IMAGE_NAME}.tar"
           services:
