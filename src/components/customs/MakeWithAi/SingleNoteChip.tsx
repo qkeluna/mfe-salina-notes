@@ -8,7 +8,7 @@ import { ContextMenuItem } from '@/components/ui/context-menu';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+// import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 const SingleNoteChip = ({
   item,
@@ -36,7 +36,7 @@ const SingleNoteChip = ({
     'setShowChatroom',
     'setShowTranscriptWithCC',
   ]);
-  const { setShowVideo } = videoPlayerStore(['setShowVideo']);
+  //  const { setShowVideo } = videoPlayerStore(['setShowVideo']);
   const { setContent } = useMakeWithAiStore();
 
   //   const { folderIdPath } = useParams();
@@ -75,7 +75,7 @@ const SingleNoteChip = ({
               setShowNotes(true);
               setShowChatroom(false);
               setShowTranscriptWithCC(false);
-              setShowVideo(false);
+              //    setShowVideo(false);
               setContent(contents);
             }}
           >
@@ -115,7 +115,7 @@ const SingleNoteChip = ({
               setShowNotes(true);
               setShowChatroom(false);
               setShowTranscriptWithCC(false);
-              setShowVideo(false);
+              //      setShowVideo(false);
               setContent(contents);
             }}
           >
@@ -154,7 +154,7 @@ const SingleNoteChip = ({
             setShowNotes(true);
             setShowChatroom(false);
             setShowTranscriptWithCC(false);
-            setShowVideo(false);
+            //    setShowVideo(false);
             setContent(contents);
           }}
         >

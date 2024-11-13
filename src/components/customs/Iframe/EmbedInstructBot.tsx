@@ -31,7 +31,7 @@ const EmbedInstructBot = ({ agentDetails, userData }: Props) => {
   const inputs = useMemo(() => {
     if (Array.isArray(agentDetails?.prompt_variables)) {
       const combinedKeyValuePair = agentDetails?.prompt_variables.map(
-        (item) => ({
+        (item: any) => ({
           key: item.display_name,
           value: item.value,
           mode: item.mode,
@@ -62,7 +62,7 @@ const EmbedInstructBot = ({ agentDetails, userData }: Props) => {
             userData={userData}
             editableContentPrompts={agentDetails?.prompt}
             referenceFileIds={agentDetails?.reference_files.map(
-              (item) => item._id,
+              (item: any) => item._id,
             )}
             isEmbeded
             // agentId={agentDetails?._id!}

@@ -6,12 +6,11 @@ import { extractTimestampStart } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import '@/styles/CustomTable.css';
 
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+// import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { toast } from '@/components/ui/use-toast';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
 import { toastLang } from '@/lib/lang/toastLang';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import useMoveTime from './useMoveTime';
 
 interface Props {
   id?: any;
@@ -198,12 +197,11 @@ export const markDownElements: any = ({
     },
     a: ({ children, ...props }: ChildrenProps) => {
       const { href } = props;
-      const { jumpTime } = useMoveTime();
-      const { setIsVideoPlaying, setShowPip, showVideo } = videoPlayerStore([
+      /*   const { setIsVideoPlaying, setShowPip, showVideo } = videoPlayerStore([
         'setIsVideoPlaying',
         'setShowPip',
         'showVideo',
-      ]);
+      ]); */
       const { setShowPdfViewer, setActivePdfID, activePdfID } = useMainStore([
         'setShowPdfViewer',
         'setActivePdfID',
@@ -211,7 +209,7 @@ export const markDownElements: any = ({
       ]);
       const { getURL } = bebotUploadService();
 
-      if (href?.includes('salina') && !href?.includes('bebot')) {
+      /*  if (href?.includes('salina') && !href?.includes('bebot')) {
         const timeStart = extractTimestampStart([href]);
         return (
           <div
@@ -220,7 +218,7 @@ export const markDownElements: any = ({
             )}
             id="footnote-video"
             onMouseDown={() => {
-              setIsVideoPlaying(false);
+              //    setIsVideoPlaying(false);
               // setVideoPlayer({
               //   ...videoPlayer,
               //   videoIsPlaying: false,
@@ -238,7 +236,7 @@ export const markDownElements: any = ({
 
               setTimeout(() => {
                 if (showVideo === true) {
-                  setShowPip(false);
+              //    setShowPip(false);
                 } else {
                   setShowPip(true);
                 }
@@ -247,8 +245,6 @@ export const markDownElements: any = ({
                 //   ...videoPlayer,
                 //   videoIsPlaying: true,
                 // });
-
-                jumpTime({ time: Number(timeStart[0]), playVideo: true });
               }, 100);
             }}
             {...props}
@@ -257,7 +253,7 @@ export const markDownElements: any = ({
           </div>
         );
       }
-
+*/
       if (href?.includes('bebot')) {
         const handleReferenceClick = async (url: string) => {
           const documentId = new URLSearchParams(new URL(url).search).get(
@@ -292,7 +288,7 @@ export const markDownElements: any = ({
             });
           }
 
-          setShowPip(false);
+          //  setShowPip(false);
           setShowPdfViewer(true);
         };
 
@@ -301,7 +297,7 @@ export const markDownElements: any = ({
             <div
               className="text-[#27286D] w-fit ml-1.5  flex items-center justify-center hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full"
               onMouseDown={() => {
-                setIsVideoPlaying(false);
+                //     setIsVideoPlaying(false);
                 // setVideoPlayer({
                 //   ...videoPlayer,
                 //   videoIsPlaying: false,

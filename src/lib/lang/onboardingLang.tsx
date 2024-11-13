@@ -2,7 +2,6 @@
 
 import {
   AddWithCircle,
-  Like,
   Rocket,
   PartyPopper,
   MovieCamera,
@@ -140,7 +139,6 @@ export const ONBOARDING = {
         avatarIcon: <AddWithCircle width="3rem" height="3rem" />,
         addIcon: <AddWithCircle width="2rem" height="2rem" />,
         rocketIcon: <Rocket width="1.5rem" />,
-        LikeIcon: <Like className="w-[1.5rem]" />,
         checked: false,
       },
       {
@@ -151,7 +149,6 @@ export const ONBOARDING = {
         avatarIcon: <AddWithCircle width="3rem" height="3rem" />,
         addIcon: <AddWithCircle width="2rem" height="2rem" />,
         rocketIcon: <Rocket className="w-full" />,
-        LikeIcon: <Like className="w-full" />,
         checked: false,
       },
       {
@@ -161,7 +158,6 @@ export const ONBOARDING = {
         avatarIcon: <AddWithCircle width="3rem" height="3rem" />,
         addIcon: <AddWithCircle width="2rem" height="2rem" />,
         rocketIcon: <Rocket width="1.5rem" />,
-        LikeIcon: <Like className="w-[1.5rem]" />,
         checked: false,
       },
       {
@@ -172,7 +168,6 @@ export const ONBOARDING = {
         avatarIcon: <AddWithCircle width="3rem" height="3rem" />,
         addIcon: <AddWithCircle width="2rem" height="2rem" />,
         rocketIcon: <Rocket width="1.5rem" />,
-        LikeIcon: <Like className="w-[1.5rem]" />,
         checked: false,
       },
     ],

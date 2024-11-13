@@ -23,7 +23,7 @@ export const useFolderService = () => {
       url: BEBOT.FOLDER.CREATE,
       data: formData,
       headers: {
-        'Content-Type': 'multipart/form-data', 
+        'Content-Type': 'multipart/form-data',
       },
     });
     return response.data;

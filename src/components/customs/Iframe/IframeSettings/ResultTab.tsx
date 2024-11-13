@@ -5,7 +5,7 @@ import { useChatBotResponseStore } from '@/zustand/stores/chatBotResponse';
 import { useScrollToBottom } from '@/hooks/useScrollToBottom';
 import { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
-import LazyLoader from '../../LazyLoader/LazyLoader';
+// import LazyLoader from '../../LazyLoader/LazyLoader';
 
 type Props = {
   isEmbeded?: boolean;
@@ -29,12 +29,6 @@ const ResultTab = ({ isEmbeded }: Props) => {
         isEmbeded && ' h-[calc(100svh-3.5rem)]',
       )}
     >
-      {botResponse.isFetching && (
-        <div>
-          <LazyLoader parentClassName="bg-transparent" />
-        </div>
-      )}
-
       {!botResponse.isFetching && (
         <p className="break-words rounded-md w-fit max-w-[95%]">
           <ReactMarkdown

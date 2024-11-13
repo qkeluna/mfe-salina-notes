@@ -2,7 +2,6 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { Button } from '@/components/ui';
-import { updateUserDetailService } from '@/dataServices/auth/updateUserDetails';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
 import React from 'react';
 import { TooltipRenderProps } from 'react-joyride';
@@ -60,8 +59,6 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
   closeProps,
 }) => {
   const { setStepIndex, setActiveNavLink } = useOnboardingStore();
-  const { updateUserDetails } = updateUserDetailService();
-  const { mutateAsync: userDetailsMutation } = useMutation(updateUserDetails);
   return (
     <div {...tooltipProps} className="bg-white rounded-lg shadow-lg w-[490px]">
       <img
@@ -98,12 +95,7 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
               >
                 Start over
               </Button>
-              <div
-                className="w-full"
-                onClick={() =>
-                  userDetailsMutation({ salina_walkthrough: true })
-                }
-              >
+              <div className="w-full">
                 <Button {...closeProps} variant="default" className="w-full">
                   End
                 </Button>
@@ -111,11 +103,7 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
             </>
           ) : (
             <>
-              <div
-                onClick={() =>
-                  userDetailsMutation({ salina_walkthrough: true })
-                }
-              >
+              <div>
                 <Button {...skipProps} variant="outline">
                   Skip
                 </Button>
@@ -131,3 +119,5 @@ export const GenericStep: React.FC<TooltipRenderProps> = ({
     </div>
   );
 };
+
+// mmh

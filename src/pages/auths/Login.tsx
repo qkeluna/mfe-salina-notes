@@ -5,17 +5,15 @@
 /* eslint-disable no-unsafe-optional-chaining */
 /* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable import/no-extraneous-dependencies */
-import { Divider } from '@/components/customs/Divider/Divider';
+// import { Divider } from '@/components/customs/Divider/Divider';
 import Heading from '@/components/customs/Typography/Heading';
 import SubHeading from '@/components/customs/Typography/SubHeading';
-import Password from '@/components/customs/formFields/Password';
 import ValidationError from '@/components/customs/formFields/ValidationError';
-import { Button, Checkbox, Input } from '@/components/ui';
+import { Button } from '@/components/ui';
 import { useTheme } from '@/components/ui/theme-provider';
 import { useToast } from '@/components/ui/use-toast';
 import { googleService } from '@/dataServices/auth/google';
 import { loginService } from '@/dataServices/auth/login';
-import { registerService } from '@/dataServices/auth/register';
 import {
   extractServerErrorMessage,
   isObjectTrue,
@@ -41,7 +39,6 @@ import _ from 'lodash';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation } from 'react-query';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import Register from './Register';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -77,10 +74,6 @@ const Login = () => {
   const { data: googleUserInfo, remove: removeGoogleUserInfo } = getProfile(
     googleUserAccessToken,
   );
-
-  // register if google profile does not exist
-  const { mutateAsync: registerMutateAsync, isLoading: isRegisterLoading } =
-    useMutation(registerService);
 
   const clearTemporaryStorage = () => {
     localStorage.clear();
@@ -257,27 +250,6 @@ const Login = () => {
       app_source: COMMON.APP_SOURCE,
     };
 
-    registerMutateAsync(payload, {
-      onSuccess: () => {
-        if (googleUserInfo?.id) {
-          handleOnLoginWithGoogle(googleUserInfo.id);
-        }
-      },
-      onError: (error: any) => {
-        if (error instanceof AxiosError) {
-          toast({
-            variant: 'destructive',
-            title: toastLang.error,
-            description: error
-              ? (error as any).response?.data?.server_response
-              : errorLang.googleError,
-          });
-          setGoogleUserAccessToken(undefined);
-          removeGoogleUserInfo();
-        }
-      },
-    });
-
     // try {
     //   await registerMutateAsync(payload);
     //   if (googleUserInfo?.id) {
@@ -355,13 +327,6 @@ const Login = () => {
 
       <form ref={formRef} onChange={debounceHandler} onSubmit={handleLogin}>
         <div className="w-full mb-4">
-          <Input
-            className="bg-input-and-foreground-main text-text-paragraph"
-            id="email"
-            name="email"
-            placeholder={authLang.placeholders.userEmail}
-            type="text"
-          />
           <ValidationError
             errorText={errorLang.email}
             value={formRef?.current?.email?.value}
@@ -369,22 +334,9 @@ const Login = () => {
             inputName={authLang.placeholders.email.toLowerCase()}
           />
         </div>
-        <Password name="password" className="mb-4" />
         {/* remember */}
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <Checkbox
-              className="rounded-sm border border-solid border-[#E5E7EB]"
-              name="remember"
-              id="remember"
-              checked={isChecked}
-              onCheckedChange={(checked) => {
-                setChecked(checked as boolean);
-                if (!checked) {
-                  ls.remove('savedDetails');
-                }
-              }}
-            />
             <label
               htmlFor="remember"
               className="text-sm text-text-paragraph font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
@@ -439,7 +391,6 @@ const Login = () => {
       <Button
         id="login-button-google"
         variant="outline"
-        disabled={isRegisterLoading || isLoading}
         className={cn(
           'w-full px-4 py-1 h-8 mb-1 mt-3 border border-solid border-stroke-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph/80',
           // window.location.href.includes('ai-beta') && 'hidden',
@@ -454,31 +405,7 @@ const Login = () => {
 
       {/* {!window.location.href.includes('ai-beta') && <Divider label="OR" />} */}
 
-      <Divider label="OR" />
-
-      <Button
-        id="register-button-login"
-        variant="outline"
-        className={cn(
-          'w-full px-4 py-1 h-8 font-semibold text-sm mt-3 bg-text-main hover:bg-text-main/80 text-background-main',
-          // window.location.href.includes('ai-beta') && 'hidden',
-          theme === 'light' &&
-            'bg-transparent hover:bg-hover-main text-text-paragraph',
-        )}
-        onClick={() => {
-          if (isShared) {
-            setModalConfig({
-              modalOpen: true,
-              modalChildren: <Register />,
-              modalClass: 'w-[min(90%,26rem)] overflow flex justify-center',
-            });
-          } else {
-            navigate(`${AUTH_ROUTES.REGISTER}`);
-          }
-        }}
-      >
-        {authLang.login.create}
-      </Button>
+      {/* <Divider label="OR" /> */}
     </div>
   );
 };

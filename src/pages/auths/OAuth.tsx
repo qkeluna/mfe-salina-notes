@@ -10,7 +10,6 @@ import { Button, Input } from '@/components/ui';
 import { useToast } from '@/components/ui/use-toast';
 import { googleService } from '@/dataServices/auth/google';
 import { loginService } from '@/dataServices/auth/login';
-import { registerService } from '@/dataServices/auth/register';
 import { ellipseText } from '@/lib/helpers/ellipseText';
 import { isObjectTrue } from '@/lib/helpers/stringHelpers';
 import { authLang } from '@/lib/lang/authLang';
@@ -35,9 +34,6 @@ const OAuth = () => {
     email: false,
     password: false,
   });
-
-  const { mutateAsync: registerMutateAsync, isLoading: isRegisterLoading } =
-    useMutation(registerService);
 
   // google auth
   const { getProfile } = googleService();
@@ -129,26 +125,6 @@ const OAuth = () => {
       google_access_token: googleUserAccessToken,
       app_source: COMMON.APP_SOURCE,
     };
-
-    registerMutateAsync(payload, {
-      onSuccess: () => {
-        if (googleUserInfo?.id) {
-          handleOnLoginWithGoogle(googleUserInfo.id);
-        }
-      },
-      onError: (error: any) => {
-        if (error instanceof AxiosError) {
-          toast({
-            variant: 'destructive',
-            title: toastLang.error,
-            description: error
-              ? (error as any).response?.data?.server_response
-              : errorLang.googleError,
-          });
-          setGoogleUserAccessToken(undefined);
-        }
-      },
-    });
   };
 
   const handleLogin = async (e: any) => {
@@ -231,7 +207,6 @@ const OAuth = () => {
       <Button
         id="login-button-google-oauth"
         variant="outline"
-        disabled={isRegisterLoading || isLoading}
         className="w-full px-4 py-1 h-8 mb-1"
         onClick={() => handleOnSignInWithGoogle()}
       >

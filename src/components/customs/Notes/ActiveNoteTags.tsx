@@ -15,7 +15,8 @@ import TagsModal from './TagsModal';
 import AddEditTagsModal from './AddEditTagsModal';
 import NoteTagsItem from './NoteTagsItem';
 
-const ActiveNoteTags = () => {
+// eslint-disable-next-line react/prop-types
+const ActiveNoteTags = ({ newTitle, currentContent }: any) => {
   const { selectedNote, setSelectedNote, isTagsModalOpen, setIsTagsModalOpen } =
     useNotesStore();
   const { updateNote, getNotes } = useNotes();
@@ -158,7 +159,6 @@ const ActiveNoteTags = () => {
           close={setIsTagsModalOpen}
         />
       )}
-
       {isTagAction && (
         <AddEditTagsModal
           close={setIsTagAction}
@@ -166,6 +166,8 @@ const ActiveNoteTags = () => {
           tagValue={tagValue}
           editIndex={editIndex}
           setEditIndex={setEditIndex}
+          newTitle={newTitle} // Pass newTitle
+          currentContent={currentContent} // Pass currentContent
         />
       )}
     </div>

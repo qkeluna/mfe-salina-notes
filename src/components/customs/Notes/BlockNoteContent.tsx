@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable react/no-unstable-nested-components */
 /* eslint-disable react/no-danger */
@@ -22,9 +23,12 @@ const BlockNoteContent = ({
   // contentArray,
   // setEditedContentArray,
   selectedNoteContent,
+  selectedNote,
   // editedContentArray,
   handleSave,
   pathname,
+  handleContentChange,
+  selectedNoteTitle,
 }: any) => {
   const { isTagsModalOpen, setCurrentNote } = useNotesStore();
   const editor = useCreateBlockNote();
@@ -90,14 +94,9 @@ const BlockNoteContent = ({
       return;
     }
 
-    // const formattedDoc = JSON.stringify(editor.document);
-    // const html = await editor.blocksToHTMLLossy(editor.document);
-
-    // // console.log(html);
-    // handleSave(html, 'content');
     const html = await editor.blocksToHTMLLossy(editor.document);
     if (html !== lastSavedContentRef.current) {
-      handleSave(html, 'content');
+      handleSave(selectedNoteTitle || '', html);
       lastSavedContentRef.current = html;
     }
   };
@@ -105,6 +104,7 @@ const BlockNoteContent = ({
   const onChange = async () => {
     const html = await editor.blocksToHTMLLossy(editor.document);
     setCurrentNote(html);
+    handleContentChange(html);
   };
 
   const modalFloaterChecker = () => {

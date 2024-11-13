@@ -22,6 +22,8 @@ const AddEditTagsModal = ({
   close,
   editIndex,
   setEditIndex,
+  newTitle, // Accept newTitle
+  currentContent, // Accept currentContent
 }: any) => {
   //   const [tagValue, setTagValue] = useState<string | undefined>('');
   const { selectedNote, setSelectedNote } = useNotesStore();
@@ -38,6 +40,9 @@ const AddEditTagsModal = ({
   const handleFetchCurrentNote = () => {
     const payload: any = { _id: selectedNote?._id };
     if (folderIdPath) {
+      console.log('Edited Tag');
+      console.log(newTitle);
+      console.log(currentContent);
       payload.append('folder_id', folderIdPath);
     }
 
@@ -60,9 +65,17 @@ const AddEditTagsModal = ({
           if (i === editIndex) return tagValue;
           return item;
         });
-
+        console.log('Edited Tag');
+        console.log(newTitle);
+        console.log(currentContent);
         updateNoteMutation(
-          { ...selectedNote, tags: newFilteredTags },
+          {
+            ...selectedNote,
+            tags: newFilteredTags,
+            title: newTitle, // Include newTitle
+            content: currentContent, // Include currentContent
+          },
+
           {
             onSuccess: () => {
               // setSelectedNote(selectedNote);
@@ -93,7 +106,12 @@ const AddEditTagsModal = ({
           });
         }
         updateNoteMutation(
-          { ...selectedNote, tags: newFilteredTags },
+          {
+            ...selectedNote,
+            tags: newFilteredTags,
+            title: newTitle, // Include newTitle
+            content: currentContent, // Include currentContent
+          },
           {
             onSuccess: () => {
               // setSelectedNote(selectedNote);

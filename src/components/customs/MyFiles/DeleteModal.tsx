@@ -15,7 +15,7 @@ import { useFolderStore } from '@/zustand/stores/folderStore';
 
 import { useFileServices } from '@/dataServices/bebot/getFiles';
 import { IUpdateFolderRequestPayload } from '@/lib/typings/IBebotFolder';
-//import { useAgentListStore } from '@/zustand/stores/agentStore';
+// import { useAgentListStore } from '@/zustand/stores/agentStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useEffect, useRef } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
@@ -27,7 +27,7 @@ const DeleteModal = () => {
   const navigate = useNavigate();
   const { folder, resetFolder } = useFolderStore();
   const { singleFile, resetSingleFile } = useFileStore();
- // const { agentId, botName } = useAgentListStore(['agentId', 'botName']);
+  // const { agentId, botName } = useAgentListStore(['agentId', 'botName']);
 
   const { folderIdPath } = useParams();
   const { pathname } = useLocation();
@@ -111,7 +111,6 @@ const DeleteModal = () => {
       };
     }
 
-
     try {
       if (!payload) return;
       await mutateFolder(payload);
@@ -166,12 +165,12 @@ const DeleteModal = () => {
       };
     }
 
-  /*  if (folder.method === 'remove') {
+    /*  if (folder.method === 'remove') {
       return {
         action: `Remove from folder (${singleFile.fileName}${botName})`,
         title: `${singleFile.fileName}${botName}`,
       };
-    }*/
+    } */
 
     return {
       action: '',

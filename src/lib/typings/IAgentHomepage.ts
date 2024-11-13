@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import {
   agentHomepageRequestSchema,
   agentHomepageResponseSchema,
@@ -9,7 +10,6 @@ import {
   agentsFilter,
   agentsSort,
 } from '@/schema/agent';
-import { z } from 'zod';
 
 export type IAgent = z.infer<typeof agentSchema>;
 

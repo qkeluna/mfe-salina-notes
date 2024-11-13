@@ -10,7 +10,7 @@ import SalinaLogo from '@/assets/icons/SalinaLogo';
 import Logo from '@/assets/New_Salina_WebP.webp';
 import NotificationBanner from '@/components/customs/Banner/NotificationBanner';
 import NavigationBar from '@/components/customs/Navigation/NavigationBar';
-import PictureInPicture from '@/components/customs/PIP/PictureInPicture';
+// import PictureInPicture from '@/components/customs/PIP/PictureInPicture';
 import Sidebar from '@/components/customs/Sidebar/Sidebar';
 import Timer from '@/components/customs/Timer/Timer';
 import { Button } from '@/components/ui';
@@ -32,7 +32,7 @@ import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import '@/styles/scrollbar.css';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+// import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
@@ -68,7 +68,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
     'isInactiveModalOpen',
     'setIsInactiveModalOpen',
   ]);
-  const { showPip } = videoPlayerStore(['showPip']);
+  // const { showPip } = videoPlayerStore(['showPip']);
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const { theme } = useTheme();
 
@@ -130,8 +130,6 @@ const MainpageLayout = ({ className, children }: ILayout) => {
           )}
         >
           {/* Navigation section */}
-          {(isLearn || isInVideoChat || isInChatPage || isTranscription) &&
-            showPip && <PictureInPicture parentRef={parentRef} />}
 
           <div>
             <NotificationBanner />
@@ -170,7 +168,6 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                 onClick={() => {
                   resetMainStore();
                   reset();
-                  resetChatWithVideo();
                   resetChatroom();
                   resetFiles();
                   setIsVideoAttaching(false);

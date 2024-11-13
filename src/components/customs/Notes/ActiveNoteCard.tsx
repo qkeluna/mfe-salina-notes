@@ -62,7 +62,13 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [editedContentArray, setEditedContentArray] = useState();
   const [isSaving, setIsSaving] = useState(false);
+  const [currentContent, setCurrentContent] = useState(
+    selectedNote?.content || '',
+  );
 
+  const handleContentChange = (newContent: string) => {
+    setCurrentContent(newContent);
+  };
   const getSortTitle = () => {
     const item = sessionStorage.getItem('sort-params');
     if (item) {
@@ -120,7 +126,6 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
         setNewTitle(res.data[0].title);
         setNewContent(res.data[0].content);
         setIsLoading(false);
-
         if (isSaving) {
           setContent('');
         }
@@ -160,37 +165,32 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     }
   };
 
-  const handleSave = (text: string, type: 'title' | 'content') => {
-    // console.log(text, type);
+  const handleSave = (newTitle: string, currentContent: string) => {
     setIsSaving(true);
+    console.log(`${currentContent} - new ${newTitle}`);
+    console.log(`${selectedNote?.title} - selected ${selectedNote?.content}`);
+    const payload = {
+      ...selectedNote,
+      title: newTitle !== selectedNote?.title ? newTitle : selectedNote?.title,
+      content:
+        currentContent !== selectedNote?.content
+          ? currentContent
+          : selectedNote?.content,
+    };
 
-    let payload;
-
-    if (type === 'title') {
-      if (text === selectedNote?.title) {
-        return;
-      }
-      payload = { ...selectedNote, title: text };
-    } else {
-      if (text === selectedNote?.content) {
-        return;
-      }
-      payload = { ...selectedNote, content: text };
+    if (
+      payload.title === selectedNote?.title &&
+      payload.content === selectedNote?.content
+    ) {
+      return;
     }
+
     setIsProcessing(true);
     updateNoteMutation(payload, {
       onSuccess: () => {
-        if (type === 'title') {
-          setNewTitle(text);
-        } else {
-          setNewContent(text);
-          setTimeout(() => {
-            setIsProcessing(false);
-          }, 2000);
-        }
-        // setTimeout(() => {
-        //   handleFetchNotes();
-        // }, 3000);
+        setNewTitle(payload.title);
+        setNewContent(payload.content);
+        setIsProcessing(false);
       },
       onError: (err) => {
         if (err.response.data.server_response.includes("Note doesn't exist.")) {
@@ -261,7 +261,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
         <ActiveNoteCardSkeleton />
       ) : (
         <>
-          <div className="flex flex-col items-end">
+          <div className="flex flex-col items-end pr-20">
             <div
               className={cn(
                 'hover:cursor-pointer hover:bg-hover-main',
@@ -304,7 +304,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                     ? e.target.innerHTML
                     : 'Untitled Note';
                 if (title !== lastSavedTitleRef.current) {
-                  handleSave(title, 'title');
+                  handleSave(title, currentContent || '');
                   lastSavedTitleRef.current = title;
                 }
                 setIsEdit(false);
@@ -323,7 +323,10 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               </div>
             )}
 
-            <ActiveNoteTags />
+            <ActiveNoteTags
+              newTitle={NewTitle}
+              currentContent={currentContent}
+            />
           </div>
 
           <div className="flex items-center justify-center mt-4 mb-4">
@@ -342,42 +345,6 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
           </div>
           <div className="flex w-full justify-center">
             <div className="font-[500] w-full max-w-[700px]">
-              {/* <span className="text-[14px] text-left  font-bold">
-            {selectedNote?.content.split('***')}
-          </span> */}
-              {/* <div
-                contentEditable={isContentEdit}
-                className={`${
-                  isContentEdit ? 'px-0 ' : 'px-0 '
-                } max-w-[700px] text-justify`}
-                dangerouslySetInnerHTML={{
-                  __html:
-                    selectedNote?.content
-                      ?.replace(/<div>|<\/div>/g, '')
-                      .replace('***', '') || 'NO CONTENT',
-                }}
-                onClick={() => setIsContentEdit(true)}
-                onInput={(e) => {
-                  const content = e.target as HTMLDivElement;
-
-                  setNewContent(content.innerHTML);
-                }}
-                onBlur={(e) => handleSave(e.target.innerHTML, 'content')}
-              /> */}
-
-              {/* {contentArray !== null && (
-                <ActiveNoteContent
-                  contentArray={contentArray}
-                  setContentArray={setContentArray}
-                  draggable={draggable}
-                  setDraggable={setDraggable}
-                  isContentEdit={isContentEdit}
-                  handleCreateNewContent={handleCreateNewContent}
-                  setIsContentEdit={setIsContentEdit}
-                  handleSaveEdited={handleSaveEdited}
-                />
-              )} */}
-
               {contentArray !== null && (
                 <BlockNoteContent
                   key={selectedNote?.content}
@@ -387,6 +354,8 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                   editedContentArray={editedContentArray}
                   handleSave={handleSave}
                   pathname={pathname}
+                  handleContentChange={handleContentChange}
+                  selectedNoteTitle={NewTitle}
                 />
               )}
               {!contentArray && (

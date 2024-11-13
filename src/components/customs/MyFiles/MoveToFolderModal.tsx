@@ -20,7 +20,6 @@ import {
 } from '@/lib/typings/IBebotFolder';
 // import { useSearchParams } from 'react-router-dom';
 import { SortFolder } from '@/lib/constants';
-//import { useAgentListStore } from '@/zustand/stores/agentStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { useLocation } from 'react-router-dom';
 import SortData from '../Agents/DropdownSort/SortData';
@@ -51,7 +50,6 @@ const MoveToFolderModal = ({
   // const [isCreatingFolder, setIsCreatingFolder] = useState(false);
 
   const { singleFile, resetSingleFile } = useFileStore();
-  //const { agentId } = useAgentListStore(['agentId']);
   // const { folder } = useFolderStore();
   const { selectedNoteToMove } = useNotesStore();
   const { pathname } = useLocation();
@@ -119,14 +117,14 @@ const MoveToFolderModal = ({
       };
     }
 
- /*   if (folderIdPath && agentId) {
+    /*   if (folderIdPath && agentId) {
       payload = {
         method: 'move',
         folder_id: folderIdPath,
         agents_id: [agentId],
         new_folder_id: selectedFolder,
       };
-    }*/
+    } */
 
     if (folderIdPath && selectedNoteToMove) {
       payload = {
@@ -137,21 +135,21 @@ const MoveToFolderModal = ({
       };
     }
 
- /*   if (!folderIdPath && !agentId && !selectedNoteToMove) {
+    /*   if (!folderIdPath && !agentId && !selectedNoteToMove) {
       payload = {
         method: 'add',
         folder_id: selectedFolder,
         file_ids: [singleFile.fileId],
       };
-    }*/
+    } */
 
-  /*  if (!folderIdPath && agentId) {
+    /*  if (!folderIdPath && agentId) {
       payload = {
         method: 'add',
         folder_id: selectedFolder,
         agents_id: [agentId],
       };
-    }*/
+    } */
     if (!folderIdPath && selectedNoteToMove) {
       payload = {
         method: 'add',

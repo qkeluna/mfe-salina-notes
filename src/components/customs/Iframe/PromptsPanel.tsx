@@ -11,7 +11,7 @@ import { useSearchParams } from 'react-router-dom';
 import useInstructBotStore from '@/zustand/stores/instructBotStore';
 import { generateInstructbotPayload } from '@/lib/helpers/stringHelpers';
 import useInstructBotFileStore from '@/zustand/stores/instructBotFileStore';
-//import InstructBotObjectives from '../ChatAgent/InstructBot/InstructBotObjectives';
+// import InstructBotObjectives from '../ChatAgent/InstructBot/InstructBotObjectives';
 
 type Props = {
   prompts: any;
@@ -109,7 +109,10 @@ const PromptsPanel = ({
     formData.append('access_token', userData?.token as string);
     formData.append('user_id', userData?._id!);
 
-    xhr.open('POST', BUBOY.AGENTS.LLM.TEST_PROMPT);
+    // eslint-disable-next-line no-lone-blocks
+    {
+      /* xhr.open('POST', BUBOY.AGENTS.LLM.TEST_PROMPT); */
+    }
     setBotResponse({
       isTyping: true,
       isFetching: true,

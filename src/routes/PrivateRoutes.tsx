@@ -6,7 +6,6 @@ import NotesFileView from '@/components/customs/Notes/NotesFileView';
 import WithActiveNote from '@/components/customs/Notes/WithActiveNote';
 import Notes from '@/pages/mainpages/Notes';
 
-
 const PrivateRoutes = () => {
   return (
     <MainpageLayout>

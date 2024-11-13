@@ -50,7 +50,7 @@ const EmbedChatBar = ({ agentPrompt }: Props) => {
     formData.append('access_token', accessTokenFromParams!);
     formData.append('user_id', user?._id);
 
-    xhr.open('POST', BUBOY.AGENTS.LLM.TEST_PROMPT);
+    // xhr.open('POST', BUBOY.AGENTS.LLM.TEST_PROMPT);
     // setBot((prev: any) => ({
     //   ...prev,
     //   isTyping: true,

@@ -2,7 +2,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { markDownElements } from '@/hooks/useMarkDown';
 import Logo from '@/assets/New Salina Favicon.svg';
-import LazyLoader from '../LazyLoader/LazyLoader';
+// import LazyLoader from '../LazyLoader/LazyLoader';
 
 type Props = {
   avatarUrl: string;
@@ -36,9 +36,6 @@ const BotChat = ({
         </p>
       </div>
       <div className="">
-        {!isHistory && isFetching && (
-          <LazyLoader parentClassName="bg-transparent" />
-        )}
         {!isFetching && (
           <p className="bg-[#F2F2F2] break-words rounded-md px-2 py-2 w-fit max-w-[90%]">
             <ReactMarkdown
