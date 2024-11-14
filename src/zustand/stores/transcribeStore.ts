@@ -6,17 +6,17 @@ import {
 // import { create } from 'zustand';
 
 import { SetState, create } from 'zustand';
-import { IWordSegments } from './videoStore';
+// import { IWordSegments } from './videoStore';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 
-export type TranscriptWordProps = IWordSegments;
+// export type TranscriptWordProps = IWordSegments;
 
 export type SegmentWordProps = {
   segment_idx: number;
   timestamp_end: string;
   timestamp_start: string;
   timestamp_text: string;
-  words: TranscriptWordProps[];
+  // words: TranscriptWordProps[];
 };
 
 export type TranscriptItem = {
@@ -30,7 +30,7 @@ export type TranscriptItem = {
   timestamp_text: string;
   timestamp_wpm: number;
   timestamp_wps: number;
-  words: TranscriptWordProps[];
+  // words: TranscriptWordProps[];
 };
 
 export type EditInfo = {
@@ -71,8 +71,8 @@ interface TranscribeState {
   setVideoLink: (value: string) => void;
   setProcessId: (processId: string | undefined) => void;
 
-  wordTranscriptDetails: TranscriptWordProps[];
-  setWordTranscriptDetails: (response: TranscriptWordProps[]) => void;
+  // wordTranscriptDetails: TranscriptWordProps[];
+  // setWordTranscriptDetails: (response: TranscriptWordProps[]) => void;
 
   isHighlightedText: boolean;
   setIsHighlightedText: (response: boolean) => void;
@@ -151,8 +151,6 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   setProcessId: (processId: string | undefined) => set({ processId }),
 
   wordTranscriptDetails: [],
-  setWordTranscriptDetails: (response: TranscriptWordProps[]) =>
-    set({ wordTranscriptDetails: response }),
 
   isHighlightedText: false,
   setIsHighlightedText: (response: boolean) =>

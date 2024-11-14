@@ -34,7 +34,6 @@ import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { PlusIcon } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import ChatIconSection from '../Learn/ChatIconSection';
 import ListItem from '../ListItem/ListItem';
 
 type Props = {
@@ -250,11 +249,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
       </a>
       {/* </Link> */}
       <div className="flex items-center justify-end">
-        {isInChat && (
-          <div className="mr-8">
-            <ChatIconSection />
-          </div>
-        )}
+        {isInChat && <div className="mr-8" />}
 
         <div className="flex items-center gap-2">
           <Button

@@ -24,7 +24,6 @@ import {
 import { useAppEvents } from '@/zustand/stores/AppEvents';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
-import { useChatWithVideo } from '@/zustand/stores/chatWithVideo';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -44,7 +43,6 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
     'setActivePdfID',
   ]);
   const { reset } = useAppEvents(['reset']);
-  const { resetChatWithVideo } = useChatWithVideo();
   const { setIsVideoAttaching } = useChatStore(['setIsVideoAttaching']);
   const { reset: resetChatroom } = useChatroomStore();
   const { resetValues: resetFiles } = useFileStore();
@@ -58,7 +56,6 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         resetChatroom();
         resetFiles();
         reset();
-        resetChatWithVideo();
         setIsVideoAttaching(false);
         navigate(MAIN_ROUTES.CHAT_HOMEPAGE);
         setShowPdfViewer(false);
@@ -77,7 +74,6 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         resetChatroom();
         resetFiles();
         reset();
-        resetChatWithVideo();
         setIsVideoAttaching(false);
         navigate(MAIN_ROUTES.FILES);
         setShowPdfViewer(false);
@@ -95,7 +91,6 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         resetChatroom();
         resetFiles();
         reset();
-        resetChatWithVideo();
         setIsVideoAttaching(false);
         setShowPdfViewer(false);
         setActivePdfID(undefined);
@@ -112,7 +107,6 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         resetChatroom();
         resetFiles();
         reset();
-        resetChatWithVideo();
         setIsVideoAttaching(false);
         setShowPdfViewer(false);
         setActivePdfID(undefined);

@@ -3,7 +3,6 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable consistent-return */
 // import DocLoader from '@/assets/lottie-files/lottie-doc-loader.json';
-// import { FileUpload, Link } from '@/components/customs/ChatWithVideo';
 import { useFileServices } from '@/dataServices/bebot/getFiles';
 import { GetFilesPayload } from '@/lib/typings/IFile';
 import { cn } from '@/lib/utils';

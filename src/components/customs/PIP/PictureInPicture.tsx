@@ -1,10 +1,10 @@
 import { cn } from '@/lib/utils';
 import { motion, useDragControls } from 'framer-motion';
 import { uploadFileTypeChecker } from '@/lib/helpers/stringHelpers';
-import { useVideoStore } from '@/zustand/stores/videoStore';
+// import { useVideoStore } from '@/zustand/stores/videoStore';
 import { Button } from '@/components/ui';
 import { Drag, PictureInPictureExit } from '@/assets/icons';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+// import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
@@ -17,17 +17,17 @@ type Props = {
 
 const PictureInPicture = ({ parentRef }: Props) => {
   const { theme } = useTheme();
-  const { transcodedData } = useVideoStore(['transcodedData']);
+  //  const { transcodedData } = useVideoStore(['transcodedData']);
   const { modalConfig, isInactiveModalOpen, share } = useMainStore([
     'modalConfig',
     'isInactiveModalOpen',
     'share',
   ]);
   const dragControls = useDragControls();
-  const { setShowPip, setShowVideo } = videoPlayerStore([
+  /* const { setShowPip, setShowVideo } = videoPlayerStore([
     'setShowPip',
     'setShowVideo',
-  ]);
+  ]); */
   const { setShowChatroom, setShowNotes, setShowTranscriptWithCC } =
     transcribeStore([
       'setShowChatroom',
@@ -54,8 +54,6 @@ const PictureInPicture = ({ parentRef }: Props) => {
       dragMomentum={false}
       className={cn(
         'absolute z-[999] bg-black rounded-md min-w-[24rem] aspect-video group bottom-5 right-5 border border-stroke-card',
-        uploadFileTypeChecker(transcodedData.file_name) === 'audio' &&
-          'bg-white shadow-2xl',
         theme !== 'light' && 'bg-black',
         // (isLearn || isInVideoChat || isInChatPage) && videoLink && 'block',
         (modalConfig.modalOpen ||
@@ -80,8 +78,8 @@ const PictureInPicture = ({ parentRef }: Props) => {
           id="video-controller-for-exit-PIP"
           onClick={() => {
             // setVideoPlayer({ ...videoPlayer, videoIsPlaying: false });
-            setShowVideo(true);
-            setShowPip(false);
+            //    setShowVideo(true);
+            //    setShowPip(false);
             setShowChatroom(false);
             setShowNotes(false);
             setShowTranscriptWithCC(false);

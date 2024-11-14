@@ -6,19 +6,9 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-// import DropdownSort from '@/components/customs/Agents/DropdownSort/DropdownSort';
-// import FilesSortComponent from '@/components/customs/MyFiles/FilesSortComponent';
 import Searchbar from '@/components/customs/MyFiles/Searchbar';
 import ActiveNoteCard from '@/components/customs/Notes/ActiveNoteCard';
-// import SingleNoteCard from '@/components/customs/Notes/SingleNoteCard';
-// import { useNotes } from '@/dataServices/salina/getNotes';
 import { useNotesStore } from '@/zustand/stores/notesStore';
-// import { Avatar } from '@/components/ui/avatar';
-// import { useEffect } from 'react';
-// import { useMutation } from 'react-query';
-// import { CgFileDocument } from 'react-icons/cg';
-// import NotesCardSkeleton from '@/components/customs/Skeletons/NotesCardSkeleton';
-
 import { ArrowDownHalfTriangle } from '@/assets/icons';
 import CreateUpdateFolder from '@/components/customs/MyFiles/CreateUpdateFolder';
 import { Button } from '@/components/ui';
@@ -26,7 +16,6 @@ import { useFolderStore } from '@/zustand/stores/folderStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useEffect } from 'react';
 import { Outlet, useNavigate, useParams } from 'react-router-dom';
-// import { MdOutlineStickyNote2 } from 'react-icons/md';
 import Note from '@/assets/icons/Note';
 import DropdownSort from '@/components/customs/Agents/DropdownSort/DropdownSort';
 import { toast } from '@/components/ui/use-toast';
@@ -34,7 +23,6 @@ import { useNotes } from '@/dataServices/salina/getNotes';
 import { toastLang } from '@/lib/lang/toastLang';
 import { motion } from 'framer-motion';
 import { useMutation } from 'react-query';
-// import NotesPagination from '@/components/customs/Notes/NotesPagination';
 import Folder2 from '@/assets/icons/Folder2';
 import DeleteModal from '@/components/customs/MyFiles/DeleteModal';
 import FolderMenus from '@/components/customs/MyFiles/FolderMenus';
@@ -48,8 +36,6 @@ import {
 } from '@/components/ui/breadcrumbs';
 import { cn } from '@/lib/utils';
 import { SlashIcon } from '@radix-ui/react-icons';
-// import AllNotesFolders from '@/components/customs/Notes/AllNotesFolder';
-// import AllNotes from '@/components/customs/Notes/AllNotes';
 
 const Notes = () => {
   const { setModalConfig } = useMainStore(['setModalConfig']);
@@ -70,8 +56,6 @@ const Notes = () => {
   const { mutateAsync: createNoteMutation, isLoading: isCreatingNewNote } =
     useMutation(createNote);
   const { mutateAsync: getNotesMutation } = useMutation(getNotes);
-  // const [searchParams] = useSearchParams();
-  // const sortQuery = searchParams.get('sort');
 
   const getSortTitle = () => {
     const item = sessionStorage.getItem('sort-params');
@@ -128,7 +112,7 @@ const Notes = () => {
 
   const handleCreateNewNote = () => {
     const payload = {
-      title: 'Hello',
+      title: 'Untitled Note',
       content: 'Write Something Here',
       tags: [],
       article_url: '',
@@ -272,7 +256,6 @@ const Notes = () => {
               >
                 <div className="max-[455px]:w-full">
                   <Searchbar
-                    // className={`${noteId ? 'w-full' : 'w-[320px]'}  bg-white `}
                     className={cn(
                       'bg-background-main text-text-paragraph max-[455px]:w-full',
                       noteId && 'w-full',
@@ -293,56 +276,11 @@ const Notes = () => {
 
             <DeleteModal />
 
-            {/* <div className="flex flex-col gap-2">
-              <AllNotesFolders />
-            </div> */}
             <div
               className={`${noteId && 'hover:overflow-y-auto scrollbar'} overflow-y-auto scrollbar -mt-2 pr-3.5`}
             >
               <Outlet />
             </div>
-            {/* {isLoading ? (
-              <div className="grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4">
-                {Array.from({ length: 9 }, (_, index) => (
-                  <NotesCardSkeleton key={`skeleton-${index}`} />
-                ))}
-              </div>
-            ) : notes.length === 0 && !isLoading ? (
-              // <div className="absolute left-40 top-[40vh] right-0 bottom-0">
-              <div className="flex items-center justify-center flex-col gap-4 w-full h-[calc(100%-208px)]">
-                <div className="p-6 rounded-full bg-gray-500">
-                  <CgFileDocument className="w-8 h-8" />
-                </div>
-                <div className="flex flex-col gap-2 items-center">
-                  <p className="font-semibold ">No notes created</p>
-                  <p>You don't have any posts yet. Start creating content.</p>
-                </div>
-              </div>
-            ) : (
-              // </div>
-              <div
-                className={`grid grid-cols-1 gap-4 ${
-                  toggleView
-                    ? 'grid-cols-1  overflow-y-auto  hover:overflow-auto scrollbar'
-                    : 'grid-cols-[repeat(auto-fill,minmax(380px,1fr))]'
-                }`}
-              >
-                {notes.map((item) => (
-                  <SingleNoteCard
-                    item={item}
-                    toggle={setToggleView}
-                    refetch={() => handleFetchNotes()}
-                    key={item._id}
-                  />
-                ))}
-              </div>
-            )} */}
-            {/* <div className="hover:overflow-y-auto scrollbar">
-              <AllNotes />
-            </div> */}
-            {/* <div className="justify-self-end ">
-              <NotesPagination notesMeta={notesMeta} />
-            </div> */}
           </div>
         </div>
         <motion.div

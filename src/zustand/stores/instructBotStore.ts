@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-restricted-globals */
 import { category } from '@/lib/static/defaultValues';
-import { ICategory } from '@/lib/typings/ICreateAgent';
+// import { ICategory } from '@/lib/typings/ICreateAgent';
 import { create } from 'zustand';
 
 export interface Option {
@@ -103,8 +103,8 @@ interface InstructBotState {
 
   isEditCategory: boolean;
   setIsEditCategory: (value: boolean) => void;
-  currentCategory: ICategory;
-  setCurrentCategory: (value: ICategory) => void;
+  // currentCategory: ICategory;
+  //  setCurrentCategory: (value: ICategory) => void;
 
   // file upload input
   uploadFileInput: boolean;
@@ -342,7 +342,7 @@ const useInstructBotStore = create<InstructBotState>((set) => ({
   isEditCategory: false,
   setIsEditCategory: (value: boolean) => set({ isEditCategory: value }),
   currentCategory: category,
-  setCurrentCategory: (value: ICategory) => set({ currentCategory: value }),
+  //  setCurrentCategory: (value: ICategory) => set({ currentCategory: value }),
 
   // file upload
   uploadFileInput: true,

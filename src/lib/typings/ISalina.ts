@@ -28,7 +28,6 @@ import {
   UpdateSentenceResponseSchema,
   TranscribeWordTimestamp,
 } from '@/schema/salina';
-// import { IWordSegments } from '@/zustand/stores/videoStore';
 import { z } from 'zod';
 
 export type ITranscriptTimestamps = z.infer<typeof TranscriptTimestamps>;

@@ -1,3 +1,6 @@
+import { scrapedLinkSchema } from '@/schema/bebot';
+
+import { z } from 'zod';
 import {
   fileDetailsSchema,
   getChatThreadFilesRequestPayloadSchema,
@@ -14,9 +17,6 @@ import {
   suggestedRepliesResponsePayloadSchema,
   updateChatThreadFileRequestPayloadSchema,
 } from '@/schema/agent';
-import { scrapedLinkSchema } from '@/schema/bebot';
-
-import { z } from 'zod';
 import { IAgent } from './IAgentHomepage';
 import { IChat } from './IBebotChatHistory';
 

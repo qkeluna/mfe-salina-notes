@@ -1,6 +1,5 @@
 /* eslint-disable import/no-cycle */
 import { create } from 'zustand';
-//import { deleteChat } from '../actions/ChatWithVideo/deleteConvo';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 
 export interface IChat {
@@ -29,7 +28,7 @@ interface Set {
   addConvo: (chat: IChat) => void;
   reset: () => void;
   setSuggestedReply: (suggestedReply: boolean) => void;
-//  deleteChat: (id: string) => void;
+  //  deleteChat: (id: string) => void;
 
   videoProcessingPercentage: number;
   setVideoProcessingPercentage: (percentage: number) => void;
@@ -46,7 +45,7 @@ const initialStateforReset = {
 export const appEventsStore = create<Set>((set) => ({
   ...initialStateforReset,
   suggestedReply: true,
- // deleteChat: (id: string) => deleteChat(id, set, get),
+  // deleteChat: (id: string) => deleteChat(id, set, get),
   setSuggestedReply: (suggestedReply: boolean) =>
     set(() => ({ suggestedReply })),
   setIsBotDone: (isBotDone: boolean) => set(() => ({ isBotDone })),
