@@ -40,6 +40,12 @@ RUN yarn build
 FROM zen0hub/nginx:1.25-alpine
 COPY --from=build --chown=nginx:nginx /app/dist /usr/share/nginx/html
 COPY nginx/nginx-staging.conf /etc/nginx/conf.d/default.conf
-EXPOSE 8080
+RUN chown -R nginx:nginx /var/cache/nginx \
+    && chown -R nginx:nginx /var/log/nginx \
+    && chown -R nginx:nginx /etc/nginx/conf.d \
+    && touch /var/run/nginx.pid \
+    && chown -R nginx:nginx /var/run/nginx.pid
+EXPOSE 8000
 USER nginx
 CMD ["nginx", "-g", "daemon off;"]
+
