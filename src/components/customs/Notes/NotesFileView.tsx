@@ -19,23 +19,21 @@ import { useInView } from 'react-intersection-observer';
 import NotesCardSkeleton from '../Skeletons/NotesCardSkeleton';
 import SingleNoteCard from './SingleNoteCard';
 
+/**
+ * NotesFileView component provides a file-like view of notes, allowing users to navigate
+ * and manage notes in a structured format. It handles fetching notes, pagination, and
+ * folder management.
+ *
+ * @component
+ */
 const NotesFileView = () => {
   const { modalConfig } = useMainStore(['modalConfig']);
   const { getFolders } = useFolderService();
   const { folderIdPath, noteId } = useParams();
   const { setFolder, folder } = useFolderStore();
 
-  // const [searchParams] = useSearchParams();
-  // const activeSort: GetFilesPayload['sort'] =
-  //   (searchParams.get('sort') as GetFilesPayload['sort']) ||
-  //   'date-created-desc';
-  //   const { user } = useAuthStore();
-  //   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-
-  //   const [sort] = useState('date-created-desc');
-  //   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
 
   const { data: foldersData, refetch: singleFolderRefetch } = getFolders(
     {
@@ -49,23 +47,19 @@ const NotesFileView = () => {
   const { getNotes } = useNotes();
   const { mutateAsync: getNotesMutation } = useMutation(getNotes);
 
-  const {
-    notes,
-    setNotes,
-    // setSelectedNote,
-    // selectedNote,
-    // toggleView,
-    setToggleView,
-    setNotesMeta,
-    notesMeta,
-  } = useNotesStore();
+  const { notes, setNotes, setToggleView, setNotesMeta, notesMeta } =
+    useNotesStore();
 
   const [isRefetchLoading, setIsRefetchLoading] = useState(false);
   const [page, setPage] = useState(1);
   const totalPages = Math.ceil(notesMeta?.total / notesMeta?.per_page);
   const searchQuery = searchParams.get('query');
-  // const sortQuery = searchParams.get('sort');
-  // const pageQuery = searchParams.get('page');
+
+  /**
+   * Retrieves the sort title from session storage.
+   * @returns {string|null} The sort title or null if not found.
+   */
+
   const getSortTitle = () => {
     const item = sessionStorage.getItem('sort-params');
     if (item) {
@@ -74,6 +68,9 @@ const NotesFileView = () => {
     return null;
   };
 
+  /**
+   * Fetches notes based on the current search query and sort title.
+   */
   const sortTitle = getSortTitle();
   const handleFetchNotes = () => {
     // setIsLoading(true);
@@ -89,7 +86,6 @@ const NotesFileView = () => {
       onSuccess: (res) => {
         setNotesMeta(res.meta.pagination);
         setNotes(res.data);
-        // setIsLoading(false);
       },
       onError: () => {
         // console.log('ERROR');
@@ -97,6 +93,9 @@ const NotesFileView = () => {
     });
   };
 
+  /**
+   * Fetches the next page of notes when the user scrolls to the bottom.
+   */
   const handleFetchNextPage = () => {
     setIsRefetchLoading(true);
     const payload = {
@@ -114,11 +113,7 @@ const NotesFileView = () => {
       onSuccess: (res) => {
         setNotesMeta(res.meta.pagination);
         setNotes([...notes, ...res.data]);
-        // console.log([...notes, ...res.data]);
-
         setIsRefetchLoading(false);
-
-        // setIsLoading(false);
       },
       onError: () => {
         // console.log('ERROR');
@@ -127,11 +122,7 @@ const NotesFileView = () => {
   };
 
   useEffect(() => {
-    // if (notes.length === 0) {
-    // }
     handleFetchNotes();
-    // setNotes(notesData);
-    // handleFetchNotes();
   }, [searchQuery]);
 
   useEffect(() => {
@@ -157,14 +148,11 @@ const NotesFileView = () => {
     if (page !== 1) {
       handleFetchNextPage();
     }
-    // console.log(notes);
   }, [page]);
 
   return (
     <div className="w-full flex flex-col gap-4  overflow-hidden">
-      {/* <p className="font-semibold text-lg ">Notes</p> */}
       {notes?.length === 0 ? (
-        // <div className="absolute left-40 top-[40vh] right-0 bottom-0">
         <div className="flex items-center justify-center flex-col gap-4 w-full h-[calc(100%-208px)]">
           <div className="p-6 rounded-full bg-gray-500">
             <CgFileDocument className="w-8 h-8 text-black" />
@@ -175,7 +163,6 @@ const NotesFileView = () => {
           </div>
         </div>
       ) : (
-        // </div>
         <div
           className={`grid   gap-4 ${
             noteId
@@ -185,7 +172,6 @@ const NotesFileView = () => {
         >
           {/* @ts-ignore */}
           {notes?.map((item, index) => (
-            //
             <div
               ref={index === notes.length - 1 ? ref : null}
               key={`${item}-${index}`}

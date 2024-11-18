@@ -1,3 +1,14 @@
+/**
+ * CreateUpdateNotesFolder component provides a user interface for creating or updating
+ * a notes folder. It handles form validation, folder creation, and folder updates.
+ *
+ * @component
+ * @param {Object} props - Component properties.
+ * @param {Object} props.folder - The folder object containing details like folderName, folderId, and method.
+ * @param {Function} props.closeModal - Function to close the modal.
+ * @param {Function} props.resetFolder - Function to reset the folder state.
+ */
+/* eslint-disable no-console */
 /* eslint-disable jsx-a11y/label-has-associated-control */
 import { Button, Input } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
@@ -20,6 +31,9 @@ const CreateUpdateNotesFolder = () => {
 
   const [isCreatingFolder, setIsCreatingFolder] = useState(false);
 
+  /**
+   * Validates the form values to ensure the folder name is not empty and has changed.
+   */
   const validateFormValues = () => {
     const inputValue = inputRef?.current?.value.trim();
     setValidate({
@@ -27,6 +41,10 @@ const CreateUpdateNotesFolder = () => {
     });
   };
 
+  /**
+   * Handles the creation of a new folder.
+   * It validates the input and calls the addFolder service.
+   */
   const createFolder = async () => {
     try {
       if (inputRef && inputRef.current) {
@@ -54,6 +72,10 @@ const CreateUpdateNotesFolder = () => {
     }
   };
 
+  /**
+   * Handles the update of an existing folder.
+   * It validates the input and calls the updateFolder service.
+   */
   const handleUpdateFolder = async () => {
     try {
       if (inputRef && inputRef.current) {
@@ -78,6 +100,9 @@ const CreateUpdateNotesFolder = () => {
     }
   };
 
+  /**
+   * Handles the form submission based on the folder method (create or update).
+   */
   const handleSubmit = async () => {
     setIsCreatingFolder(true);
 

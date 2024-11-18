@@ -1,3 +1,14 @@
+/**
+ * SingleNoteFolder component renders a folder item in the notes section.
+ * It allows navigation to the folder's content and provides a dropdown menu for folder actions.
+ *
+ * @param {Object} props - Component props.
+ * @param {string} props.folder_name - The name of the folder.
+ * @param {string} props._id - The unique identifier of the folder.
+ * @param {string} props.folderType - The type of the folder.
+ * @param {string} props.folder_type - The type of the folder (alternative prop name).
+ * @returns {JSX.Element} The rendered component.
+ */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */

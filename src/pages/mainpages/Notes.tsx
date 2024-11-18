@@ -1,3 +1,10 @@
+/**
+ * Notes component manages the display and interaction of notes and folders.
+ * It provides functionalities to create, sort, and manage notes and folders.
+ *
+ * @component
+ * @returns {JSX.Element} The rendered component.
+ */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable react/no-array-index-key */
@@ -42,14 +49,7 @@ const Notes = () => {
   const { folder, resetFolder } = useFolderStore();
   const { folderIdPath, noteId } = useParams();
 
-  const {
-    // toggleView,
-    setToggleView,
-    setNotes,
-    notes,
-    // notesMeta,
-    setSelectedNote,
-  } = useNotesStore();
+  const { setToggleView, setNotes, notes, setSelectedNote } = useNotesStore();
   const navigate = useNavigate();
 
   const { createNote, getNotes } = useNotes();
@@ -57,6 +57,10 @@ const Notes = () => {
     useMutation(createNote);
   const { mutateAsync: getNotesMutation } = useMutation(getNotes);
 
+  /**
+   * Retrieves the sort title from session storage.
+   * @returns {string|null} The sort title or null if not found.
+   */
   const getSortTitle = () => {
     const item = sessionStorage.getItem('sort-params');
     if (item) {
@@ -66,6 +70,12 @@ const Notes = () => {
   };
 
   const sortTitle = getSortTitle();
+
+  /**
+   * Maps query string to a human-readable sort order.
+   * @param {string} query - The query string.
+   * @returns {string} The sort order.
+   */
   const paramsTitle = (query: string) => {
     let sortOrder;
 
@@ -97,6 +107,9 @@ const Notes = () => {
     return sortOrder;
   };
 
+  /**
+   * Fetches notes based on the current sort title.
+   */
   const handleFetchNotes = () => {
     getNotesMutation(
       {

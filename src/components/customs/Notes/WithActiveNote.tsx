@@ -1,5 +1,11 @@
+/**
+ * WithActiveNote component conditionally renders either the AllNotesFolder or AllNotes component
+ * based on the presence of a noteId in the URL parameters and the type query parameter.
+ *
+ * @component
+ * @returns {JSX.Element} The rendered component.
+ */
 import { useParams, useSearchParams } from 'react-router-dom';
-// import { useNotesStore } from '@/zustand/stores/notesStore';
 import AllNotes from './AllNotes';
 import AllNotesFolder from './AllNotesFolder';
 
@@ -7,13 +13,11 @@ const WithActiveNote = () => {
   const [searchParams] = useSearchParams();
 
   const typeFromParams = searchParams.get('type');
-  // const { toggleView } = useNotesStore();
   const { noteId } = useParams();
 
   return (
     <>
       {/* FOLDERS */}
-
       {noteId && <AllNotesFolder />}
 
       {/* FILES */}

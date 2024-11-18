@@ -1,10 +1,19 @@
+/**
+ * SingleNoteCard component displays a single note with options to edit, delete, or move it.
+ * It handles navigation and state updates based on user interactions.
+ *
+ * @component
+ * @param {Object} props - Component properties.
+ * @param {any} props.item - The note item to be displayed.
+ * @param {Function} props.toggle - Function to toggle the note's active state.
+ * @param {Function} props.refetch - Function to refetch notes after an action.
+ * @returns {JSX.Element} The rendered component.
+ */
 /* eslint-disable react/button-has-type */
 /* eslint-disable react/self-closing-comp */
 /* eslint-disable react/no-danger */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
-
-// import { Avatar } from '@/components/ui/avatar';
 import { DeleteOutlined } from '@/assets/icons';
 import Move from '@/assets/icons/Move';
 import PencilOutlined from '@/assets/icons/PencilOutlined';
@@ -41,7 +50,10 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   const { folderIdPath, noteId } = useParams();
   const [isHover, setIsHover] = useState(false);
   const navigate = useNavigate();
-  // console.log(item);
+
+  /**
+   * Handles the selection of a note and navigates to the note's detail page.
+   */
   const handleSelected = () => {
     setSelectedNote(item);
     if (folderIdPath) {
@@ -51,20 +63,23 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
     }
     toggle(true);
   };
-  // For delete
 
+  // For delete
   const { deleteNote } = useNotes();
   const { mutateAsync: deleteNoteMutation } = useMutation(deleteNote);
 
   const [isDeletingNote, setisDeletingNote] = useState<boolean>(false);
 
+  /**
+   * Handles the deletion of a note.
+   * @param {string} id - The ID of the note to be deleted.
+   */
   const handleDeleteNote = (id: string) => {
     setisDeletingNote(true);
     deleteNoteMutation(
       { _id: id },
       {
         onSuccess: () => {
-          // setisDeletingNote(false);
           refetch();
           toast({
             variant: 'success',
@@ -74,6 +89,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
         },
         onError: (error) => {
           setisDeletingNote(false);
+          // eslint-disable-next-line no-console
           console.error(error);
         },
       },

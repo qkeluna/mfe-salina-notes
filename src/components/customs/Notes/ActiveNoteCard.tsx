@@ -1,3 +1,11 @@
+/**
+ * ActiveNoteCard component displays and manages the active note.
+ *
+ * @param {Object} props - Component properties.
+ * @param {string} props.noteid - The ID of the note.
+ * @param {Function} props.close - Function to close the note card.
+ */
+
 /* eslint-disable import/no-named-as-default */
 /* eslint-disable no-unsafe-optional-chaining */
 /* eslint-disable react/no-array-index-key */
@@ -17,8 +25,6 @@ import { useEffect, useRef, useState } from 'react';
 import { IoMdAdd, IoMdClose } from 'react-icons/io';
 import { useMutation } from 'react-query';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-
-// import { useRaisedShadow } from './use-raised-shadow';
 import { cn } from '@/lib/utils';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import ActiveNoteTags from './ActiveNoteTags';
@@ -31,7 +37,6 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
   const { selectedNote, setNotes, setSelectedNote } = useNotesStore();
   const { content, setContent } = useMakeWithAiStore();
   const [isEdit, setIsEdit] = useState(false);
-  // const [isContentEdit, setIsContentEdit] = useState(false);
   const { updateNote, getNotes } = useNotes();
   const { mutateAsync: getNotesMutation, isLoading: isNotesLoading } =
     useMutation(getNotes);
@@ -45,10 +50,6 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
 
   const navigate = useNavigate();
   const isInNotesRoute = pathname.includes('notes');
-  // const y = useMotionValue(0);
-  // const boxShadow = useRaisedShadow(y);
-  // const dragControls = useDragControls();
-  // const [activeNote, setActiveNote] = useState<any>('');
   // eslint-disable-next-line no-useless-escape
   const regex = /[^\*]+/g;
   const lastSavedTitleRef = useRef<string>('');
@@ -58,7 +59,6 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
   const parts = selectedNote?.content?.match(regex);
   const [contentArray, setContentArray] = useState(parts);
   const [, setIsLoading] = useState<boolean>(true);
-  // const [draggable, setDraggable] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [editedContentArray, setEditedContentArray] = useState();
   const [isSaving, setIsSaving] = useState(false);
@@ -79,13 +79,13 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
 
   const sortTitle = getSortTitle();
 
-  // const formattedContent: string = selectedNote?.content.split('***');
-  // console.log(selectedNote);
+  /**
+   * Fetches all notes and updates the notes store.
+   */
   const handleFetchAllNotes = () => {
     let payload;
 
     if (folderIdPath) {
-      // payload.append('folder_id', folderIdPath);
       payload = {
         folder_id: folderIdPath,
         sort: sortTitle || '',
@@ -102,7 +102,10 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
       onError: () => {},
     });
   };
-  // console.log({ noteid });
+
+  /**
+   * Fetches a specific note based on the note ID and updates the selected note.
+   */
   const handleFetchNotes = () => {
     let payload;
 
@@ -117,11 +120,8 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     }
     getNotesMutation(payload, {
       onSuccess: (res) => {
-        // console.log(res.data[0]);
-        // setActiveNote(res.data[0]);
         handleFetchAllNotes();
         setSelectedNote(res.data[0]);
-        // console.log(res.data[0].content?.match(regex));
         setContentArray(res.data[0].content?.match(regex));
         setNewTitle(res.data[0].title);
         setNewContent(res.data[0].content);
@@ -136,24 +136,19 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
 
   useEffect(() => {
     handleFetchNotes();
-
-    // setContentArray(parts);
   }, [noteid, noteId, sortTitle]);
 
-  // const handleSaveEdited = (text: string, idx: number) => {
-  //   const tempArray = [...contentArray];
-  //   tempArray[idx] = text;
-  //   setContentArray(tempArray);
-  // };
-
+  /**
+   * Creates new content in the note at a specified index.
+   *
+   * @param {number} idx - The index at which to insert new content.
+   */
   const handleCreateNewContent = (idx) => {
     if (isProcessing === false) {
       if (!contentArray) {
         setContentArray(['Empty Content 1']);
       } else {
         const newContentArray = `Empty Content ${contentArray.length + 1}`;
-        // newContentArray.splice(idx + 1, `Empty Content ${idx + 1}`);
-        // console.log(newContentArray);
         setContentArray((prevStrings) => {
           return [
             ...prevStrings.slice(0, idx + 1),
@@ -165,10 +160,14 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     }
   };
 
+  /**
+   * Saves the current note with a new title and content.
+   *
+   * @param {string} newTitle - The new title for the note.
+   * @param {string} currentContent - The current content of the note.
+   */
   const handleSave = (newTitle: string, currentContent: string) => {
     setIsSaving(true);
-    console.log(`${currentContent} - new ${newTitle}`);
-    console.log(`${selectedNote?.title} - selected ${selectedNote?.content}`);
     const payload = {
       ...selectedNote,
       title: newTitle !== selectedNote?.title ? newTitle : selectedNote?.title,
@@ -202,18 +201,8 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     setIsEdit(false);
   };
 
-  // const handleSaveMoved = () => {};
-
   useEffect(() => {
     // eslint-disable-next-line prefer-template
-    // const modifiedArray = contentArray?.map((str) => str + '***');
-    // const finalText = modifiedArray?.join('');
-    // console.log(contentArray, finalText);
-    // console.log(contentArray === editedContentArray);
-    // console.log(, editedContentArray);
-    // if (contentArray !== modifiedArray && contentArray !== null) {
-    //   handleSave(finalText, 'content');
-    // }
     // if(editedContentArray !== selectedNote?.content)
   }, [editedContentArray]);
 
@@ -261,6 +250,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
         <ActiveNoteCardSkeleton />
       ) : (
         <>
+          {/* Close button */}
           <div className="flex flex-col items-end pr-20">
             <div
               className={cn(
@@ -276,6 +266,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               <IoMdClose />
             </div>
           </div>
+          {/* Note title and tags */}
           <div
             className={cn(
               'font-semibold text-[32px] flex items-center flex-col gap-4 pl-[10px] pr-[10px] ',
@@ -292,11 +283,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               value={NewTitle}
               onClick={() => setIsEdit(true)}
               onChange={(e) => {
-                // const text = e.target as HTMLDivElement;
-
-                // if (text !== newTitle) {
                 setNewTitle(e.target.value);
-                // }
               }}
               onBlur={(e) => {
                 const title =
@@ -323,12 +310,14 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               </div>
             )}
 
+            {/* Note tags */}
             <ActiveNoteTags
               newTitle={NewTitle}
               currentContent={currentContent}
             />
           </div>
 
+          {/* Note content and image */}
           <div className="flex items-center justify-center mt-4 mb-4">
             {/* If Image Exists */}
             {selectedNote?.images && selectedNote?.images?.length !== 0 && (
@@ -341,7 +330,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               </div>
             )}
 
-            {/*  */}
+            {/* All text functionality for content is handled by BlockNoteContent */}
           </div>
           <div className="flex w-full justify-center">
             <div className="font-[500] w-full max-w-[700px]">

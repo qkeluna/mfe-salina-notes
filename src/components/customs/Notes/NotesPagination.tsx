@@ -1,3 +1,12 @@
+/**
+ * NotesPagination component provides pagination controls for navigating through
+ * a list of notes. It allows users to move between pages and updates the URL
+ * search parameters to reflect the current page.
+ *
+ * @component
+ * @param {Object} props - Component properties.
+ * @param {Object} props.notesMeta - Metadata about the notes, including total count and items per page.
+ */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-unsafe-optional-chaining */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
@@ -5,7 +14,6 @@
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
-// import { useState } from 'react';
 
 const NotesPagination = ({ notesMeta }: any) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -14,6 +22,7 @@ const NotesPagination = ({ notesMeta }: any) => {
   const totalPages = Math.ceil(notesMeta?.total / notesMeta?.per_page);
   const pageNumbers = [];
 
+  // Generate an array of page numbers based on total pages
   for (let i = 1; i <= totalPages; i++) {
     pageNumbers.push(i);
   }
@@ -24,6 +33,7 @@ const NotesPagination = ({ notesMeta }: any) => {
         id="previous-button-notes"
         className="flex gap-1 disabled:text-gray-500"
         type="button"
+        // Disable button if on the first page
         // @ts-ignore
         disabled={parseInt(pageQuery, 10) === 1}
         // @ts-ignore
@@ -34,9 +44,6 @@ const NotesPagination = ({ notesMeta }: any) => {
       </button>
 
       <div className="flex gap-1.5">
-        {/* <ul className="border rounded-md px-4 py-2 hover:bg-slate-100">1</ul>
-    <ul className="border rounded-md px-4 py-2 hover:bg-slate-100">1</ul>
-    <ul className="border rounded-md px-4 py-2 hover:bg-slate-100">1</ul> */}
         {pageNumbers.map((page: any) => (
           <ul
             key={page}
@@ -65,6 +72,7 @@ const NotesPagination = ({ notesMeta }: any) => {
         id="next-button-notes"
         className="flex gap-1 disabled:text-gray-500"
         type="button"
+        // Disable button if on the last page
         // @ts-ignore
         disabled={parseInt(pageQuery, 10) === totalPages}
         // @ts-ignore

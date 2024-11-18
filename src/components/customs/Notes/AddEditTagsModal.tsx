@@ -1,3 +1,16 @@
+/**
+ * AddEditTagsModal component allows users to add or edit tags for a note.
+ *
+ * @param {Object} props - Component properties.
+ * @param {string} props.tagValue - The current value of the tag input.
+ * @param {Function} props.setTagValue - Function to update the tag value.
+ * @param {Function} props.close - Function to close the modal.
+ * @param {number|null} props.editIndex - Index of the tag being edited, or null if adding a new tag.
+ * @param {Function} props.setEditIndex - Function to set the index of the tag being edited.
+ * @param {string} props.newTitle - The new/current title for the note.
+ * @param {string} props.currentContent - The new/current content of the note.
+ */
+
 /* eslint-disable consistent-return */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable react/no-array-index-key */
@@ -14,7 +27,6 @@ import { toast } from '@/components/ui/use-toast';
 import { toastLang } from '@/lib/lang/toastLang';
 import { useLocation, useParams } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-// import SingleNoteCard from './SingleNoteCard';
 
 const AddEditTagsModal = ({
   tagValue,
@@ -25,7 +37,6 @@ const AddEditTagsModal = ({
   newTitle, // Accept newTitle
   currentContent, // Accept currentContent
 }: any) => {
-  //   const [tagValue, setTagValue] = useState<string | undefined>('');
   const { selectedNote, setSelectedNote } = useNotesStore();
   const { updateNote, getNotes } = useNotes();
   const { mutateAsync: updateNoteMutation } = useMutation(updateNote);
@@ -37,18 +48,17 @@ const AddEditTagsModal = ({
 
   const { pathname } = useLocation();
 
+  /**
+   * Fetches the current note and updates the selected note in the store.
+   */
   const handleFetchCurrentNote = () => {
     const payload: any = { _id: selectedNote?._id };
     if (folderIdPath) {
-      console.log('Edited Tag');
-      console.log(newTitle);
-      console.log(currentContent);
       payload.append('folder_id', folderIdPath);
     }
 
     getNotesMutation(payload, {
       onSuccess: (res) => {
-        // console.log('NAGRUN TO', res.data[0]);
         setSelectedNote(res.data[0]);
       },
       onError: () => {
@@ -57,17 +67,19 @@ const AddEditTagsModal = ({
     });
   };
 
+  /**
+   * Handles the key down event for the input field.
+   * Updates or adds a tag when the Enter key is pressed.
+   *
+   * @param {KeyboardEvent} e - The keyboard event.
+   */
   const handleKeyDown = (e: any) => {
     if (e.key === 'Enter') {
-      //   console.log(tagValue);
       if (editIndex !== null) {
         const newFilteredTags = filteredTags.map((item: any, i: number) => {
           if (i === editIndex) return tagValue;
           return item;
         });
-        console.log('Edited Tag');
-        console.log(newTitle);
-        console.log(currentContent);
         updateNoteMutation(
           {
             ...selectedNote,
@@ -78,7 +90,6 @@ const AddEditTagsModal = ({
 
           {
             onSuccess: () => {
-              // setSelectedNote(selectedNote);
               setFilteredTags(newFilteredTags);
               setTagValue('');
               setDisableInput(false);
@@ -87,7 +98,6 @@ const AddEditTagsModal = ({
               close(false);
             },
             onError: () => {
-              // console.log(err);
               close(false);
             },
           },
@@ -114,7 +124,6 @@ const AddEditTagsModal = ({
           },
           {
             onSuccess: () => {
-              // setSelectedNote(selectedNote);
               setFilteredTags(newFilteredTags);
               setTagValue('');
               setDisableInput(false);
@@ -122,7 +131,6 @@ const AddEditTagsModal = ({
               close(false);
             },
             onError: () => {
-              // console.log(err);
               close(false);
             },
           },
@@ -159,9 +167,6 @@ const AddEditTagsModal = ({
         </div>
         {/* End of Top Content */}
         <div className="grid grid-cols-1 gap-2 w-full ">
-          {/* <div className="pr-4">
-            <SingleNoteCard item={selectedNote} />
-          </div> */}
           <div className="flex flex-col gap-2">
             <input
               id="add-tag-input-addtags"

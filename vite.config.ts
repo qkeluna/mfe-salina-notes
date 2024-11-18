@@ -50,7 +50,7 @@ const vitestConfig = defineVitestConfig({
 
 // https://vitejs.dev/config/
 const viteConfig = defineViteConfig({
-  base: "/notes",
+  base: '/notes',
   plugins: [
     react({ plugins: [['@swc/plugin-styled-components', {}]] }),
     tsconfigPaths(),

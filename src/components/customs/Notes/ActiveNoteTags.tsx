@@ -1,3 +1,11 @@
+/**
+ * ActiveNoteTags component manages and displays tags for the active note.
+ *
+ * @param {Object} props - Component properties.
+ * @param {string} props.newTitle - The new title for the note.
+ * @param {string} props.currentContent - The current content of the note.
+ */
+
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
@@ -30,12 +38,21 @@ const ActiveNoteTags = ({ newTitle, currentContent }: any) => {
   const [tagValue, setTagValue] = useState('');
   const [editIndex, setEditIndex] = useState<number | null>(null);
 
+  /**
+   * Handles the edit action for a tag.
+   *
+   * @param {string} tagText - The text of the tag to edit.
+   * @param {number} idx - The index of the tag in the list.
+   */
   const handleEdit = (tagText: string, idx: number) => {
     setTagValue(tagText);
     setEditIndex(idx);
     setIsTagAction(true);
   };
 
+  /**
+   * Fetches the current note based on the selected note and folder path.
+   */
   const handleFetchCurrentNote = () => {
     let payload;
     if (folderIdPath) {
@@ -49,7 +66,6 @@ const ActiveNoteTags = ({ newTitle, currentContent }: any) => {
         setSelectedNote(res.data[0]);
       },
       onError: (err: any) => {
-        // console.log('Error');
         if (err.response.data.server_response.includes("Note doesn't exist.")) {
           navigate('/notes');
         }
@@ -57,6 +73,12 @@ const ActiveNoteTags = ({ newTitle, currentContent }: any) => {
     });
   };
 
+  /**
+   * Handles the deletion of a tag from the note.
+   *
+   * @param {string} tag - The tag to delete.
+   * @param {Dispatch<SetStateAction<boolean>>} setisDeletingTag - Function to set the deleting state.
+   */
   const handleDeleteTag = (
     tag: string,
     setisDeletingTag: Dispatch<SetStateAction<boolean>>,
@@ -71,25 +93,14 @@ const ActiveNoteTags = ({ newTitle, currentContent }: any) => {
       onSuccess: () => {
         handleFetchCurrentNote();
         setisDeletingTag(false);
-        // getNotesMutation('', {
-        //   onSuccess: async (res) => {
-        //     await setNotes(res.data);
-        //     const newSelectedNote = res.data.filter(
-        //       (item: any) => item._id === selectedNote?._id,
-        //     );
-        //     await setSelectedNote(newSelectedNote);
-        //   },
-        // });
       },
       onError: (err: any) => {
         setisDeletingTag(false);
         if (err.response.data.server_response.includes("Note doesn't exist.")) {
           navigate('/notes');
         }
-        // console.log('ERROR');
       },
     });
-    // console.log(params);
   };
 
   useEffect(() => {
@@ -135,14 +146,6 @@ const ActiveNoteTags = ({ newTitle, currentContent }: any) => {
             ))}
       </div>
 
-      {/* <div className="flex flex-col items-end">
-        <p
-          className="underline cursor-pointer font-semibold text-xs text-primary-500"
-          onClick={() => setIsTagsModalOpen(true)}
-        >
-          VIEW ALL
-        </p>
-      </div> */}
       <div className="flex flex-col items-end">
         {selectedNote && selectedNote.tags && selectedNote.tags.length > 5 && (
           <p

@@ -1,3 +1,14 @@
+/**
+ * BlockNoteContent component adds and updates new content for notes using the BlockNoteContent dependencies.
+ * Functions such as italisize, add images, add tables, strikethrough is based on the BlockNoteContent dependency
+ *
+ * @param {Object} props - Component properties.
+ * @param {boolean} [props.selectedNoteContent] -
+ * @param {string} [props.handleSave] -
+ * @param {boolean} [props.pathname] -
+ * @param {boolean} [props.handleContentChange] -
+ * @param {boolean} [props.selectedNoteTitle] -
+ */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable react/no-unstable-nested-components */
@@ -23,7 +34,7 @@ const BlockNoteContent = ({
   // contentArray,
   // setEditedContentArray,
   selectedNoteContent,
-  selectedNote,
+  // selectedNote,
   // editedContentArray,
   handleSave,
   pathname,
@@ -41,6 +52,10 @@ const BlockNoteContent = ({
   const clickedDragHandleButton = useRef(false);
   const { theme } = useTheme();
 
+  /**
+   * Handles mouse down event on the add button.
+   * Ensures the button and its parent elements are visible.
+   */
   const handleAddButtonMouseDown = () => {
     if (addButtonRef.current) {
       addButtonRef.current.removeAttribute('aria-hidden');
@@ -53,6 +68,10 @@ const BlockNoteContent = ({
     clickedAddButton.current = true;
   };
 
+  /**
+   * Handles mouse down event on the drag handle button.
+   * Ensures the button and its parent elements are visible.
+   */
   const handleDragHandleButtonMouseDown = () => {
     if (dragHandleButtonRef.current) {
       dragHandleButtonRef.current.removeAttribute('aria-hidden');
@@ -65,23 +84,12 @@ const BlockNoteContent = ({
     clickedDragHandleButton.current = true;
   };
 
-  // const htmlInputChanged = useCallback(
-  //   async (e: ChangeEvent<HTMLTextAreaElement>) => {
-  //     // Whenever the current HTML content changes, converts it to an array of
-  //     // Block objects and replaces the editor's content with them.
-  //     const blocks = await editor.tryParseHTMLToBlocks(e.target.value);
-  //     editor.replaceBlocks(editor.document, blocks);
-  //   },
-  //   [editor],
-  // );
-
-  // For initialization; on mount, convert the initial HTML to blocks and replace the default editor's content
+  /**
+   * For initialization; on mount, convert the initial HTML to blocks and replace the default editor's content.
+   */
   useEffect(() => {
-    // console.log(selectedNoteContent);
     async function loadInitialHTML() {
       const blocks = await editor.tryParseHTMLToBlocks(selectedNoteContent);
-      // console.log('NAGRUN TO');
-      // console.log(blocks, selectedNoteContent);
       editor.replaceBlocks(editor.document, blocks);
     }
     loadInitialHTML();
@@ -118,7 +126,6 @@ const BlockNoteContent = ({
       }, 1500);
     }
 
-    // console.log(modalFloaterClass, modalFloaterClass.length);
     if (modalFloaterClass.length > 0) {
       setisFloaterInDOM(true);
     } else {
@@ -185,11 +192,6 @@ const BlockNoteContent = ({
         )}
       />
     </BlockNoteView>
-    // onBlur={() => {
-    //   editor.blocksToHTMLLossy(editor.document).then((res) => {
-    //     handleSave(res, 'contnt');
-    //   });
-    // }}
   );
 };
 

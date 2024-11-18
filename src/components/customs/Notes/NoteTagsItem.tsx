@@ -1,3 +1,19 @@
+/**
+ * Props for the NoteTagsItem component.
+ * @typedef {Object} NoteTagsItemProp
+ * @property {any} item - The tag item to be displayed.
+ * @property {number} idx - The index of the tag item.
+ * @property {function} handleEdit - Function to handle editing of the tag item.
+ * @property {function} handleDeleteTag - Function to handle deletion of the tag item.
+ */
+/**
+ * NoteTagsItem component renders a tag with options to edit or delete it.
+ * It displays a loading spinner when a tag is being deleted.
+ *
+ * @component
+ * @param {NoteTagsItemProp} props - The props for the component.
+ * @returns {JSX.Element} The rendered component.
+ */
 /* eslint-disable react/button-has-type */
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */

@@ -1,3 +1,20 @@
+/**
+ * ChatwithNotesModal component provides a user interface for interacting with notes
+ * through a chat-like interface. It includes functionalities for creating new chatrooms,
+ * adding notes to chatrooms, and displaying existing chatrooms.
+ *
+ * @component
+ * @param {Object} props - Component properties.
+ * @param {boolean} props.isButtonDisabled - Determines if the chat button should be disabled.
+ * @param {string} props.theme - The current theme of the application.
+ * @param {boolean} props.isInDocument - Indicates if the component is used within a document.
+ * @param {boolean} props.IsInChat - Indicates if the component is used within a chat.
+ * @param {Array} props.chatRoomMemo - An array of chatroom objects.
+ * @param {boolean} props.hasNextPage - Indicates if there are more chatrooms to load.
+ * @param {Function} props.handleCreateChatroom - Function to handle the creation of a new chatroom.
+ * @param {Function} props.handleAddNotesToChatroom - Function to handle adding notes to a chatroom.
+ * @param {Ref} props.bottomRef - A reference to the bottom of the chatroom list for infinite scrolling.
+ */
 /* eslint-disable react/jsx-no-undef */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
@@ -70,6 +87,9 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
   const { mutateAsync: addNotesToChatroomMutation } =
     useMutation(addNotesToChatroom);
 
+  /**
+   * Fetch infinite chatrooms with the given payload.
+   */
   const {
     data: chatRoomData,
     fetchNextPage,
@@ -82,17 +102,21 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
       page: 1,
     },
     enabled: true,
-  }); // Fetch infinite chatrooms with the given payload.
+  });
 
+  /**
+   * Memoize the chatroom data to avoid unnecessary re-renders.
+   */
   const chatRoomMemo = useMemo(() => {
-    // Memoize the chatroom data to avoid unnecessary re-renders.
     if (chatRoomData) {
       return chatRoomData.pages.flatMap((queryPage) => queryPage.data);
     }
     return [];
   }, [chatRoomData]);
 
-  // Function to add notes to a chatroom
+  /**
+   * Function to add notes to a chatroom.
+   */
   const handleAddNotesToChatroom = async (chatroomId: string) => {
     if (selectedNote?.content.trim() === '') {
       toast({
@@ -120,7 +144,9 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
     }
   };
 
-  // Function to create a chatroom and handle errors.
+  /**
+   * Function to create a chatroom and handle errors.
+   */
   const handleCreateChatroom = async () => {
     if (selectedNote?.content.trim() === '') {
       toast({
@@ -151,11 +177,14 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
     return htmlString.replace(/<\/?[^>]+(>|$)/g, '').trim();
   };
 
+  /**
+   * Fetch the next page of chatrooms when the bottom element is in view.
+   */
   useEffect(() => {
     if (bottomInView && hasNextPage) {
       fetchNextPage();
     }
-  }, [bottomInView]); // Fetch the next page of chatrooms when the bottom element is in view.
+  }, [bottomInView]);
 
   useEffect(() => {
     const content = currentNote || '';

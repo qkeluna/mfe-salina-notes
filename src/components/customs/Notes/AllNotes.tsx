@@ -1,3 +1,12 @@
+/**
+ * AllNotes component fetches and displays a list of notes.
+ *
+ * @param {Object} props - Component properties.
+ * @param {boolean} [props.isPasteToNotes] - Indicates if notes are pasted.
+ * @param {string} [props.contents] - The content of the notes.
+ * @param {boolean} [props.isContextMenu] - Indicates if the context menu is open.
+ * @param {boolean} [props.isTranslate] - Indicates if translation is enabled.
+ */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable react/jsx-no-useless-fragment */
@@ -28,7 +37,7 @@ import NotesCardSkeleton from '../Skeletons/NotesCardSkeleton';
 import SingleNoteCard from './SingleNoteCard';
 import SingleNoteChip from '../MakeWithAi/SingleNoteChip';
 import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
-// import { HandMetal } from 'lucide-react';
+
 interface Props {
   isPasteToNotes?: boolean;
   contents?: string;
@@ -58,33 +67,18 @@ const AllNotes = ({
   const { noteId } = useParams();
   const [____, setIsRefetchLoading] = useState(false);
 
-  const {
-    notes,
-    setNotes,
-    // setSelectedNote,
-    // selectedNote,
-    // toggleView,
-    setToggleView,
-    // currentPage,
-    notesMeta,
-    setNotesMeta,
-  } = useNotesStore();
+  const { notes, setNotes, setToggleView, notesMeta, setNotesMeta } =
+    useNotesStore();
   const totalPages = Math.ceil(notesMeta?.total / notesMeta?.per_page);
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get('query');
   const sortQuery = searchParams.get('sort');
   const pageQuery = searchParams.get('page');
 
-  // const { data } = getInfiniteNotes(
-  //   'allNotes',
-  //   {
-  //     search: searchQuery || '',
-  //     sort: sortTitle || '',
-  //     limit: 16,
-  //   },
-  //   true,
-  // );
-
+  /**
+   * Retrieves the sort title from session storage.
+   * @returns {string|null} The sort title or null if not found.
+   */
   const getSortTitle = () => {
     const item = sessionStorage.getItem('sort-params');
     if (item) {
@@ -96,9 +90,10 @@ const AllNotes = ({
   const sortTitle = getSortTitle();
   const [page, setPage] = useState(1);
 
+  /**
+   * Fetches notes based on search and sort criteria.
+   */
   const handleFetchNotes = () => {
-    // setIsLoading(true);
-
     const payload = {
       search: searchQuery || '',
       sort: sortTitle || '',
@@ -110,7 +105,6 @@ const AllNotes = ({
         setPage(1);
         setNotesMeta(res.meta.pagination);
         setNotes(res.data);
-        // setIsLoading(false);
       },
       onError: () => {
         // console.log('ERROR');
@@ -118,6 +112,9 @@ const AllNotes = ({
     });
   };
 
+  /**
+   * Fetches the next page of notes.
+   */
   const handleFetchNextPage = () => {
     setIsRefetchLoading(true);
     const payload = {
@@ -135,11 +132,7 @@ const AllNotes = ({
       onSuccess: (res) => {
         setNotesMeta(res.meta.pagination);
         setNotes([...notes, ...res.data]);
-        // console.log([...notes, ...res.data]);
-
         setIsRefetchLoading(false);
-
-        // setIsLoading(false);
       },
       onError: () => {
         // console.log('ERROR');
@@ -147,6 +140,9 @@ const AllNotes = ({
     });
   };
 
+  /**
+   * Creates a new note with default content.
+   */
   const handleCreateNewNote = () => {
     const payload = {
       title: '',
@@ -176,11 +172,7 @@ const AllNotes = ({
   };
 
   useEffect(() => {
-    // if (notes.length === 0) {
-    // }
     handleFetchNotes();
-    // setNotes(notesData);
-    // handleFetchNotes();
   }, [searchQuery, sortQuery, pageQuery, sortTitle]);
 
   const { ref, inView } = useInView();
@@ -211,7 +203,6 @@ const AllNotes = ({
     <div className="w-full h-full flex flex-col gap-4  overflow-hidden">
       {/* <p className="font-semibold text-lg ">Notes</p> */}
       {notes?.length === 0 && !isLoading && isSuccess ? (
-        // <div className="absolute left-40 top-[40vh] right-0 bottom-0">
         <EmptyDashboard
           create={handleCreateNewNote}
           isLoading={isCreatingNewNote}
@@ -230,13 +221,10 @@ const AllNotes = ({
             {/* @ts-ignore */}
             {true &&
               notes?.map((item, index) => (
-                //
                 <div key={`${item}-${index}`}>
                   {isPasteToNotes ? (
                     <SingleNoteChip
                       item={item}
-                      // toggle={setToggleView}
-                      // refetch={() => handleFetchNotes()}
                       key={item._id}
                       contents={contents}
                       isContextMenu={isContextMenu}
@@ -284,7 +272,6 @@ const AllNotes = ({
             </div>
           )}
         </>
-        // </div>
       )}
     </div>
   );
