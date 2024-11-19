@@ -1,4 +1,4 @@
-import ChatNav from '@/components/customs/ChatNav/ChatNav';
+// import ChatNav from '@/components/customs/ChatNav/ChatNav';
 import { ChatBubble, Wand, BookIcon } from '@/assets/icons';
 import { Flex } from '@/components/customs/Wrappers';
 import { Button } from '@/components/ui';
@@ -54,7 +54,7 @@ const Salina = ({ hasTranscription }: Props) => {
   return (
     <div className="w-full bg-red-500/0 relative">
       <Flex variant="centered" className="w-full">
-        <ChatNav navRoutes={navRoutes} />
+        {/*  <ChatNav navRoutes={navRoutes} /> */}
         {hasTranscription && (
           <Button
             id="transcription-button-salina"

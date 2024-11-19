@@ -62,7 +62,7 @@ export const embedChatDataService = () => {
 
     try {
       const response = await GET<IAgentHomepageResponsePayload>({
-        url: BUBOY.AGENTS.ALL,
+        url: SALINA.GET_USER_DETAILS, // Og BUBOY.AGENTS.ALL
         params: {
           token: transformedPayload,
         },

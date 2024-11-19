@@ -1,5 +1,5 @@
 /* eslint-disable import/no-cycle */
-import { Input, Label } from '@/components/ui';
+import { Input } from '@/components/ui';
 import { ONBOARDING } from '@/lib/lang/onboardingLang';
 import PersonWaving from '@/assets/onboarding/PersonWaving.svg';
 import { useOnboardingStore } from '@/zustand/stores/onBoardingStore';
@@ -25,7 +25,6 @@ const Page1 = () => {
       </div>
 
       <div className="space-y-1 w-full max-w-xs">
-        <Label className="self-start">Tell us your name</Label>
         <Input
           onChange={(e) => {
             setOnboardingValues({ firstName: e.target.value });

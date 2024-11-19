@@ -128,7 +128,7 @@ Try:
 
         if (
           (error.response.config.url.includes(
-            SALINA.TRANSCRIBE.TRANSLATE.GET,
+            BEBOT.CHATROOM.ROOMS, // Og SALINA.TRANSCRIBE.TRANSLATE.GET
           ) ||
             error.response.config.url.includes(BEBOT.CHATROOM.ROOMS) ||
             error.response.config.url.includes(BEBOT.CHAT.HISTORY) ||
