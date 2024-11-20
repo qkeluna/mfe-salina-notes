@@ -9,6 +9,7 @@ import tsconfigPaths from 'vite-tsconfig-paths';
 import { readFile, writeFile } from 'fs/promises';
 import { fileURLToPath } from 'url';
 import type { PluginOption } from 'vite';
+import federation from '@originjs/vite-plugin-federation';
 
 function reactVirtualized(): PluginOption {
   const WRONG_CODE = `import { bpfrpt_proptype_WindowScroller } from "../WindowScroller.js";`;
@@ -56,7 +57,31 @@ const viteConfig = defineViteConfig({
     tsconfigPaths(),
     macrosPlugin(),
     reactVirtualized(),
+    federation({
+      name: 'notes',
+      filename: 'remoteEntry.js',
+      exposes: {
+        // './DataFile': './src/DataFile',
+        './App': './src/App',
+      },
+      shared: {
+        react: {
+          requiredVersion: '^18.3.1', // Ensure the same version of React
+        },
+        'react-dom': {
+          requiredVersion: '^18.3.1', // Ensure the same version of react-dom
+        },
+        zustand: {
+          requiredVersion: '^4.4.6', // Ensure the same version of Zustand
+        },
+      },
+    }),
   ],
+  build: {
+    target: 'esnext',
+    minify: false,
+    cssCodeSplit: false,
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
