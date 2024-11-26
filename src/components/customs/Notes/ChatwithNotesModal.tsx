@@ -49,12 +49,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import ReactMarkdown from 'react-markdown';
 import { useMutation } from 'react-query';
-import {
-  useLocation,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from 'react-router-dom';
+import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
 import SearchBar from '../MakeWithAi/SearchBar';
 
@@ -63,7 +58,6 @@ interface ChatwithNotesModalProps {
 }
 
 const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { noteId } = useParams();
   const { setShowActivitySidebar } = useMainStore(['setShowActivitySidebar']);
@@ -133,7 +127,7 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
         note_ids: [noteId || notedIdProp!],
       });
       setShowActivitySidebar(false);
-      navigate(`${MAIN_ROUTES.CHAT}?rid=${chatroomId}&sidebar=true`);
+      window.location.href = `${MAIN_ROUTES.CHAT}?rid=${chatroomId}&sidebar=true`;
     } catch (error) {
       const { message } = extractServerErrorMessage(error);
       toast({

@@ -57,11 +57,10 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         resetFiles();
         reset();
         setIsVideoAttaching(false);
-        navigate(MAIN_ROUTES.CHAT_HOMEPAGE);
         setShowPdfViewer(false);
         setActivePdfID(undefined);
 
-        // window.location.href = MAIN_ROUTES.ACCOUNT_SETTINGS;
+        window.location.href = MAIN_ROUTES.CHAT_HOMEPAGE;
       },
       icon: <ChatBubbleIcon className="text-icon-main stroke-icon-main" />,
       route: MAIN_ROUTES.CHAT_HOMEPAGE,
@@ -75,9 +74,9 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         resetFiles();
         reset();
         setIsVideoAttaching(false);
-        navigate(MAIN_ROUTES.FILES);
         setShowPdfViewer(false);
         setActivePdfID(undefined);
+        window.location.href = MAIN_ROUTES.FILES;
       },
       icon: <Folder className="text-icon-main stroke-icon-main" />,
       disabled: false,
@@ -94,7 +93,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         setIsVideoAttaching(false);
         setShowPdfViewer(false);
         setActivePdfID(undefined);
-        navigate(MAIN_ROUTES.AGENTS.MY_AGENTS);
+        window.location.href = MAIN_ROUTES.AGENTS.MY_AGENTS;
       },
       icon: <Astronaut className="text-icon-main" />,
       route: MAIN_ROUTES.AGENTS.MY_AGENTS,

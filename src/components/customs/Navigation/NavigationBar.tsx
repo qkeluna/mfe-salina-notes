@@ -107,7 +107,6 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         theme !== 'light' && 'hover:bg-card-main',
       ),
       onClick: () => {
-        // window.location.href = MAIN_ROUTES.ACCOUNT_SETTINGS;
         resetMainStore();
         reset();
         resetChatroom();
@@ -115,7 +114,8 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         setIsVideoAttaching(false);
         setShowPdfViewer(false);
         setActivePdfID(undefined);
-        navigate(MAIN_ROUTES.ACCOUNT_SETTINGS);
+
+        window.location.href = MAIN_ROUTES.ACCOUNT_SETTINGS;
       },
       // icon: (
       //   <UserOutlined className=" text-base hover:text-primary-500 hover:bg-transparent" />
@@ -129,7 +129,6 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         theme !== 'light' && 'hover:bg-card-main',
       ),
       onClick: () => {
-        // window.location.href = MAIN_ROUTES.CREDITS;
         resetMainStore();
         reset();
         resetChatroom();
@@ -137,7 +136,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         setIsVideoAttaching(false);
         setShowPdfViewer(false);
         setActivePdfID(undefined);
-        navigate(MAIN_ROUTES.CREDITS);
+        window.location.href = MAIN_ROUTES.CREDITS;
       },
       // icon: (
       //   <UserOutlined className=" text-base hover:text-primary-500 hover:bg-transparent" />
@@ -151,7 +150,6 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         theme !== 'light' && 'hover:bg-card-main',
       ),
       onClick: () => {
-        // window.location.href = MAIN_ROUTES.RELEASE_NOTES;
         resetMainStore();
         reset();
         resetChatroom();
@@ -159,7 +157,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         setIsVideoAttaching(false);
         setShowPdfViewer(false);
         setActivePdfID(undefined);
-        navigate(MAIN_ROUTES.RELEASE_NOTES);
+        window.location.href = MAIN_ROUTES.RELEASE_NOTES;
       },
       // icon: (
       //   <BulbOutlined className=" text-base hover:text-primary-500 hover:bg-transparent" />
@@ -172,7 +170,9 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         'hover:bg-slate-100 p-2 cursor-pointer',
         theme !== 'light' && 'hover:bg-card-main',
       ),
-      onClick: () => navigate(PUBLIC_ROUTES.TERMS_OF_SERVICE),
+      onClick: () => {
+        window.location.href = PUBLIC_ROUTES.TERMS_OF_SERVICE;
+      },
     },
     {
       key: '8',
@@ -181,7 +181,9 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         'hover:bg-slate-100 p-2 cursor-pointer',
         theme !== 'light' && 'hover:bg-card-main',
       ),
-      onClick: () => navigate(PUBLIC_ROUTES.PRIVACY_POLICY),
+      onClick: () => {
+        window.location.href = PUBLIC_ROUTES.PRIVACY_POLICY;
+      },
     },
     {
       key: '4',
