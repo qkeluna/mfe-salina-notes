@@ -57,27 +57,6 @@ const viteConfig = defineViteConfig({
     tsconfigPaths(),
     macrosPlugin(),
     reactVirtualized(),
-    federation({
-      name: 'notes',
-      filename: 'remoteEntry.js',
-      exposes: {
-        './ActiveNotes': './src/components/customs/Notes/ActiveNoteCard',
-        './NoteSortComponent':
-          './src/components/customs/Notes/NoteSortComponent',
-        './AllNotes': './src/components/customs/Notes/AllNotes',
-        './NotesDashboard': './src/components/customs/Notes/NotesDashboard',
-        // import NotesDashboard from '@/components/customs/Notes/NotesDashboard'; src\components\customs\Agents\DropdownSort\DropdownSort.tsx
-        './QueryClientProvider': './src/providers/QueryClientProvider',
-        './DropdownSort':
-          './src/components/customs/Agents/DropdownSort/DropdownSort',
-      },
-      shared: [
-        'react', // Ensure the same version of React
-        'react-dom',
-        'zustand',
-        'react-router-dom',
-      ],
-    }),
   ],
   build: {
     target: 'esnext',
