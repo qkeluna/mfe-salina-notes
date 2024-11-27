@@ -61,7 +61,6 @@ const viteConfig = defineViteConfig({
       name: 'notes',
       filename: 'remoteEntry.js',
       exposes: {
-        './App': './src/App',
         './ActiveNotes': './src/components/customs/Notes/ActiveNoteCard',
         './NoteSortComponent':
           './src/components/customs/Notes/NoteSortComponent',
@@ -72,26 +71,19 @@ const viteConfig = defineViteConfig({
         './DropdownSort':
           './src/components/customs/Agents/DropdownSort/DropdownSort',
       },
-      shared: {
-        react: {
-          requiredVersion: '^18.3.1', // Ensure the same version of React
-        },
-        'react-dom': {
-          requiredVersion: '^18.3.1', // Ensure the same version of react-dom
-        },
-        zustand: {
-          requiredVersion: '^4.4.6', // Ensure the same version of Zustand
-        },
-        'react-router-dom': {
-          requiredVersion: '^6.16.0', // Ensure the same version of Zustand
-        },
-      },
+      shared: [
+        'react', // Ensure the same version of React
+        'react-dom',
+        'zustand',
+        'react-router-dom',
+      ],
     }),
   ],
   build: {
     target: 'esnext',
     minify: false,
     cssCodeSplit: false,
+    modulePreload: false,
   },
   resolve: {
     alias: {
