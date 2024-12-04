@@ -61,6 +61,7 @@ const viteConfig = defineViteConfig({
       name: 'notes',
       filename: 'remoteEntry.js',
       exposes: {
+        './ActiveNoteCard': './src/components/customs/Notes/ActiveNoteCard',
         './ActiveNotes': './src/components/customs/Notes/ActiveNoteCard',
         './NoteSortComponent':
           './src/components/customs/Notes/NoteSortComponent',
@@ -74,8 +75,12 @@ const viteConfig = defineViteConfig({
       shared: [
         'react', // Ensure the same version of React
         'react-dom',
+        'react-query',
         'zustand',
         'react-router-dom',
+        'axios',
+        '@radix-ui/react-dropdown-menu',
+        '@radix-ui/react-icons',
       ],
     }),
   ],
