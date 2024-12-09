@@ -161,7 +161,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
       <div className="rounded-b-md flex items-center justify-between border-b border-x border-stroke-card min-h-[33px] p-2 bg-background-main">
         <div className="flex items-center gap-2">
           {item?.article_url === '' ? (
-            <SalinaFavicon className="w-5 h-5 rounded-full" fill="#E05044" />
+            <SalinaFavicon className="w-5 h-5 rounded-full text-[#939393] group-hover/parent:text-accent-main" />
           ) : (
             <img
               className="w-5 h-5 rounded-full"
