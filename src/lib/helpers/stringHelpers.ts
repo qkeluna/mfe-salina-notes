@@ -275,10 +275,6 @@ export const extractServerErrorMessage = (error: any) => {
 
   const errorMessage = error;
 
-  // return typeof errorMessage === 'object'
-  //   ? errorMessage.response?.data.server_response
-  //   : errorMessage;
-
   return {
     serverResponse:
       typeof errorMessage === 'object'
@@ -288,6 +284,11 @@ export const extractServerErrorMessage = (error: any) => {
     message:
       typeof errorMessage === 'object'
         ? errorMessage.response?.data.message
+        : errorMessage,
+
+    detail:
+      typeof errorMessage === 'object'
+        ? errorMessage.response?.data.detail
         : errorMessage,
   };
 };
@@ -361,9 +362,9 @@ export const textAreaValue = (html: string) => {
   return txt.value;
 };
 
-const wordCounter = ({ text }: { text: string }) => {
-  return text.trim().split(/\s+/).length;
-};
+// const wordCounter = ({ text }: { text: string }) => {
+//   return text.trim().split(/\s+/).length;
+// };
 
 export const generateInstructbotPayload = ({
   prompts,
