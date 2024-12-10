@@ -43,7 +43,7 @@ const FolderView = () => {
     isLoading: isFolderDataLoading,
   } = getFolders(
     {
-      folder_id: fid!,
+      _id: fid!,
       limit: 1,
     },
     !!fid,
@@ -81,9 +81,9 @@ const FolderView = () => {
   }, [infiniteFiles]);
 
   const getNextFiles = useMemo(() => {
-    const total = infiniteFiles?.pages[0].meta.pagination.total;
+    const total = infiniteFiles?.pages[0].metadata.pagination.total;
     const currentCount = getFilesData?.length;
-    const perPage = infiniteFiles?.pages[0].meta.pagination.per_page;
+    const perPage = infiniteFiles?.pages[0].metadata.pagination.per_page;
 
     if (!total || !currentCount || !perPage) return 0;
 

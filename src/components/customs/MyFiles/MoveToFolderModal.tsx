@@ -75,7 +75,7 @@ const MoveToFolderModal = ({
       limit: 10,
       page: 1,
       folder_name: filterFolder,
-      folder_sort: sort as FoldersSort, // date-created-desc
+      sort: sort as FoldersSort, // date-created-desc
       folder_type: folderType!,
     },
     true,
@@ -103,8 +103,6 @@ const MoveToFolderModal = ({
     return [];
   }, [getAllFolders]);
 
-  console.log(getFolderData);
-
   const handleMoveToFolder = async () => {
     let payload: IUpdateFolderRequestPayload | null = null;
 
@@ -114,17 +112,9 @@ const MoveToFolderModal = ({
         folder_id: folderIdPath,
         file_ids: [singleFile.fileId],
         new_folder_id: selectedFolder,
+        folder_type: 'file',
       };
     }
-
-    /*   if (folderIdPath && agentId) {
-      payload = {
-        method: 'move',
-        folder_id: folderIdPath,
-        agents_id: [agentId],
-        new_folder_id: selectedFolder,
-      };
-    } */
 
     if (folderIdPath && selectedNoteToMove) {
       payload = {
@@ -132,29 +122,16 @@ const MoveToFolderModal = ({
         folder_id: folderIdPath,
         note_ids: [selectedNoteToMove],
         new_folder_id: selectedFolder,
+        folder_type: 'notes',
       };
     }
 
-    /*   if (!folderIdPath && !agentId && !selectedNoteToMove) {
-      payload = {
-        method: 'add',
-        folder_id: selectedFolder,
-        file_ids: [singleFile.fileId],
-      };
-    } */
-
-    /*  if (!folderIdPath && agentId) {
-      payload = {
-        method: 'add',
-        folder_id: selectedFolder,
-        agents_id: [agentId],
-      };
-    } */
     if (!folderIdPath && selectedNoteToMove) {
       payload = {
         method: 'add',
         folder_id: selectedFolder,
         note_ids: [selectedNoteToMove],
+        folder_type: 'notes',
       };
     }
 

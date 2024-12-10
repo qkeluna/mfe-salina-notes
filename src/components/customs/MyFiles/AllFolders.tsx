@@ -48,7 +48,7 @@ const AllFolders = ({ folderType, isModal }: AllFoldersType) => {
       limit: FOLDERS_LIMIT,
       folder_name: activeSortType! === 'folders' ? query! : '',
       page: 1,
-      folder_sort:
+      sort:
         ((activeSort?.includes('name')
           ? `folder-${activeSort}`
           : activeSort) as FoldersSort) || 'date-created-desc',
@@ -80,9 +80,9 @@ const AllFolders = ({ folderType, isModal }: AllFoldersType) => {
   }, [getAllFolders]);
 
   const getNextFolderNumber = useMemo(() => {
-    const total = getAllFolders?.pages[0].meta.pagination.total;
+    const total = getAllFolders?.pages[0].metadata.total;
     const currentCount = getFolderData.length;
-    const perPage = getAllFolders?.pages[0].meta.pagination.per_page;
+    const perPage = getAllFolders?.pages[0].metadata.per_page;
 
     if (!total || !currentCount || !perPage) return 0;
 
@@ -99,7 +99,7 @@ const AllFolders = ({ folderType, isModal }: AllFoldersType) => {
   };
 
   useEffect(() => {
-    const count = getAllFolders?.pages?.[0].meta?.pagination?.total;
+    const count = getAllFolders?.pages?.[0].metadata?.total;
 
     if (count) {
       setTotalFolders(count);
