@@ -37,7 +37,7 @@ const NotesFileView = () => {
 
   const { data: foldersData, refetch: singleFolderRefetch } = getFolders(
     {
-      folder_id: folderIdPath,
+      _id: folderIdPath,
       limit: 20,
       folder_type: 'notes',
     },

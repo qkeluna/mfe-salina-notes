@@ -106,7 +106,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
 
   return (
     <div
-      className={`hover:cursor-pointer hover:shadow-lg hover:bg-hover-card duration-300 ${
+      className={`hover:cursor-pointer group/parent hover:shadow-lg hover:bg-hover-card duration-300 ${
         selectedNote?._id === item._id &&
         !makewithairoute &&
         !documentroute &&

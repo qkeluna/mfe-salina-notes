@@ -26,7 +26,7 @@ const SingleFolder = ({
   const { addMyFilesModalOpen } = useMyFilesStore();
 
   const handleViewFolder = () => {
-    setFolder({ folderName: '' });
+    setFolder({ folderName: folder_name, folderId: _id });
     if (folder_type === 'notes' || folderType === 'notes') {
       navigate(`${pathname}/folders/${_id}`);
       setNotes([]);

@@ -47,9 +47,7 @@ const DeleteModal = () => {
 
   const handleDeleteFolder = async () => {
     try {
-      const response = await deleteFolderMutation({
-        folder_id: folder.folderId!,
-      });
+      const response = await deleteFolderMutation(folder.folderId!);
 
       if (folder.refetch) {
         folder.refetch();
@@ -78,7 +76,7 @@ const DeleteModal = () => {
 
   const handleDeleteFile = async () => {
     try {
-      await deleteFileMutation({ file_id: [singleFile.fileId] });
+      await deleteFileMutation([singleFile.fileId]);
 
       if (folder.refetch) {
         folder.refetch();
