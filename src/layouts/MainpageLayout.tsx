@@ -60,7 +60,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   // const isChapter = pathname.includes('/chapter');
   // const isSummary = pathname.includes('/summary');
   const isLearn = pathname.includes('/learn');
-  const isInVideoChat = pathname.includes('/video/chat');
+  // const isInVideoChat = pathname.includes('/video/chat');
   const isInVideoShare = pathname === '/video/shared';
 
   const { removeUser, removeSalinaToken } = useAuthStore();
