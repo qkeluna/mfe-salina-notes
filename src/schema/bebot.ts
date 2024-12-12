@@ -370,9 +370,9 @@ export const fileSchema = z.object({
 
 export const getfileResponseSchema = z.object({
   success: z.string(),
-  data_response: z.string(),
+  server_response: z.string(),
   data: z.array(fileSchema),
-  meta: z.object({ pagination: ResponseMetaPaginationSchema }),
+  metadata: z.object({ pagination: ResponseMetaPaginationSchema }),
 });
 
 export const continueChatSchema = z.object({

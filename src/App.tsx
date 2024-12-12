@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-param-reassign */
 import {
@@ -23,6 +24,7 @@ import { PrivateRoutes, PublicRoutes } from './routes';
 import { useAuthStore } from './zustand/stores/authStore';
 import { useLogStore } from './zustand/stores/logStore';
 import { useMainStore } from './zustand/stores/mainStore';
+import { AUTH_ROUTES } from './routings/publicRoutes';
 // import { shareStore } from './zustand/stores/shareStore';
 
 const App = () => {
@@ -42,9 +44,9 @@ const App = () => {
   const { theme } = useTheme();
 
   const renderRoutes = () => {
-    if (!user?.token) {
-      return <PublicRoutes />;
-    }
+    // if (!user?.token) {
+    //   return <PublicRoutes />;
+    // }
 
     if (window.opener && !fileID) {
       window.opener.postMessage(
@@ -78,6 +80,11 @@ const App = () => {
       fetchData();
     }
   }, [logsParameter]);
+
+  if (!user.token && !user._id) {
+    window.location.href = AUTH_ROUTES.LOGIN;
+    return null;
+  }
 
   return (
     <Provider>
