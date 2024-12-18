@@ -84,7 +84,7 @@ const NotesFileView = () => {
 
     getNotesMutation(payload, {
       onSuccess: (res) => {
-        setNotesMeta(res.meta.pagination);
+        setNotesMeta(res.metadata);
         setNotes(res.data);
       },
       onError: () => {
@@ -111,7 +111,7 @@ const NotesFileView = () => {
 
     getNotesMutation(payload, {
       onSuccess: (res) => {
-        setNotesMeta(res.meta.pagination);
+        setNotesMeta(res.metadata);
         setNotes([...notes, ...res.data]);
         setIsRefetchLoading(false);
       },

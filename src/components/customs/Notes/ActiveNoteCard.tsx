@@ -24,7 +24,7 @@ import { motion, useElementScroll } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { IoMdAdd, IoMdClose } from 'react-icons/io';
 import { useMutation } from 'react-query';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import ActiveNoteTags from './ActiveNoteTags';
@@ -34,14 +34,12 @@ import BlockNoteContent from './BlockNoteContent';
 import ChatwithNotesModal from './ChatwithNotesModal';
 
 const ActiveNoteCard = ({ noteid, close }: any) => {
-  const { selectedNote, setNotes, setSelectedNote } = useNotesStore();
-  const { content, setContent } = useMakeWithAiStore();
+  const { selectedNote, setSelectedNote } = useNotesStore();
+  const { content } = useMakeWithAiStore();
   const [isEdit, setIsEdit] = useState(false);
   const { updateNote, getNotes } = useNotes();
-  const { mutateAsync: getNotesMutation, isLoading: isNotesLoading } =
-    useMutation(getNotes);
+  const { isLoading: isNotesLoading } = useMutation(getNotes);
   const { mutateAsync: updateNoteMutation } = useMutation(updateNote);
-  const { noteId, folderIdPath } = useParams();
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
   const chatroute = pathname.includes('chat');
@@ -58,7 +56,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
   const [, setNewContent] = useState(selectedNote?.content);
   const parts = selectedNote?.content?.match(regex);
   const [contentArray, setContentArray] = useState(parts);
-  const [, setIsLoading] = useState<boolean>(true);
+  // const [, setIsLoading] = useState<boolean>(true);
   const [isProcessing, setIsProcessing] = useState(false);
   const [editedContentArray, setEditedContentArray] = useState();
   const [isSaving, setIsSaving] = useState(false);
@@ -66,77 +64,79 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     selectedNote?.content || '',
   );
 
+  const textareaRef = useRef(null);
+
   const handleContentChange = (newContent: string) => {
     setCurrentContent(newContent);
   };
-  const getSortTitle = () => {
-    const item = sessionStorage.getItem('sort-params');
-    if (item) {
-      return JSON.parse(item);
-    }
-    return null;
-  };
+  // const getSortTitle = () => {
+  //   const item = sessionStorage.getItem('sort-params');
+  //   if (item) {
+  //     return JSON.parse(item);
+  //   }
+  //   return null;
+  // };
 
-  const sortTitle = getSortTitle();
+  // const sortTitle = getSortTitle();
 
   /**
    * Fetches all notes and updates the notes store.
    */
-  const handleFetchAllNotes = () => {
-    let payload;
+  // const handleFetchAllNotes = () => {
+  //   let payload;
 
-    if (folderIdPath) {
-      payload = {
-        folder_id: folderIdPath,
-        sort: sortTitle || '',
-      };
-    } else {
-      payload = {
-        sort: sortTitle || '',
-      };
-    }
-    getNotesMutation(payload, {
-      onSuccess: (res) => {
-        setNotes(res.data);
-      },
-      onError: () => {},
-    });
-  };
+  //   if (folderIdPath) {
+  //     payload = {
+  //       folder_id: folderIdPath,
+  //       sort: sortTitle || '',
+  //     };
+  //   } else {
+  //     payload = {
+  //       sort: sortTitle || '',
+  //     };
+  //   }
+  //   getNotesMutation(payload, {
+  //     onSuccess: (res) => {
+  //       setNotes(res.data);
+  //     },
+  //     onError: () => {},
+  //   });
+  // };
 
   /**
    * Fetches a specific note based on the note ID and updates the selected note.
    */
-  const handleFetchNotes = () => {
-    let payload;
+  // const handleFetchNotes = () => {
+  //   let payload;
 
-    if (!folderIdPath) {
-      payload = { _id: noteId || noteid, sort: sortTitle || '' };
-    } else {
-      payload = {
-        _id: noteId || noteid,
-        folder_id: folderIdPath,
-        sort: sortTitle || '',
-      };
-    }
-    getNotesMutation(payload, {
-      onSuccess: (res) => {
-        handleFetchAllNotes();
-        setSelectedNote(res.data[0]);
-        setContentArray(res.data[0].content?.match(regex));
-        setNewTitle(res.data[0].title);
-        setNewContent(res.data[0].content);
-        setIsLoading(false);
-        if (isSaving) {
-          setContent('');
-        }
-      },
-      onError: () => {},
-    });
-  };
+  //   if (!folderIdPath) {
+  //     payload = { _id: noteId || noteid, sort: sortTitle || '' };
+  //   } else {
+  //     payload = {
+  //       _id: noteId || noteid,
+  //       folder_id: folderIdPath,
+  //       sort: sortTitle || '',
+  //     };
+  //   }
+  //   getNotesMutation(payload, {
+  //     onSuccess: (res) => {
+  //       handleFetchAllNotes();
+  //       setSelectedNote(res.data[0]);
+  //       setContentArray(res.data[0].content?.match(regex));
+  //       setNewTitle(res.data[0].title);
+  //       setNewContent(res.data[0].content);
+  //       setIsLoading(false);
+  //       if (isSaving) {
+  //         setContent('');
+  //       }
+  //     },
+  //     onError: () => {},
+  //   });
+  // };
 
-  useEffect(() => {
-    handleFetchNotes();
-  }, [noteid, noteId, sortTitle]);
+  // useEffect(() => {
+  //   handleFetchNotes();
+  // }, [noteid, noteId, sortTitle]);
 
   /**
    * Creates new content in the note at a specified index.
@@ -167,7 +167,16 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
    * @param {string} currentContent - The current content of the note.
    */
   const handleSave = (newTitle: string, currentContent: string) => {
+    if (
+      newTitle === selectedNote?.title &&
+      currentContent === selectedNote?.content
+    ) {
+      return;
+    }
+
     setIsSaving(true);
+    setIsProcessing(true);
+
     const payload = {
       ...selectedNote,
       title: newTitle !== selectedNote?.title ? newTitle : selectedNote?.title,
@@ -177,16 +186,13 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
           : selectedNote?.content,
     };
 
-    if (
-      payload.title === selectedNote?.title &&
-      payload.content === selectedNote?.content
-    ) {
-      return;
-    }
-
-    setIsProcessing(true);
     updateNoteMutation(payload, {
       onSuccess: () => {
+        setSelectedNote({
+          ...selectedNote,
+          title: newTitle,
+          content: currentContent,
+        });
         setNewTitle(payload.title);
         setNewContent(payload.content);
         setIsProcessing(false);
@@ -222,18 +228,25 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     }
   };
 
-  const textareaRef = useRef(null);
+  // useEffect(() => {
+  //   if (textareaRef) {
+  //     if (textareaRef.current) {
+  //       textareaRef.current.style.height = '0px';
+  //       const { scrollHeight } = textareaRef.current;
+  //       textareaRef.current.style.height = `${scrollHeight}px`;
+  //       textareaRef.current.style.resize = 'none';
+  //     }
+  //   }
+  // }, [NewTitle]);
 
   useEffect(() => {
-    if (textareaRef) {
-      if (textareaRef.current) {
-        textareaRef.current.style.height = '0px';
-        const { scrollHeight } = textareaRef.current;
-        textareaRef.current.style.height = `${scrollHeight}px`;
-        textareaRef.current.style.resize = 'none';
-      }
+    if (selectedNote) {
+      setNewTitle(selectedNote.title);
+      setCurrentContent(selectedNote.content || '');
+      setContentArray(selectedNote.content?.match(regex));
+      lastSavedTitleRef.current = selectedNote.title;
     }
-  }, [NewTitle]);
+  }, [selectedNote]);
 
   return (
     <motion.div

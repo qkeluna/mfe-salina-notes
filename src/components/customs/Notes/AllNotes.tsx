@@ -95,15 +95,15 @@ const AllNotes = ({
    */
   const handleFetchNotes = () => {
     const payload = {
-      search: searchQuery || '',
-      sort: sortTitle || '',
+      ...(searchQuery && { search: searchQuery }),
+      ...(sortTitle && { sort: sortTitle }),
       limit: 16,
     };
 
     getNotesMutation(payload, {
       onSuccess: (res) => {
         setPage(1);
-        setNotesMeta(res.meta.pagination);
+        setNotesMeta(res.metadata);
         setNotes(res.data);
       },
       onError: () => {
@@ -118,8 +118,8 @@ const AllNotes = ({
   const handleFetchNextPage = () => {
     setIsRefetchLoading(true);
     const payload = {
-      search: searchQuery || '',
-      sort: sortTitle || '',
+      ...(searchQuery && { search: searchQuery }),
+      ...(sortTitle && { sort: sortTitle }),
       limit: 12,
     };
 
@@ -130,7 +130,7 @@ const AllNotes = ({
 
     getNotesMutation(payload, {
       onSuccess: (res) => {
-        setNotesMeta(res.meta.pagination);
+        setNotesMeta(res.metadata);
         setNotes([...notes, ...res.data]);
         setIsRefetchLoading(false);
       },
@@ -172,7 +172,9 @@ const AllNotes = ({
   };
 
   useEffect(() => {
-    handleFetchNotes();
+    if (!noteId) {
+      handleFetchNotes();
+    }
   }, [searchQuery, sortQuery, pageQuery, sortTitle]);
 
   const { ref, inView } = useInView();

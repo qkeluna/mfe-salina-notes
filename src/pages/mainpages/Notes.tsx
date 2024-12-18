@@ -128,8 +128,8 @@ const Notes = () => {
       title: 'Untitled Note',
       content: 'Write Something Here',
       tags: [],
-      article_url: '',
-      article_publish_date: '',
+      // article_url: '',
+      // article_publish_date: '',
     };
     createNoteMutation(payload, {
       onSuccess: (res) => {
