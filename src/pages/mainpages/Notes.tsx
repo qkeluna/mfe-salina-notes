@@ -29,7 +29,7 @@ import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { toastLang } from '@/lib/lang/toastLang';
 import { motion } from 'framer-motion';
-import { useMutation } from 'react-query';
+import { useMutation, useQueryClient } from 'react-query';
 import Folder2 from '@/assets/icons/Folder2';
 import DeleteModal from '@/components/customs/MyFiles/DeleteModal';
 import FolderMenus from '@/components/customs/MyFiles/FolderMenus';
@@ -47,15 +47,15 @@ import { SlashIcon } from '@radix-ui/react-icons';
 const Notes = () => {
   const { setModalConfig } = useMainStore(['setModalConfig']);
   const { folder, resetFolder } = useFolderStore();
+  const queryClient = useQueryClient();
   const { folderIdPath, noteId } = useParams();
 
-  const { setToggleView, setNotes, notes, setSelectedNote } = useNotesStore();
+  const { setToggleView, notes, setSelectedNote } = useNotesStore();
   const navigate = useNavigate();
 
-  const { createNote, getNotes } = useNotes();
+  const { createNote, getInfiniteNotes } = useNotes();
   const { mutateAsync: createNoteMutation, isLoading: isCreatingNewNote } =
     useMutation(createNote);
-  const { mutateAsync: getNotesMutation } = useMutation(getNotes);
 
   /**
    * Retrieves the sort title from session storage.
@@ -107,33 +107,27 @@ const Notes = () => {
     return sortOrder;
   };
 
-  /**
-   * Fetches notes based on the current sort title.
-   */
-  const handleFetchNotes = () => {
-    getNotesMutation(
-      {
-        sort: sortTitle || '',
-      },
-      {
-        onSuccess: (res) => {
-          setNotes(res.data);
-        },
-      },
-    );
-  };
+  const { refetch } = getInfiniteNotes({
+    keyName: 'notes_list',
+    payload: {
+      sort: sortTitle || 'date-created-desc',
+      ...(folderIdPath && { folder_id: folderIdPath }),
+    },
+    isEnabled: true,
+  });
 
   const handleCreateNewNote = () => {
     const payload = {
       title: 'Untitled Note',
       content: 'Write Something Here',
       tags: [],
-      // article_url: '',
-      // article_publish_date: '',
+      article_url: '',
+      article_publish_date: '',
     };
     createNoteMutation(payload, {
       onSuccess: (res) => {
-        handleFetchNotes();
+        refetch();
+        setSelectedNote(res.data);
         navigate(`/notes/${res.data._id}`);
         toast({
           variant: 'success',
@@ -154,8 +148,6 @@ const Notes = () => {
   useEffect(() => {
     resetFolder();
   }, []);
-
-  // useEffect for Create Notes
 
   return (
     <div className="p-0 w-full rounded-none h-[calc(100vh-58px)] text-text-paragraph">
@@ -184,7 +176,6 @@ const Notes = () => {
                         )}
                         onClick={() => {
                           if ((folderIdPath && folder.folderName) || noteId) {
-                            setNotes([]);
                             navigate('/notes');
                           }
                         }}
@@ -311,6 +302,7 @@ const Notes = () => {
           {noteId && (
             <ActiveNoteCard
               close={() => {
+                queryClient.invalidateQueries('all_notes');
                 setToggleView(false);
                 setSelectedNote(undefined);
                 if (!folderIdPath) {

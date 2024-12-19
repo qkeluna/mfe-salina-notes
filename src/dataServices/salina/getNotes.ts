@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/default-param-last */
 import { useAxios } from '@/hooks/useAxios';
 import { IGetNotesResponsePayload } from '@/lib/typings/IBebotNotes';
@@ -47,11 +48,17 @@ export const useNotes = () => {
   //   });
   // };
 
-  const getInfiniteNotes = (
-    keyName: string,
-    isEnabled: boolean,
-    payload?: any,
-  ) => {
+  const getInfiniteNotes = ({
+    keyName,
+    payload,
+    isEnabled,
+    staleTime = Infinity,
+  }: {
+    keyName: string;
+    payload?: any;
+    isEnabled?: boolean;
+    staleTime?: number;
+  }) => {
     return useInfiniteQuery({
       queryKey: [`${keyName}`, payload],
       queryFn: async ({ pageParam }: any) => {
@@ -60,17 +67,17 @@ export const useNotes = () => {
           page: pageParam,
         };
 
-        const res = await getNotes(pagePayload);
-        return res;
+        const response = await getNotes(pagePayload);
+        return response;
       },
       enabled: isEnabled,
-
       getNextPageParam: (lastPage: IGetNotesResponsePayload) => {
         const nextPage = (lastPage.metadata.current_page || 0) + 1;
         return nextPage <= lastPage.metadata.total_pages ? nextPage : null;
       },
       keepPreviousData: true,
-      staleTime: Infinity,
+      staleTime,
+      cacheTime: 0,
     });
   };
 
@@ -93,9 +100,9 @@ export const useNotes = () => {
     return response.data;
   };
 
-  const deleteNote = async (payload: any) => {
+  const deleteNote = async (noteId: string) => {
     const response = await DELETE<any, any>({
-      url: SALINA.NOTES.DELETE_NOTE(payload.noteId),
+      url: SALINA.NOTES.DELETE_NOTE(noteId),
     });
     return response.data;
   };

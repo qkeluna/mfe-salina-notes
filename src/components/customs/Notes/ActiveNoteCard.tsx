@@ -23,19 +23,19 @@ import { useNotesStore } from '@/zustand/stores/notesStore';
 import { motion, useElementScroll } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { IoMdAdd, IoMdClose } from 'react-icons/io';
-import { useMutation } from 'react-query';
+import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import ActiveNoteTags from './ActiveNoteTags';
 import ActiveNoteCardSkeleton from '../Skeletons/ActiveNoteCardSkeleton';
-
 import BlockNoteContent from './BlockNoteContent';
 import ChatwithNotesModal from './ChatwithNotesModal';
 
 const ActiveNoteCard = ({ noteid, close }: any) => {
   const { selectedNote, setSelectedNote } = useNotesStore();
   const { content } = useMakeWithAiStore();
+  const queryClient = useQueryClient();
   const [isEdit, setIsEdit] = useState(false);
   const { updateNote, getNotes } = useNotes();
   const { isLoading: isNotesLoading } = useMutation(getNotes);
@@ -56,7 +56,6 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
   const [, setNewContent] = useState(selectedNote?.content);
   const parts = selectedNote?.content?.match(regex);
   const [contentArray, setContentArray] = useState(parts);
-  // const [, setIsLoading] = useState<boolean>(true);
   const [isProcessing, setIsProcessing] = useState(false);
   const [editedContentArray, setEditedContentArray] = useState();
   const [isSaving, setIsSaving] = useState(false);
@@ -69,74 +68,6 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
   const handleContentChange = (newContent: string) => {
     setCurrentContent(newContent);
   };
-  // const getSortTitle = () => {
-  //   const item = sessionStorage.getItem('sort-params');
-  //   if (item) {
-  //     return JSON.parse(item);
-  //   }
-  //   return null;
-  // };
-
-  // const sortTitle = getSortTitle();
-
-  /**
-   * Fetches all notes and updates the notes store.
-   */
-  // const handleFetchAllNotes = () => {
-  //   let payload;
-
-  //   if (folderIdPath) {
-  //     payload = {
-  //       folder_id: folderIdPath,
-  //       sort: sortTitle || '',
-  //     };
-  //   } else {
-  //     payload = {
-  //       sort: sortTitle || '',
-  //     };
-  //   }
-  //   getNotesMutation(payload, {
-  //     onSuccess: (res) => {
-  //       setNotes(res.data);
-  //     },
-  //     onError: () => {},
-  //   });
-  // };
-
-  /**
-   * Fetches a specific note based on the note ID and updates the selected note.
-   */
-  // const handleFetchNotes = () => {
-  //   let payload;
-
-  //   if (!folderIdPath) {
-  //     payload = { _id: noteId || noteid, sort: sortTitle || '' };
-  //   } else {
-  //     payload = {
-  //       _id: noteId || noteid,
-  //       folder_id: folderIdPath,
-  //       sort: sortTitle || '',
-  //     };
-  //   }
-  //   getNotesMutation(payload, {
-  //     onSuccess: (res) => {
-  //       handleFetchAllNotes();
-  //       setSelectedNote(res.data[0]);
-  //       setContentArray(res.data[0].content?.match(regex));
-  //       setNewTitle(res.data[0].title);
-  //       setNewContent(res.data[0].content);
-  //       setIsLoading(false);
-  //       if (isSaving) {
-  //         setContent('');
-  //       }
-  //     },
-  //     onError: () => {},
-  //   });
-  // };
-
-  // useEffect(() => {
-  //   handleFetchNotes();
-  // }, [noteid, noteId, sortTitle]);
 
   /**
    * Creates new content in the note at a specified index.
@@ -196,6 +127,9 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
         setNewTitle(payload.title);
         setNewContent(payload.content);
         setIsProcessing(false);
+
+        window.dispatchEvent(new Event('refetchNotes'));
+        queryClient.invalidateQueries('all_notes');
       },
       onError: (err) => {
         if (err.response.data.server_response.includes("Note doesn't exist.")) {

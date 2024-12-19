@@ -33,6 +33,7 @@ import { AiOutlineLoading3Quarters } from 'react-icons/ai';
 import { useMutation } from 'react-query';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MoveToFolderModal from '../MyFiles/MoveToFolderModal';
+
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   const { setIsNotesClicked, setActiveNoteId } = transcribeStore([
@@ -76,24 +77,21 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
    */
   const handleDeleteNote = (id: string) => {
     setisDeletingNote(true);
-    deleteNoteMutation(
-      { _id: id },
-      {
-        onSuccess: () => {
-          refetch();
-          toast({
-            variant: 'success',
-            title: toastLang.success,
-            description: 'Note deleted successfully',
-          });
-        },
-        onError: (error) => {
-          setisDeletingNote(false);
-          // eslint-disable-next-line no-console
-          console.error(error);
-        },
+    deleteNoteMutation(id, {
+      onSuccess: () => {
+        refetch();
+        toast({
+          variant: 'success',
+          title: toastLang.success,
+          description: 'Note deleted successfully',
+        });
       },
-    );
+      onError: (error) => {
+        setisDeletingNote(false);
+        // eslint-disable-next-line no-console
+        console.error(error);
+      },
+    });
   };
 
   if (!item) {
