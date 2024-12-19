@@ -44,15 +44,10 @@ const NotesFileView = () => {
     !!folderIdPath,
   );
 
-  const { getNotes } = useNotes();
-  const { mutateAsync: getNotesMutation } = useMutation(getNotes);
+  const { getInfiniteNotes } = useNotes();
 
-  const { notes, setNotes, setToggleView, setNotesMeta, notesMeta } =
-    useNotesStore();
+  const { setToggleView } = useNotesStore();
 
-  const [isRefetchLoading, setIsRefetchLoading] = useState(false);
-  const [page, setPage] = useState(1);
-  const totalPages = Math.ceil(notesMeta?.total / notesMeta?.per_page);
   const searchQuery = searchParams.get('query');
 
   /**
@@ -72,58 +67,25 @@ const NotesFileView = () => {
    * Fetches notes based on the current search query and sort title.
    */
   const sortTitle = getSortTitle();
-  const handleFetchNotes = () => {
-    // setIsLoading(true);
-
-    const payload = {
-      search: searchQuery || '',
-      sort: sortTitle || '',
+  const {
+    data: infiniteNotesData,
+    isLoading,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+    refetch,
+  } = getInfiniteNotes({
+    keyName: 'all_notes',
+    payload: {
+      ...(searchQuery && { search: searchQuery }),
+      ...(sortTitle && { sort: sortTitle }),
       folder_id: folderIdPath || '',
       limit: 12,
-    };
+    },
+    isEnabled: !noteId,
+  });
 
-    getNotesMutation(payload, {
-      onSuccess: (res) => {
-        setNotesMeta(res.meta.pagination);
-        setNotes(res.data);
-      },
-      onError: () => {
-        // console.log('ERROR');
-      },
-    });
-  };
-
-  /**
-   * Fetches the next page of notes when the user scrolls to the bottom.
-   */
-  const handleFetchNextPage = () => {
-    setIsRefetchLoading(true);
-    const payload = {
-      search: searchQuery || '',
-      sort: sortTitle || '',
-      limit: 9,
-    };
-
-    if (page) {
-      // @ts-ignore
-      payload.page = page;
-    }
-
-    getNotesMutation(payload, {
-      onSuccess: (res) => {
-        setNotesMeta(res.meta.pagination);
-        setNotes([...notes, ...res.data]);
-        setIsRefetchLoading(false);
-      },
-      onError: () => {
-        // console.log('ERROR');
-      },
-    });
-  };
-
-  useEffect(() => {
-    handleFetchNotes();
-  }, [searchQuery]);
+  const notes = infiniteNotesData?.pages.flatMap((page) => page.data) ?? [];
 
   useEffect(() => {
     try {
@@ -139,20 +101,14 @@ const NotesFileView = () => {
   const { ref, inView } = useInView();
 
   useEffect(() => {
-    if (inView && page < totalPages) {
-      setPage((prev) => prev + 1);
+    if (inView && hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
     }
-  }, [inView]);
-
-  useEffect(() => {
-    if (page !== 1) {
-      handleFetchNextPage();
-    }
-  }, [page]);
+  }, [inView, hasNextPage]);
 
   return (
     <div className="w-full flex flex-col gap-4  overflow-hidden">
-      {notes?.length === 0 ? (
+      {notes?.length === 0 && !isLoading ? (
         <div className="flex items-center justify-center flex-col gap-4 w-full h-[calc(100%-208px)]">
           <div className="p-6 rounded-full bg-gray-500">
             <CgFileDocument className="w-8 h-8 text-black" />
@@ -179,14 +135,14 @@ const NotesFileView = () => {
               <SingleNoteCard
                 item={item}
                 toggle={setToggleView}
-                refetch={() => handleFetchNotes()}
+                refetch={() => refetch()}
                 key={item._id}
               />
             </div>
           ))}
         </div>
       )}
-      {isRefetchLoading && (
+      {isLoading && (
         <div className="grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4">
           {Array.from({ length: 9 }, (_, index) => (
             <NotesCardSkeleton key={`skeleton-${index}`} />
