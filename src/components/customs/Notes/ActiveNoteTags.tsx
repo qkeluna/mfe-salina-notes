@@ -37,6 +37,7 @@ const ActiveNoteTags = ({ newTitle, currentContent }: any) => {
   const [isTagAction, setIsTagAction] = useState(false);
   const [tagValue, setTagValue] = useState('');
   const [editIndex, setEditIndex] = useState<number | null>(null);
+  const [isInitialMount, setIsInitialMount] = useState(true);
 
   /**
    * Handles the edit action for a tag.
@@ -104,10 +105,16 @@ const ActiveNoteTags = ({ newTitle, currentContent }: any) => {
   };
 
   useEffect(() => {
+    if (isInitialMount) {
+      setIsInitialMount(false);
+      return;
+    }
+
     if (!isTagAction) {
       handleFetchCurrentNote();
     }
   }, [isTagAction]);
+
   return (
     <div className="h-full w-full max-w-[600px] rounded-md px-2 py-2 border border-stroke-card bg-card-main justify-between  flex flex-col gap-2">
       <div className="flex items-center justify-between">

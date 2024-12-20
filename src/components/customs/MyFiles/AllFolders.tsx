@@ -32,6 +32,24 @@ const AllFolders = ({ folderType, isModal }: AllFoldersType) => {
   const [isShowless, setIsShowless] = useState(false);
   const [totalFolders, setTotalFolders] = useState(0);
 
+  const getSortTitle = (noteSort: string | null): FoldersSort => {
+    if (noteSort?.includes('name')) {
+      return `folder-${noteSort}` as FoldersSort;
+    }
+
+    switch (noteSort) {
+      case 'title-asc':
+        return 'folder-name-asc';
+      case 'title-desc':
+        return 'folder-name-desc';
+      case 'date-updated-desc':
+      case 'date-updated-asc':
+        return noteSort.replace('updated', 'created') as FoldersSort;
+      default:
+        return 'date-created-desc';
+    }
+  };
+
   const {
     data: getAllFolders,
     refetch: refetchFolders,
@@ -48,10 +66,7 @@ const AllFolders = ({ folderType, isModal }: AllFoldersType) => {
       limit: FOLDERS_LIMIT,
       folder_name: activeSortType! === 'folders' ? query! : '',
       page: 1,
-      sort:
-        ((activeSort?.includes('name')
-          ? `folder-${activeSort}`
-          : activeSort) as FoldersSort) || 'date-created-desc',
+      sort: getSortTitle(activeSort) || 'date-created-desc',
     },
     true,
     'myFiles_infiniteFolders',

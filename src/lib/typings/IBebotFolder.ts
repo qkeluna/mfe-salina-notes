@@ -39,8 +39,12 @@ export type IFolder = {
 export type FoldersSort =
   | 'date-created-asc'
   | 'date-created-desc'
+  | 'date-updated-asc'
+  | 'date-updated-desc'
   | 'file-name-asc'
   | 'file-name-desc'
+  | 'folder-name-asc'
+  | 'folder-name-desc'
   | 'page-number-desc'
   | 'page-number-asc';
 

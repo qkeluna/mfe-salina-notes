@@ -89,7 +89,11 @@ const BlockNoteContent = ({
    */
   useEffect(() => {
     async function loadInitialHTML() {
-      const blocks = await editor.tryParseHTMLToBlocks(selectedNoteContent);
+      const text =
+        selectedNoteContent === 'Write Something Here '
+          ? ''
+          : selectedNoteContent;
+      const blocks = await editor.tryParseHTMLToBlocks(text);
       editor.replaceBlocks(editor.document, blocks);
     }
     loadInitialHTML();
