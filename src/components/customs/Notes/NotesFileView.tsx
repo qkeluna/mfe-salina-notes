@@ -46,7 +46,7 @@ const NotesFileView = () => {
 
   const { getInfiniteNotes } = useNotes();
 
-  const { setToggleView } = useNotesStore();
+  const { setToggleView, notes: notesStore, setNotes } = useNotesStore();
 
   const searchQuery = searchParams.get('query');
 
@@ -105,6 +105,12 @@ const NotesFileView = () => {
       fetchNextPage();
     }
   }, [inView, hasNextPage]);
+
+  useEffect(() => {
+    if (notes.length > 0 && notesStore.length === 0) {
+      setNotes(notes);
+    }
+  }, [notes, setNotes]);
 
   return (
     <div className="w-full flex flex-col gap-4  overflow-hidden">
