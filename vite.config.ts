@@ -9,7 +9,7 @@ import tsconfigPaths from 'vite-tsconfig-paths';
 import { readFile, writeFile } from 'fs/promises';
 import { fileURLToPath } from 'url';
 import type { PluginOption } from 'vite';
-import federation from '@originjs/vite-plugin-federation';
+// import federation from '@originjs/vite-plugin-federation';
 
 function reactVirtualized(): PluginOption {
   const WRONG_CODE = `import { bpfrpt_proptype_WindowScroller } from "../WindowScroller.js";`;
@@ -57,32 +57,32 @@ const viteConfig = defineViteConfig({
     tsconfigPaths(),
     macrosPlugin(),
     reactVirtualized(),
-    federation({
-      name: 'notes',
-      filename: 'remoteEntry.js',
-      exposes: {
-        './ActiveNoteCard': './src/components/customs/Notes/ActiveNoteCard',
-        './ActiveNotes': './src/components/customs/Notes/ActiveNoteCard',
-        './NoteSortComponent':
-          './src/components/customs/Notes/NoteSortComponent',
-        './AllNotes': './src/components/customs/Notes/AllNotes',
-        './NotesDashboard': './src/components/customs/Notes/NotesDashboard',
-        // import NotesDashboard from '@/components/customs/Notes/NotesDashboard'; src\components\customs\Agents\DropdownSort\DropdownSort.tsx
-        './QueryClientProvider': './src/providers/QueryClientProvider',
-        './DropdownSort':
-          './src/components/customs/Agents/DropdownSort/DropdownSort',
-      },
-      shared: [
-        'react', // Ensure the same version of React
-        'react-dom',
-        'react-query',
-        'zustand',
-        'react-router-dom',
-        'axios',
-        '@radix-ui/react-dropdown-menu',
-        '@radix-ui/react-icons',
-      ],
-    }),
+    // federation({
+    //   name: 'notes',
+    //   filename: 'remoteEntry.js',
+    //   exposes: {
+    //     './ActiveNoteCard': './src/components/customs/Notes/ActiveNoteCard',
+    //     './ActiveNotes': './src/components/customs/Notes/ActiveNoteCard',
+    //     './NoteSortComponent':
+    //       './src/components/customs/Notes/NoteSortComponent',
+    //     './AllNotes': './src/components/customs/Notes/AllNotes',
+    //     './NotesDashboard': './src/components/customs/Notes/NotesDashboard',
+    //     // import NotesDashboard from '@/components/customs/Notes/NotesDashboard'; src\components\customs\Agents\DropdownSort\DropdownSort.tsx
+    //     './QueryClientProvider': './src/providers/QueryClientProvider',
+    //     './DropdownSort':
+    //       './src/components/customs/Agents/DropdownSort/DropdownSort',
+    //   },
+    //   shared: [
+    //     'react', // Ensure the same version of React
+    //     'react-dom',
+    //     'react-query',
+    //     'zustand',
+    //     'react-router-dom',
+    //     'axios',
+    //     '@radix-ui/react-dropdown-menu',
+    //     '@radix-ui/react-icons',
+    //   ],
+    // }),
   ],
   build: {
     target: 'esnext',

@@ -55,7 +55,7 @@ const AllNotes = ({
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const makewithairoute = pathname.includes('makewithai');
-  const chatroute = pathname.includes('chat');
+  const chatroute = pathname.includes('chats');
   const documentroute = pathname.includes('document');
   const { mutateAsync: createNoteMutation, isLoading: isCreatingNewNote } =
     useMutation(createNote);
@@ -64,8 +64,6 @@ const AllNotes = ({
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get('query');
-  const sortQuery = searchParams.get('sort');
-  const pageQuery = searchParams.get('page');
 
   const { ref, inView } = useInView();
 
@@ -133,17 +131,18 @@ const AllNotes = ({
     });
   };
 
-  useEffect(() => {
-    if (!noteId) {
-      fetchNextPage();
-    }
-  }, [searchQuery, sortQuery, pageQuery, sortTitle]);
+  // useEffect(() => {
+  //   if (!noteId) {
+  //     fetchNextPage();
+  //   }
+  // }, [searchQuery, sortQuery, pageQuery, sortTitle]);
 
   useEffect(() => {
-    if (inView && hasNextPage && !isFetchingNextPage) {
+    if (inView && hasNextPage && !isFetchingNextPage && !isLoading) {
+      // console.log('fetch');
       fetchNextPage();
     }
-  }, [inView, hasNextPage]);
+  }, [inView, hasNextPage, isFetchingNextPage, isLoading]);
 
   useEffect(() => {
     if (notes.length > 0 && notesStore.length === 0) {
@@ -160,8 +159,43 @@ const AllNotes = ({
     return () => window.removeEventListener('refetchNotes', handleRefetch);
   }, [refetch]);
 
+  if (isLoading) {
+    return (
+      <div className={cn('h-full', isPasteToNotes && 'h-[30rem]')}>
+        {makewithairoute && isPasteToNotes && (
+          <div className="flex flex-col gap-2 w-full -mt-6">
+            {Array.from({ length: notes.length }, (_, index) => (
+              <Skeleton
+                progressAnimate
+                className="h-10 w-full"
+                key={`skeleton-${index}`}
+              />
+            ))}
+          </div>
+        )}
+
+        <div
+          className={cn(
+            'grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4',
+            (chatroute || documentroute) &&
+              'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
+          )}
+        >
+          {Array.from({ length: 9 }, (_, index) => (
+            <NotesCardSkeleton key={`skeleton-${index}`} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="w-full h-full flex flex-col gap-4  overflow-hidden">
+    <div
+      className={cn(
+        'w-full h-full flex flex-col gap-4',
+        isPasteToNotes && 'h-[30rem]',
+      )}
+    >
       {/* <p className="font-semibold text-lg ">Notes</p> */}
       {notes?.length === 0 && !isLoading ? (
         <EmptyDashboard
@@ -174,14 +208,14 @@ const AllNotes = ({
             className={cn(
               'grid gap-4 pb-8',
               noteId || makewithairoute || chatroute || documentroute
-                ? 'grid-cols-1 hover:overflow-y-auto scrollbar '
+                ? 'grid-cols-1 hover:overflow-y-auto scrollbar'
                 : 'grid-cols-[repeat(auto-fill,minmax(300px,1fr))]',
               isPasteToNotes && 'flex flex-col gap-1 pb-0',
             )}
           >
             {/* @ts-ignore */}
             {true &&
-              notes?.map((item, index) => (
+              notes.map((item, index) => (
                 <div key={`${item}-${index}`}>
                   {isPasteToNotes ? (
                     <SingleNoteChip
@@ -201,35 +235,25 @@ const AllNotes = ({
                   )}
                 </div>
               ))}
-          </div>
 
-          {hasNextPage && (
-            <div className="-mt-8">
-              {makewithairoute && isPasteToNotes && (
-                <div className="flex flex-col gap-2 w-full -mt-6">
-                  {Array.from({ length: notes.length }, (_, index) => (
-                    <Skeleton
-                      progressAnimate
-                      className="h-10 w-full"
-                      key={`skeleton-${index}`}
-                    />
-                  ))}
-                </div>
-              )}
-              <div
-                ref={ref}
-                className={cn(
-                  'grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4',
-                  (chatroute || documentroute) &&
-                    'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
+            {hasNextPage && (
+              <div ref={ref}>
+                {isFetchingNextPage && (
+                  <div
+                    className={cn(
+                      'grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4',
+                      (chatroute || documentroute) &&
+                        'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
+                    )}
+                  >
+                    {Array.from({ length: 4 }, (_, index) => (
+                      <NotesCardSkeleton key={`skeleton-${index}`} />
+                    ))}
+                  </div>
                 )}
-              >
-                {Array.from({ length: 9 }, (_, index) => (
-                  <NotesCardSkeleton key={`skeleton-${index}`} />
-                ))}
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </>
       )}
     </div>

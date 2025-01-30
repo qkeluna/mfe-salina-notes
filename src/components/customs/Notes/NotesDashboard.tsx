@@ -18,7 +18,7 @@ const NotesDashboard = () => {
 
       {/* FILES */}
       {typeFromParams !== 'folders' && (
-        <div className="overflow-y-auto mt-5">
+        <div className="overflow-y-auto mt-5 scrollbar">
           <AllNotes />
         </div>
       )}
