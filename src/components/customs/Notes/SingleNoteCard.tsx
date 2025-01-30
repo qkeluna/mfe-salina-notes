@@ -57,14 +57,11 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
    * Handles the selection of a note and navigates to the note's detail page.
    */
   const handleSelected = async () => {
-    console.log(item?._id);
-
     const { data: noteData } = await getNotes({
       _id: item?._id,
       page: 1,
       limit: 1,
     });
-    console.log(noteData?.[0]);
 
     if (noteData?.[0]) {
       setSelectedNote(noteData?.[0]);
