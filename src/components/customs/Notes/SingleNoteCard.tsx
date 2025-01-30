@@ -40,6 +40,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
     'setIsNotesClicked',
     'setActiveNoteId',
   ]);
+  const { getNotes } = useNotes();
   const { setSelectedNote, setSelectedNoteToMove, selectedNote } =
     useNotesStore();
   const { pathname } = useLocation();
@@ -55,14 +56,25 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   /**
    * Handles the selection of a note and navigates to the note's detail page.
    */
-  const handleSelected = () => {
-    setSelectedNote(item);
-    if (folderIdPath) {
-      navigate(`/notes/folders/${folderIdPath}/${item?._id}`);
-    } else {
-      navigate(`/notes/${item?._id}`);
+  const handleSelected = async () => {
+    console.log(item?._id);
+
+    const { data: noteData } = await getNotes({
+      _id: item?._id,
+      page: 1,
+      limit: 1,
+    });
+    console.log(noteData?.[0]);
+
+    if (noteData?.[0]) {
+      setSelectedNote(noteData?.[0]);
+      if (folderIdPath) {
+        navigate(`/notes/folders/${folderIdPath}/${item?._id}`);
+      } else {
+        navigate(`/notes/${item?._id}`);
+      }
+      toggle(true);
     }
-    toggle(true);
   };
 
   // For delete

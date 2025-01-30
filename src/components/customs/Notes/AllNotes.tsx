@@ -235,25 +235,25 @@ const AllNotes = ({
                   )}
                 </div>
               ))}
-
-            {hasNextPage && (
-              <div ref={ref}>
-                {isFetchingNextPage && (
-                  <div
-                    className={cn(
-                      'grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4',
-                      (chatroute || documentroute) &&
-                        'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
-                    )}
-                  >
-                    {Array.from({ length: 4 }, (_, index) => (
-                      <NotesCardSkeleton key={`skeleton-${index}`} />
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
           </div>
+
+          {hasNextPage && (
+            <div ref={ref}>
+              {isFetchingNextPage && (
+                <div
+                  className={cn(
+                    'grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4',
+                    (chatroute || documentroute) &&
+                      'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
+                  )}
+                >
+                  {Array.from({ length: 4 }, (_, index) => (
+                    <NotesCardSkeleton key={`skeleton-${index}`} />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </>
       )}
     </div>
