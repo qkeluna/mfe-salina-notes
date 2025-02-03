@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/src/index.css" />
+  </head>
+  <body>
+    <div class="w-full flex flex-col">
+      <main class="flex items-start justify-start h-screen bg-input-and-foreground-main">
+        <!-- Sidebar -->
+        <aside
+          class="w-[64px] bg-nav-main h-full pb-6 flex flex-col items-center select-none border-0 border-r border-solid border-stroke-card"
+        >
+          <!-- Logo -->
+          <div class="flex flex-col items-center w-full">
+            <div
+              class="flex flex-col items-center justify-center gap-1 bg-skeleton-main p-2 rounded-md w-[54px] h-[56px] my-1 animate-pulse mt-3"
+              role="presentation"
+              aria-label="Loading logo"
+            ></div>
+          </div>
+
+          <!-- Icons skeleton -->
+          <div class="flex flex-col justify-between flex-1 gap-4 mt-3">
+            <div class="flex flex-col items-center w-full">
+              <div
+                class="flex flex-col items-center justify-center gap-1 bg-skeleton-main p-2 rounded-md w-[54px] h-[56px] my-1 animate-pulse"
+                role="presentation"
+              ></div>
+              <div
+                class="flex flex-col items-center justify-center gap-1 bg-skeleton-main p-2 rounded-md w-[54px] h-[56px] my-1 animate-pulse"
+                role="presentation"
+              ></div>
+              <div
+                class="flex flex-col items-center justify-center gap-1 bg-skeleton-main p-2 rounded-md w-[54px] h-[56px] my-1 animate-pulse"
+                role="presentation"
+              ></div>
+              <div
+                class="flex flex-col items-center justify-center gap-1 bg-skeleton-main p-2 rounded-md w-[54px] h-[56px] my-1 animate-pulse"
+                role="presentation"
+              ></div>
+            </div>
+
+            <div class="flex flex-col items-center w-full">
+              <div
+                class="flex flex-col items-center justify-center gap-1 bg-skeleton-main p-2 rounded-md w-[54px] h-[56px] my-1 animate-pulse"
+                role="presentation"
+              ></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex flex-col w-full">
+          <!-- Navigation Bar -->
+          <header
+            class="bg-background-main h-14 px-4 w-full flex items-center justify-between border-b border-stroke-auth-nav"
+          >
+            <div
+              class="flex justify-center items-center bg-skeleton-main w-[100px] h-8 animate-pulse"
+              role="presentation"
+            ></div>
+            <div class="flex items-center justify-end gap-4">
+              <div
+                class="py-1 px-4 bg-skeleton-main w-[120px] h-8 animate-pulse"
+                role="presentation"
+              ></div>
+              <div
+                class="rounded-full bg-skeleton-main w-[30px] h-8 animate-pulse"
+                role="presentation"
+              ></div>
+              <div
+                class="rounded-full bg-skeleton-main w-[30px] h-8 animate-pulse"
+                role="presentation"
+              ></div>
+            </div>
+          </header>
+
+          <!-- Content Area -->
+          <section
+            class="p-0 w-full rounded-none h-[calc(100vh-58px)] text-text-paragraph"
+          >
+            <div class="flex flex-col h-full">
+              <div
+                class="bg-input-and-foreground-main pl-6 py-4 rounded-md flex flex-col gap-8 w-full"
+              >
+                <div class="flex gap-4 flex-col">
+                  <div
+                    class="flex justify-between items-center h-[2.5rem] gap-4 max-[455px]:flex-wrap"
+                  >
+                    <div
+                      class="w-[200px] h-7 bg-skeleton-main animate-pulse"
+                      role="presentation"
+                    ></div>
+                    <div class="flex gap-3 h-full items-center pr-6">
+                      <div class="w-full flex gap-2">
+                        <div
+                          class="bg-skeleton-main w-[150px] h-9 animate-pulse"
+                          role="presentation"
+                        ></div>
+                        <div
+                          class="bg-skeleton-main w-[100px] h-9 animate-pulse"
+                          role="presentation"
+                        ></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    class="flex gap-2 pr-6 items-center max-[455px]:flex-wrap max-[455px]:mt-[44px"
+                  >
+                    <div class="max-[455px]:w-full">
+                      <div
+                        class="bg-skeleton-main w-[320px] h-9 animate-pulse"
+                        role="presentation"
+                      ></div>
+                    </div>
+                    <div
+                      class="bg-skeleton-main w-[120px] h-9 animate-pulse"
+                      role="presentation"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+
+              <section
+                class="grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4 px-6 pt-2"
+                id="skeleton-grid-notes"
+              ></section>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
