@@ -24,10 +24,75 @@
         }
       });
     </script> -->
+    <script>
+      const theme = localStorage.getItem('vite-ui-theme');
+      const isDarkMode =
+        theme === 'dark' ||
+        ((!theme || theme === 'system') &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+      if (isDarkMode) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    </script>
   </head>
 
   <body>
-    <div id="root" class="loader"></div>
+    <!-- <div id="root" class="loader"></div> -->
+    <div id="root"></div>
+    <script>
+      fetch('/notes/loader-main.html')
+          .then((response) => response.text())
+          .then((html) => {
+            const root = document.getElementById('root');
+            if (root) {
+              root.innerHTML = html;
+
+              const grid = document.getElementById('skeleton-grid-notes');
+              const skeletonItem = `<div
+                  class="w-auto border rounded-md border-stroke-card flex flex-col items-start justify-between gap-3 min-h-[108px]"
+                >
+                  <div
+                    class="flex flex-col items-start justify-start gap-2 w-full p-2"
+                  >
+                    <div
+                      class="h-4 w-full bg-skeleton-main animate-pulse"
+                      role="presentation"
+                    ></div>
+                    <div
+                      class="h-4 w-1/2 bg-skeleton-main animate-pulse"
+                      role="presentation"
+                    ></div>
+                  </div>
+                  <div
+                    class="flex items-center justify-between w-full gap-2 border-t border-stroke-card p-2"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <div
+                        class="h-6 w-6 rounded-full bg-skeleton-main animate-pulse"
+                        role="presentation"
+                      ></div>
+                      <div
+                        class="h-4 w-12 bg-skeleton-main animate-pulse"
+                        role="presentation"
+                      ></div>
+                    </div>
+                    <div
+                      class="w-full h-4 bg-skeleton-main animate-pulse"
+                      role="presentation"
+                    ></div>
+                  </div>
+                </div>`;
+
+                if (grid) {
+                grid.innerHTML = Array(16).fill(skeletonItem).join('');
+              }
+            }
+          });
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
+
