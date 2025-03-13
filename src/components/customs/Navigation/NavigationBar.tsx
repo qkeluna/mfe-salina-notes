@@ -91,7 +91,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
           <hr className="w-full mx-1 mb-1 border-stroke-card" />
         </div>
       ),
-      // className: 'hover:bg-slate-100 p-2 cursor-pointer',
+      // className: 'hover:bg-slate-100 cursor-pointer p-2 ',
       // onClick: () => {
       //   window.location.href = MAIN_ROUTES.ACCOUNT_SETTINGS;
       // },
