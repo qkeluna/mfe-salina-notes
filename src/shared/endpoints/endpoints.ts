@@ -46,12 +46,13 @@ export const BEBOT = {
   },
 
   CHATROOM: {
-    CREATE: `${CONFIG.BEBOT_API_URL}/chatroom/create`,
-    UPDATE: `${CONFIG.BEBOT_API_URL}/chatroom/update`,
-    DELETE: `${CONFIG.BEBOT_API_URL}/chatroom/delete`,
-    ROOMS: `${CONFIG.BEBOT_API_URL}/chatroom/rooms`,
-    AUTO_GENERATE: `${CONFIG.BEBOT_API_URL}/chatroom/auto_generate`,
-    ADD_REFERENCE: `${CONFIG.BEBOT_API_URL}/chatroom/add_reference`,
+    CREATE: `${CONFIG.BEBOT_API_URL_V2}/chatroom/create`,
+    UPDATE: `${CONFIG.BEBOT_API_URL_V2}/chatroom/update`,
+    DELETE: (fileId: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/chatroom/delete/${fileId}`,
+    ROOMS: `${CONFIG.BEBOT_API_URL_V2}/chatroom/rooms`,
+    AUTO_GENERATE: `${CONFIG.BEBOT_API_URL_V2}/chatroom/auto-generate-title`,
+    ADD_REFERENCE: `${CONFIG.BEBOT_API_URL_V2}/chatroom/add_reference`,
   },
   CHAT: {
     HISTORY: `${CONFIG.BEBOT_API_URL}/chat/history`,

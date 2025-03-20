@@ -156,7 +156,7 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
         is_ai_search: true,
       });
 
-      handleAddNotesToChatroom(response.chat_room_id); // Add notes to the created room after creating it.
+      handleAddNotesToChatroom(response.data); // Add notes to the created room after creating it.
     } catch (error) {
       const { message } = extractServerErrorMessage(error);
       toast({

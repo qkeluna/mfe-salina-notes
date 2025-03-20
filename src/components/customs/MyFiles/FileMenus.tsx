@@ -84,7 +84,7 @@ const FileMenus = (props: IFiles) => {
         platform: 'unified',
       });
 
-      const roomId = response.chat_room_id;
+      const roomId = response.data;
 
       setCurrentRoomId(roomId);
       setCurrentFileId(fileId!);

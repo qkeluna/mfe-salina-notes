@@ -60,10 +60,8 @@ export const chatHistoryService = () => {
       {
         enabled: enabled && !!payload,
         getNextPageParam: (lastPage: IChatHistoryResponsePayload) => {
-          const nextPage = (lastPage?.meta?.pagination?.current_page || 0) + 1;
-          return nextPage <= lastPage?.meta?.pagination?.total_pages
-            ? nextPage
-            : null;
+          const nextPage = (lastPage?.metadata?.current_page || 0) + 1;
+          return nextPage <= lastPage?.metadata?.total_pages ? nextPage : null;
         },
         retry,
         keepPreviousData: false,
