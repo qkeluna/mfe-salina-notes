@@ -301,6 +301,7 @@ const Notes = () => {
         >
           {noteId && (
             <ActiveNoteCard
+              noteid={noteId}
               close={() => {
                 queryClient.invalidateQueries('all_notes');
                 setToggleView(false);

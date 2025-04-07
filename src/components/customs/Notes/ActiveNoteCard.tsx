@@ -109,7 +109,8 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     setIsProcessing(true);
 
     const payload = {
-      ...selectedNote,
+      // ...selectedNote,
+      _id: selectedNote?._id || noteid,
       title: newTitle !== selectedNote?.title ? newTitle : selectedNote?.title,
       content:
         currentContent !== selectedNote?.content
@@ -121,6 +122,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
       onSuccess: () => {
         setSelectedNote({
           ...selectedNote,
+          _id: noteid,
           title: newTitle,
           content: currentContent,
         });
