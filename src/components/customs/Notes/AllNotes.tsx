@@ -145,6 +145,10 @@ const AllNotes = ({
   }, [inView, hasNextPage, isFetchingNextPage, isLoading]);
 
   useEffect(() => {
+    refetch();
+  }, [refetch]);
+
+  useEffect(() => {
     if (notes.length > 0 && notesStore.length === 0) {
       setNotes(notes);
     }
