@@ -63,6 +63,29 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     selectedNote?.content || '',
   );
 
+  // Add effect to fetch note if it's not already selected
+  useEffect(() => {
+    const fetchNoteData = async () => {
+      if (noteid && (!selectedNote || selectedNote?._id !== noteid)) {
+        try {
+          setIsSaving(true);
+          const noteData = await getNotes({ _id: noteid });
+          if (noteData?.data && noteData.data.length > 0) {
+            setSelectedNote(noteData.data[0]);
+          } else {
+            navigate('/notes');
+          }
+        } catch (error) {
+          navigate('/notes');
+        } finally {
+          setIsSaving(false);
+        }
+      }
+    };
+
+    fetchNoteData();
+  }, [noteid, selectedNote, getNotes, setSelectedNote, navigate]);
+
   const textareaRef = useRef(null);
 
   const handleContentChange = (newContent: string) => {
