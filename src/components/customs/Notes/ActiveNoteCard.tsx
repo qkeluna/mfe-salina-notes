@@ -283,10 +283,10 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
             )}
 
             {/* Note tags */}
-            <ActiveNoteTags
+            {/* <ActiveNoteTags
               newTitle={NewTitle}
               currentContent={currentContent}
-            />
+            /> */}
           </div>
 
           {/* Note content and image */}
