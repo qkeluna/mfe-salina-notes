@@ -207,6 +207,8 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     }
   }, [selectedNote]);
 
+  console.log(selectedNote);
+
   return (
     <motion.div
       ref={ref}
@@ -218,7 +220,8 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
         chatroute && 'bg-background-main',
       )}
     >
-      {isNotesLoading && !isSaving ? (
+      {selectedNote.content ? (
+        isNotesLoading && !isSaving ? (
         <ActiveNoteCardSkeleton />
       ) : (
         <>
@@ -331,6 +334,11 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
             </div>
           </div>
         </>
+      )
+      ) : (
+        <div className='w-full flex h-full items-center justify-center'>
+          <span>Loading...</span>
+        </div>
       )}
     </motion.div>
   );
