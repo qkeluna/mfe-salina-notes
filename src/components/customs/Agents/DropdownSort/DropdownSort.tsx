@@ -6,6 +6,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import TooltipWrapper from '../../Wrappers/TooltipWrapper';
 
 interface Props {
   icon?: JSX.Element;
@@ -23,6 +24,7 @@ interface Props {
     | 'default'
     | 'destructive'
     | 'secondary';
+  disabledTooltip?: boolean;
 }
 
 const DropdownSort = ({
@@ -35,31 +37,38 @@ const DropdownSort = ({
   innerChildClass,
   iconClassName,
   variant,
+  disabledTooltip = true,
 }: Props) => {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="isolate" asChild>
-        <Button
-          id="dropdown-sort"
-          innerChildClass={innerChildClass}
-          childClass={buttonChildClass}
-          disabled={disabled}
-          className={cn('bg-white text-black font-normal', buttonClassName)}
-          variant={variant || 'outline'}
-          icon={
-            icon || (
-              <SortIcon
-                className={cn(
-                  'w-[16px] h-[16px] flex-shrink-0 text-inherit',
-                  iconClassName,
-                )}
-              />
-            )
-          }
-        >
-          {name}
-        </Button>
-      </DropdownMenuTrigger>
+      <TooltipWrapper
+        side="top"
+        content="More Options"
+        disableTooltip={disabledTooltip}
+      >
+        <DropdownMenuTrigger className="isolate" asChild>
+          <Button
+            id="dropdown-sort"
+            innerChildClass={innerChildClass}
+            childClass={buttonChildClass}
+            disabled={disabled}
+            className={cn('bg-white text-black font-normal', buttonClassName)}
+            variant={variant || 'outline'}
+            icon={
+              icon || (
+                <SortIcon
+                  className={cn(
+                    'w-[16px] h-[16px] flex-shrink-0 text-inherit',
+                    iconClassName,
+                  )}
+                />
+              )
+            }
+          >
+            {name}
+          </Button>
+        </DropdownMenuTrigger>
+      </TooltipWrapper>
       {sortChildren}
     </DropdownMenu>
   );

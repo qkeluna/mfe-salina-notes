@@ -58,6 +58,7 @@ const SingleNoteFolder = ({
             />
           }
           buttonClassName="border-none shadow-none focus-visible:ring-slate-950/0 ml-auto bg-transparent hover:bg-transparent"
+          disabledTooltip={false}
         />
       </div>
     </div>

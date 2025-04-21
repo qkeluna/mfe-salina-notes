@@ -74,6 +74,7 @@ const SingleFolder = ({
           'border-none shadow-none focus-visible:ring-slate-950/0 ml-auto bg-transparent hover:bg-transparent',
           addMyFilesModalOpen && 'hidden',
         )}
+        disabledTooltip={false}
       />
     </div>
   );
