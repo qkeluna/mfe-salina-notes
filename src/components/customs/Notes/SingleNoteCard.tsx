@@ -18,7 +18,7 @@ import { DeleteOutlined } from '@/assets/icons';
 import Move from '@/assets/icons/Move';
 import PencilOutlined from '@/assets/icons/PencilOutlined';
 import SalinaFavicon from '@/assets/icons/SalinaFavicon';
-import Tags from '@/assets/icons/Tags';
+// import Tags from '@/assets/icons/Tags';
 import Logo from '@/assets/New Salina Favicon.svg';
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
@@ -210,7 +210,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           <div
             className={`flex gap-3  items-center ${isHover && !noteId ? '' : 'hidden'}`}
           >
-            <TooltipWrapper side="bottom" content="Tags">
+            {/* <TooltipWrapper side="bottom" content="Tags">
               <div
                 className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
                 onClick={() => {
@@ -226,7 +226,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
               >
                 <Tags className="w-4 h-4 text-icon-main" />
               </div>
-            </TooltipWrapper>
+            </TooltipWrapper> */}
 
             <TooltipWrapper side="bottom" content="Edit">
               <div
