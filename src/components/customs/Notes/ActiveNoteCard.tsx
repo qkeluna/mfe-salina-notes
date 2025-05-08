@@ -51,6 +51,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
   // eslint-disable-next-line no-useless-escape
   const regex = /[^\*]+/g;
   const lastSavedTitleRef = useRef<string>('');
+  const hasInitialized = useRef(false);
 
   const [NewTitle, setNewTitle] = useState(selectedNote?.title);
   const [, setNewContent] = useState(selectedNote?.content);
@@ -63,11 +64,15 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     selectedNote?.content || '',
   );
 
-  // Add effect to fetch note if it's not already selected
   useEffect(() => {
     const fetchNoteData = async () => {
-      if (noteid && (!selectedNote || selectedNote?._id !== noteid)) {
+      if (
+        !hasInitialized.current &&
+        noteid &&
+        (!selectedNote || selectedNote?._id !== noteid)
+      ) {
         try {
+          hasInitialized.current = true;
           setIsSaving(true);
           const noteData = await getNotes({ _id: noteid });
           if (noteData?.data && noteData.data.length > 0) {
@@ -222,121 +227,121 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     >
       {selectedNote.content ? (
         isNotesLoading && !isSaving ? (
-        <ActiveNoteCardSkeleton />
-      ) : (
-        <>
-          {/* Close button */}
-          <div className="flex flex-col items-end pr-20">
+          <ActiveNoteCardSkeleton />
+        ) : (
+          <>
+            {/* Close button */}
+            <div className="flex flex-col items-end pr-20">
+              <div
+                className={cn(
+                  'hover:cursor-pointer hover:bg-hover-main',
+                  (makewithairoute ||
+                    isInDocument ||
+                    chatroute ||
+                    isInSentenceRoute) &&
+                    'hidden',
+                )}
+                onClick={() => close()}
+              >
+                <IoMdClose />
+              </div>
+            </div>
+            {/* Note title and tags */}
             <div
               className={cn(
-                'hover:cursor-pointer hover:bg-hover-main',
-                (makewithairoute ||
-                  isInDocument ||
-                  chatroute ||
-                  isInSentenceRoute) &&
-                  'hidden',
+                'font-semibold text-[32px] flex items-center flex-col gap-4 pl-[10px] pr-[10px] ',
+                makewithairoute && 'p-0',
               )}
-              onClick={() => close()}
             >
-              <IoMdClose />
-            </div>
-          </div>
-          {/* Note title and tags */}
-          <div
-            className={cn(
-              'font-semibold text-[32px] flex items-center flex-col gap-4 pl-[10px] pr-[10px] ',
-              makewithairoute && 'p-0',
-            )}
-          >
-            <textarea
-              id="query-area-note-card"
-              ref={textareaRef}
-              className={`break-words ${
-                !isEdit && ''
-              } w-full max-w-[600px] min-h-24 h-full cursor-text scrollbar outline-none resize-none bg-transparent`}
-              placeholder="Untitled Note"
-              value={NewTitle}
-              onClick={() => setIsEdit(true)}
-              onChange={(e) => {
-                setNewTitle(e.target.value);
-              }}
-              onBlur={(e) => {
-                const title =
-                  e.target.innerHTML.length !== 0
-                    ? e.target.innerHTML
-                    : 'Untitled Note';
-                if (title !== lastSavedTitleRef.current) {
-                  handleSave(title, currentContent || '');
-                  lastSavedTitleRef.current = title;
-                }
-                setIsEdit(false);
-              }}
-              maxLength={100}
-            />
-            {(isInNotesRoute || chatroute) && (
-              <div
-                className={
-                  chatroute
-                    ? 'w-full flex items-left max-w-[600px]'
-                    : 'w-[600px]'
-                }
-              >
-                <ChatwithNotesModal notedIdProp={noteid} />
-              </div>
-            )}
+              <textarea
+                id="query-area-note-card"
+                ref={textareaRef}
+                className={`break-words ${
+                  !isEdit && ''
+                } w-full max-w-[600px] min-h-24 h-full cursor-text scrollbar outline-none resize-none bg-transparent`}
+                placeholder="Untitled Note"
+                value={NewTitle}
+                onClick={() => setIsEdit(true)}
+                onChange={(e) => {
+                  setNewTitle(e.target.value);
+                }}
+                onBlur={(e) => {
+                  const title =
+                    e.target.innerHTML.length !== 0
+                      ? e.target.innerHTML
+                      : 'Untitled Note';
+                  if (title !== lastSavedTitleRef.current) {
+                    handleSave(title, currentContent || '');
+                    lastSavedTitleRef.current = title;
+                  }
+                  setIsEdit(false);
+                }}
+                maxLength={100}
+              />
+              {(isInNotesRoute || chatroute) && (
+                <div
+                  className={
+                    chatroute
+                      ? 'w-full flex items-left max-w-[600px]'
+                      : 'w-[600px]'
+                  }
+                >
+                  <ChatwithNotesModal notedIdProp={noteid} />
+                </div>
+              )}
 
-            {/* Note tags */}
-            {/* <ActiveNoteTags
+              {/* Note tags */}
+              {/* <ActiveNoteTags
               newTitle={NewTitle}
               currentContent={currentContent}
             /> */}
-          </div>
+            </div>
 
-          {/* Note content and image */}
-          <div className="flex items-center justify-center mt-4 mb-4">
-            {/* If Image Exists */}
-            {selectedNote?.images && selectedNote?.images?.length !== 0 && (
-              <div className="rounded-md w-full flex justify-center">
-                <img
-                  src={selectedNote?.images[0]}
-                  alt="img"
-                  className="rounded-md object-contain w-full max-w-[600px]"
-                />
-              </div>
-            )}
-
-            {/* All text functionality for content is handled by BlockNoteContent */}
-          </div>
-          <div className="flex w-full justify-center">
-            <div className="font-[500] w-full max-w-[700px]">
-              {contentArray !== null && (
-                <BlockNoteContent
-                  key={selectedNote?.content}
-                  contentArray={contentArray}
-                  selectedNoteContent={`${selectedNote?.content} ${makewithairoute || isInSentenceRoute ? content || '' : ''}`}
-                  setEditedContentArray={setEditedContentArray}
-                  editedContentArray={editedContentArray}
-                  handleSave={handleSave}
-                  pathname={pathname}
-                  handleContentChange={handleContentChange}
-                  selectedNoteTitle={NewTitle}
-                />
-              )}
-              {!contentArray && (
-                <div
-                  className="w-full min-h-[50px]  rounded-md text-[14px] p-2 gap-2 border-2 flex items-center justify-center cursor-pointer"
-                  onClick={() => handleCreateNewContent(1)}
-                >
-                  <IoMdAdd />
-                  <p> Create New Content</p>
+            {/* Note content and image */}
+            <div className="flex items-center justify-center mt-4 mb-4">
+              {/* If Image Exists */}
+              {selectedNote?.images && selectedNote?.images?.length !== 0 && (
+                <div className="rounded-md w-full flex justify-center">
+                  <img
+                    src={selectedNote?.images[0]}
+                    alt="img"
+                    className="rounded-md object-contain w-full max-w-[600px]"
+                  />
                 </div>
               )}
+
+              {/* All text functionality for content is handled by BlockNoteContent */}
             </div>
-          </div>
-        </>
-      )
+            <div className="flex w-full justify-center">
+              <div className="font-[500] w-full max-w-[700px]">
+                {contentArray !== null && (
+                  <BlockNoteContent
+                    key={selectedNote?.content}
+                    contentArray={contentArray}
+                    selectedNoteContent={`${selectedNote?.content} ${makewithairoute || isInSentenceRoute ? content || '' : ''}`}
+                    setEditedContentArray={setEditedContentArray}
+                    editedContentArray={editedContentArray}
+                    handleSave={handleSave}
+                    pathname={pathname}
+                    handleContentChange={handleContentChange}
+                    selectedNoteTitle={NewTitle}
+                  />
+                )}
+                {!contentArray && (
+                  <div
+                    className="w-full min-h-[50px]  rounded-md text-[14px] p-2 gap-2 border-2 flex items-center justify-center cursor-pointer"
+                    onClick={() => handleCreateNewContent(1)}
+                  >
+                    <IoMdAdd />
+                    <p> Create New Content</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </>
+        )
       ) : (
-        <div className='w-full flex h-full items-center justify-center'>
+        <div className="w-full flex h-full items-center justify-center">
           <span>Loading...</span>
         </div>
       )}

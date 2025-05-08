@@ -136,7 +136,14 @@ const AllNotes = ({
     if (searchQuery || sortTitle) {
       fetchNextPage();
     }
-  }, [searchQuery, sortTitle]);
+  }, [searchQuery, sortTitle, fetchNextPage]);
+
+  useEffect(() => {
+    // Initial fetch to ensure data loads in all environments
+    if (!isLoading && notes.length === 0) {
+      refetch();
+    }
+  }, []);
 
   useEffect(() => {
     if (inView && hasNextPage && !isFetchingNextPage && !isLoading) {
