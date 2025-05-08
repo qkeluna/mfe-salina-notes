@@ -21,7 +21,7 @@ import CreateUpdateFolder from '@/components/customs/MyFiles/CreateUpdateFolder'
 import { Button } from '@/components/ui';
 import { useFolderStore } from '@/zustand/stores/folderStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet, useNavigate, useParams } from 'react-router-dom';
 import Note from '@/assets/icons/Note';
 import DropdownSort from '@/components/customs/Agents/DropdownSort/DropdownSort';
@@ -49,6 +49,7 @@ const Notes = () => {
   const { folder, resetFolder } = useFolderStore();
   const queryClient = useQueryClient();
   const { folderIdPath, noteId } = useParams();
+  const [shouldFetchNotes, setShouldFetchNotes] = useState(false);
 
   const { setToggleView, notes, setSelectedNote } = useNotesStore();
   const navigate = useNavigate();
@@ -113,7 +114,7 @@ const Notes = () => {
       sort: sortTitle || 'date-created-desc',
       ...(folderIdPath && { folder_id: folderIdPath }),
     },
-    isEnabled: true,
+    isEnabled: shouldFetchNotes,
   });
 
   const handleCreateNewNote = () => {
@@ -124,11 +125,13 @@ const Notes = () => {
       article_url: '',
       article_publish_date: '',
     };
+    setShouldFetchNotes(true);
     createNoteMutation(payload, {
       onSuccess: (res) => {
         refetch();
         setSelectedNote(res.data);
         navigate(`/notes/${res.data._id}`);
+        setShouldFetchNotes(false);
         toast({
           variant: 'success',
           title: toastLang.success,
@@ -136,6 +139,7 @@ const Notes = () => {
         });
       },
       onError: () => {
+        setShouldFetchNotes(false);
         toast({
           variant: 'destructive',
           title: toastLang.success,
