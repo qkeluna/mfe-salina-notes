@@ -20,6 +20,15 @@ import PencilOutlined from '@/assets/icons/PencilOutlined';
 import SalinaFavicon from '@/assets/icons/SalinaFavicon';
 // import Tags from '@/assets/icons/Tags';
 import Logo from '@/assets/New Salina Favicon.svg';
+import { Button } from '@/components/ui';
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { toastLang } from '@/lib/lang/toastLang';
@@ -32,7 +41,6 @@ import { useState } from 'react';
 import { AiOutlineLoading3Quarters } from 'react-icons/ai';
 import { useMutation } from 'react-query';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Button } from '@/components/ui';
 import MoveToFolderModal from '../MyFiles/MoveToFolderModal';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
@@ -81,9 +89,18 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   const { mutateAsync: deleteNoteMutation } = useMutation(deleteNote);
 
   const [isDeletingNote, setisDeletingNote] = useState<boolean>(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
 
   /**
-   * Handles the deletion of a note.
+   * Opens the delete confirmation dialog.
+   */
+  const openDeleteConfirmation = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsDeleteDialogOpen(true);
+  };
+
+  /**
+   * Handles the deletion of a note after confirmation.
    * @param {string} id - The ID of the note to be deleted.
    */
   const handleDeleteNote = (id: string) => {
@@ -96,6 +113,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           title: toastLang.success,
           description: 'Note deleted successfully',
         });
+        setIsDeleteDialogOpen(false);
       },
       onError: (error) => {
         setisDeletingNote(false);
@@ -276,7 +294,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                 variant="ghost"
                 id="delete-button-singlenote"
                 disabled={isDeletingNote}
-                onClick={() => handleDeleteNote(item?._id)}
+                onClick={openDeleteConfirmation}
                 className="cursor-pointer hover:bg-hover-main rounded-md p-[2px] h-fit"
               >
                 {isDeletingNote ? (
@@ -299,6 +317,41 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           </div>
         </div>
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog
+        open={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-text-paragraph">
+              {/* Delete Note ({title}) */}
+              Delete Note
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-placeholder-main">
+              Are you sure you want to delete this note? This action cannot be
+              undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setIsDeleteDialogOpen(false)}
+              disabled={isDeletingNote}
+            >
+              Cancel
+            </Button>
+            <Button
+              loading={isDeletingNote}
+              disabled={isDeletingNote}
+              onClick={() => handleDeleteNote(item?._id)}
+            >
+              Confirm
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
