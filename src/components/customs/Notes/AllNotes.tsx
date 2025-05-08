@@ -134,9 +134,12 @@ const AllNotes = ({
 
   useEffect(() => {
     if (searchQuery || sortTitle) {
-      fetchNextPage();
+      refetch();
     }
-  }, [searchQuery, sortTitle, fetchNextPage]);
+    if (!searchQuery) {
+      refetch();
+    }
+  }, [searchQuery, sortTitle]);
 
   useEffect(() => {
     if (inView && hasNextPage && !isFetchingNextPage && !isLoading) {
@@ -145,9 +148,9 @@ const AllNotes = ({
     }
   }, [inView, hasNextPage, isFetchingNextPage, isLoading]);
 
-  useEffect(() => {
-    refetch();
-  }, [refetch]);
+  // useEffect(() => {
+  //   refetch();
+  // }, [refetch]);
 
   useEffect(() => {
     if (notes.length > 0 && notesStore.length === 0) {
