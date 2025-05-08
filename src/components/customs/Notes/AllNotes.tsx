@@ -139,22 +139,15 @@ const AllNotes = ({
   }, [searchQuery, sortTitle, fetchNextPage]);
 
   useEffect(() => {
-    // Initial fetch to ensure data loads in all environments
-    if (!isLoading && notes.length === 0) {
-      refetch();
-    }
-  }, []);
-
-  useEffect(() => {
     if (inView && hasNextPage && !isFetchingNextPage && !isLoading) {
       // console.log('fetch');
       fetchNextPage();
     }
   }, [inView, hasNextPage, isFetchingNextPage, isLoading]);
 
-  // useEffect(() => {
-  //   refetch();
-  // }, [refetch]);
+  useEffect(() => {
+    refetch();
+  }, [refetch]);
 
   useEffect(() => {
     if (notes.length > 0 && notesStore.length === 0) {
