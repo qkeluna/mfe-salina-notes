@@ -99,7 +99,8 @@ const AllNotes = ({
   });
 
   const notes = infiniteNotesData?.pages.flatMap((page) => page.data) ?? [];
-
+  // console.log('sortTitle', sortTitle);
+  // console.log('infiniteNotesData', infiniteNotesData);
   /**
    * Creates a new note with default content.
    */
@@ -131,11 +132,11 @@ const AllNotes = ({
     });
   };
 
-  // useEffect(() => {
-  //   if (!noteId) {
-  //     fetchNextPage();
-  //   }
-  // }, [searchQuery, sortQuery, pageQuery, sortTitle]);
+  useEffect(() => {
+    if (searchQuery || sortTitle) {
+      fetchNextPage();
+    }
+  }, [searchQuery, sortTitle]);
 
   useEffect(() => {
     if (inView && hasNextPage && !isFetchingNextPage && !isLoading) {
@@ -144,9 +145,9 @@ const AllNotes = ({
     }
   }, [inView, hasNextPage, isFetchingNextPage, isLoading]);
 
-  useEffect(() => {
-    refetch();
-  }, [refetch]);
+  // useEffect(() => {
+  //   refetch();
+  // }, [refetch]);
 
   useEffect(() => {
     if (notes.length > 0 && notesStore.length === 0) {
