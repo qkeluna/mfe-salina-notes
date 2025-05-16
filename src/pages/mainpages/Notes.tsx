@@ -277,7 +277,7 @@ const Notes = () => {
                   // @ts-ignore
                   name={noteId ? '' : paramsTitle(sortTitle) || 'Sort'}
                   sortChildren={<NoteSortComponent />}
-                  disabled={!(notes.length > 1)}
+                  // disabled={!(notes.length > 1)}
                 />
               </div>
             </div>
