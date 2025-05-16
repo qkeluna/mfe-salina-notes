@@ -117,13 +117,13 @@ const CreateUpdateFolder = ({ folderType }: Props) => {
 
   const debounceHandler = _.debounce(validateFormValues, 500);
 
-  useEffect(() => {
-    setTimeout(() => {
-      if (inputRef.current) {
-        inputRef.current.focus();
-      }
-    }, 0);
-  }, []);
+  // useEffect(() => {
+  //   setTimeout(() => {
+  //     if (inputRef.current) {
+  //       inputRef.current.focus();
+  //     }
+  //   }, 0);
+  // }, []);
 
   return (
     <div>
