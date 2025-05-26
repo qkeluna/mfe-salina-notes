@@ -35,6 +35,7 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { PlusIcon } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import ListItem from '../ListItem/ListItem';
+import SalinaLogoBeta from '@/assets/icons/SalinaLogoBeta';
 
 type Props = {
   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -247,7 +248,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
           }}
           alt="unified-salina-logo-word"
         /> */}
-        <SalinaLogo className="text-text-main" />
+        <SalinaLogoBeta className="text-text-main" />
       </a>
       {/* </Link> */}
       <div className="flex items-center justify-end">
