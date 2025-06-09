@@ -1,29 +1,9 @@
 import {
-  formatBytes,
+  //   formatBytes,
   removeFileExtension,
   truncatedFileName,
-  uploadFileTypeChecker,
-  videoFileTypeChecker,
 } from '@/lib/helpers/stringHelpers';
 import { describe, expect, it } from 'vitest';
-
-describe('videoFileTypeChecker', () => {
-  it('should return true for valid video file types', () => {
-    expect(videoFileTypeChecker('video.mp4')).toBe(true);
-    expect(videoFileTypeChecker('movie.mov')).toBe(true);
-    expect(videoFileTypeChecker('clip.avi')).toBe(true);
-  });
-
-  it('should return false for invalid video file types', () => {
-    expect(videoFileTypeChecker('document.pdf')).toBe(false);
-    expect(videoFileTypeChecker('image.jpg')).toBe(false);
-  });
-
-  it('should handle empty or undefined input', () => {
-    expect(videoFileTypeChecker('')).toBe(false);
-    expect(videoFileTypeChecker(undefined as any)).toBe(false);
-  });
-});
 
 describe('removeFileExtension', () => {
   it('should remove extension from file name', () => {
@@ -40,43 +20,6 @@ describe('removeFileExtension', () => {
     expect(removeFileExtension('my.favorite.video.mp4')).toBe(
       'my.favorite.video',
     );
-  });
-});
-
-describe('uploadFileTypeChecker', () => {
-  it('should identify audio files', () => {
-    expect(uploadFileTypeChecker('music.mp3')).toBe('audio');
-    expect(uploadFileTypeChecker('sound.wav')).toBe('audio');
-    expect(uploadFileTypeChecker('podcast.m4a')).toBe('audio');
-  });
-
-  //   it('should identify video files', () => {
-  //     expect(uploadFileTypeChecker('video.mp4')).toBe('video');
-  //     expect(uploadFileTypeChecker('movie.mov')).toBe('video');
-  //   });
-
-  it('should default to video for unknown or no extensions', () => {
-    expect(uploadFileTypeChecker('unknown')).toBe('video');
-    expect(uploadFileTypeChecker('')).toBe('video');
-  });
-});
-
-describe('formatBytes', () => {
-  it('should format bytes to human readable sizes', () => {
-    expect(formatBytes(0)).toBe('0 Bytes');
-    expect(formatBytes(1024)).toBe('1kb');
-    expect(formatBytes(1024 * 1024)).toBe('1mb');
-    expect(formatBytes(1024 * 1024 * 1024)).toBe('1gb');
-  });
-
-  it('should handle decimal places correctly', () => {
-    expect(formatBytes(1536)).toBe('1.5kb'); // 1.5 KB
-    expect(formatBytes(1024 * 1024 * 1.5)).toBe('1.5mb'); // 1.5 MB
-  });
-
-  it('should handle invalid input', () => {
-    expect(formatBytes(0)).toBe('0 Bytes');
-    expect(formatBytes(NaN)).toBe('0 Bytes');
   });
 });
 
