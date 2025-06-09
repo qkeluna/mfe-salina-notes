@@ -29,21 +29,29 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { toast } from '@/components/ui/use-toast';
+import { useFolderService } from '@/dataServices/bebot/folder';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { toastLang } from '@/lib/lang/toastLang';
+import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { format } from 'date-fns';
 import { motion } from 'framer-motion';
+import { MoreHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { AiOutlineLoading3Quarters } from 'react-icons/ai';
 import { useMutation } from 'react-query';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MoveToFolderModal from '../MyFiles/MoveToFolderModal';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
-
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   const { setIsNotesClicked, setActiveNoteId } = transcribeStore([
@@ -61,7 +69,10 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   const { setModalConfig } = useMainStore(['setModalConfig']);
   const { folderIdPath, noteId } = useParams();
   const [isHover, setIsHover] = useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const navigate = useNavigate();
+  const { updateFolder } = useFolderService();
+  const { mutateAsync: mutateFolder } = useMutation(updateFolder);
 
   /**
    * Handles the selection of a note and navigates to the note's detail page.
@@ -215,106 +226,236 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           onMouseEnter={() => setIsHover(true)}
           onMouseLeave={() => setIsHover(false)}
         >
-          <p
-            className={`text-xxs font-semibold ${isHover && !noteId ? 'hidden' : ''}`}
-          >
-            {format(
-              new Date(item?.date_created).setHours(
-                new Date(item?.date_created).getHours() + 8,
-              ) || new Date(),
-              'MMMM d yyyy',
-            )}
-          </p>
-          <div
-            className={`flex gap-3  items-center ${isHover && !noteId ? '' : 'hidden'}`}
-          >
-            {/* <TooltipWrapper side="bottom" content="Tags">
-              <div
-                className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
-                onClick={() => {
-                  if (!isDeletingNote) {
-                    if (makewithairoute || documentroute) {
-                      setIsNotesClicked(true);
-                      setActiveNoteId(item?._id);
-                    } else {
-                      handleSelected();
+          {/* Show date when NOT (hovering or dropdown open) */}
+          {!((isHover && !noteId) || isDropdownOpen) && (
+            <p className="text-xxs font-semibold">
+              {format(
+                new Date(item?.date_created).setHours(
+                  new Date(item?.date_created).getHours() + 8,
+                ) || new Date(),
+                'MMMM d yyyy',
+              )}
+            </p>
+          )}
+
+          {/* Show buttons when hovering or dropdown open */}
+          {((isHover && !noteId) || isDropdownOpen) && (
+            <div className="flex gap-3 items-center">
+              {/* <TooltipWrapper side="bottom" content="Tags">
+                <div
+                  className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
+                  onClick={() => {
+                    if (!isDeletingNote) {
+                      if (makewithairoute || documentroute) {
+                        setIsNotesClicked(true);
+                        setActiveNoteId(item?._id);
+                      } else {
+                        handleSelected();
+                      }
                     }
-                  }
-                }}
-              >
-                <Tags className="w-4 h-4 text-icon-main" />
-              </div>
-            </TooltipWrapper> */}
+                  }}
+                >
+                  <Tags className="w-4 h-4 text-icon-main" />
+                </div>
+              </TooltipWrapper> */}
 
-            <TooltipWrapper side="bottom" content="Edit">
-              <div
-                className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
-                onClick={() => {
-                  if (!isDeletingNote) {
-                    if (makewithairoute || documentroute) {
-                      setIsNotesClicked(true);
-                      setActiveNoteId(item?._id);
-                    } else {
-                      handleSelected();
-                    }
-                  }
-                }}
-              >
-                <PencilOutlined className="w-4 h-4 text-icon-main" />
-              </div>
-            </TooltipWrapper>
+              {!folderIdPath && (
+                <>
+                  <TooltipWrapper side="bottom" content="Edit">
+                    <div
+                      className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
+                      onClick={() => {
+                        if (!isDeletingNote) {
+                          if (makewithairoute || documentroute) {
+                            setIsNotesClicked(true);
+                            setActiveNoteId(item?._id);
+                          } else {
+                            handleSelected();
+                          }
+                        }
+                      }}
+                    >
+                      <PencilOutlined className="w-4 h-4 text-icon-main" />
+                    </div>
+                  </TooltipWrapper>
 
-            <TooltipWrapper side="bottom" content="Move to Folder">
-              <div
-                className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (!isDeletingNote) {
-                    setSelectedNoteToMove(item?._id);
-                    setModalConfig({
-                      modalOpen: true,
-                      modalChildren: (
-                        <MoveToFolderModal
-                          folderType="notes"
-                          folderIdPath={folderIdPath}
-                          refetch={refetch}
-                        />
-                      ),
-                      modalClass: 'w-[40rem] pt-4 px-6 pb-8',
-                    });
-                  }
-                }}
-              >
-                <Move className="w-4 h-4 text-icon-main" />
-              </div>
-            </TooltipWrapper>
+                  <TooltipWrapper side="bottom" content="Move to Folder">
+                    <div
+                      className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (!isDeletingNote) {
+                          setSelectedNoteToMove(item?._id);
+                          setModalConfig({
+                            modalOpen: true,
+                            modalChildren: (
+                              <MoveToFolderModal
+                                folderType="notes"
+                                folderIdPath={folderIdPath}
+                                refetch={refetch}
+                              />
+                            ),
+                            modalClass: 'w-[40rem] pt-4 px-6 pb-8',
+                          });
+                        }
+                      }}
+                    >
+                      <Move className="w-4 h-4 text-icon-main" />
+                    </div>
+                  </TooltipWrapper>
 
-            <TooltipWrapper side="bottom" content="Delete">
-              <Button
-                variant="ghost"
-                id="delete-button-singlenote"
-                disabled={isDeletingNote}
-                onClick={openDeleteConfirmation}
-                className="cursor-pointer hover:bg-hover-main rounded-md p-[2px] h-fit"
-              >
-                {isDeletingNote ? (
-                  <motion.div
-                    animate={{
-                      rotate: -360,
-                    }}
-                    transition={{
-                      duration: 1,
-                      repeat: Infinity,
-                    }}
-                  >
-                    <AiOutlineLoading3Quarters className="w-4 h-4 text-icon-main" />
-                  </motion.div>
-                ) : (
-                  <DeleteOutlined className="w-4 h-4 text-icon-main" />
-                )}
-              </Button>
-            </TooltipWrapper>
-          </div>
+                  <TooltipWrapper side="bottom" content="Delete">
+                    <Button
+                      variant="ghost"
+                      id="delete-button-singlenote"
+                      disabled={isDeletingNote}
+                      onClick={openDeleteConfirmation}
+                      className="cursor-pointer hover:bg-hover-main rounded-md p-[2px] h-fit"
+                    >
+                      {isDeletingNote ? (
+                        <motion.div
+                          animate={{
+                            rotate: -360,
+                          }}
+                          transition={{
+                            duration: 1,
+                            repeat: Infinity,
+                          }}
+                        >
+                          <AiOutlineLoading3Quarters className="w-4 h-4 text-icon-main" />
+                        </motion.div>
+                      ) : (
+                        <DeleteOutlined className="w-4 h-4 text-icon-main" />
+                      )}
+                    </Button>
+                  </TooltipWrapper>
+                </>
+              )}
+
+              {folderIdPath && (
+                <>
+                  <TooltipWrapper side="bottom" content="Edit">
+                    <div
+                      className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
+                      onClick={() => {
+                        if (!isDeletingNote) {
+                          if (makewithairoute || documentroute) {
+                            setIsNotesClicked(true);
+                            setActiveNoteId(item?._id);
+                          } else {
+                            handleSelected();
+                          }
+                        }
+                      }}
+                    >
+                      <PencilOutlined className="w-4 h-4 text-icon-main" />
+                    </div>
+                  </TooltipWrapper>
+
+                  <TooltipWrapper side="bottom" content="Move to Folder">
+                    <div
+                      className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (!isDeletingNote) {
+                          setSelectedNoteToMove(item?._id);
+                          setModalConfig({
+                            modalOpen: true,
+                            modalChildren: (
+                              <MoveToFolderModal
+                                folderType="notes"
+                                folderIdPath={folderIdPath}
+                                refetch={refetch}
+                              />
+                            ),
+                            modalClass: 'w-[40rem] pt-4 px-6 pb-8',
+                          });
+                        }
+                      }}
+                    >
+                      <Move className="w-4 h-4 text-icon-main" />
+                    </div>
+                  </TooltipWrapper>
+
+                  <DropdownMenu onOpenChange={setIsDropdownOpen}>
+                    <DropdownMenuTrigger>
+                      <TooltipWrapper side="bottom" content="More options">
+                        <div className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md">
+                          <MoreHorizontal className="w-4 h-4 text-icon-main" />
+                        </div>
+                      </TooltipWrapper>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      className={cn('w-auto')}
+                      onCloseAutoFocus={(e) => e.preventDefault()}
+                    >
+                      <DropdownMenuItem
+                        className="cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!isDeletingNote) {
+                            mutateFolder(
+                              {
+                                method: 'remove',
+                                folder_id: folderIdPath!,
+                                note_ids: [item._id],
+                                folder_type: 'notes',
+                              },
+                              {
+                                onSuccess: () => {
+                                  toast({
+                                    variant: 'success',
+                                    title: toastLang.success,
+                                    description:
+                                      'Note removed from folder successfully',
+                                  });
+                                  if (refetch) {
+                                    refetch();
+                                  }
+                                  navigate('/notes');
+                                },
+                                onError: () => {
+                                  toast({
+                                    variant: 'destructive',
+                                    title: toastLang.error,
+                                    description:
+                                      'Failed to remove note from folder',
+                                  });
+                                },
+                              },
+                            );
+                          }
+                        }}
+                      >
+                        Remove from folder
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={openDeleteConfirmation}
+                        disabled={isDeletingNote}
+                        // className="text-red-600 focus:text-red-600"
+                      >
+                        {isDeletingNote ? (
+                          <motion.div
+                            animate={{
+                              rotate: -360,
+                            }}
+                            transition={{
+                              duration: 1,
+                              repeat: Infinity,
+                            }}
+                            className="mr-2"
+                          >
+                            {/* <AiOutlineLoading3Quarters className="w-4 h-4" /> */}
+                          </motion.div>
+                        ) : null}
+                        Delete Note
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
