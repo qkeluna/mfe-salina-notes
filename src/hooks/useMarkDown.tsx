@@ -356,7 +356,7 @@ export const markDownElements: any = ({
       </CustomCode>
     ),
     blockquote: ({ children, ...props }: ChildrenProps) => (
-      <blockquote className="pl-6 mt-6 italic border-l-2 " {...props}>
+      <blockquote className="pl-6 mt-6  border-l-2 " {...props}>
         {children}
       </blockquote>
     ),

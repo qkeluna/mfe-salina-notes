@@ -13,27 +13,17 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import Searchbar from '@/components/customs/MyFiles/Searchbar';
-import ActiveNoteCard from '@/components/customs/Notes/ActiveNoteCard';
-import { useNotesStore } from '@/zustand/stores/notesStore';
 import { ArrowDownHalfTriangle } from '@/assets/icons';
-import CreateUpdateFolder from '@/components/customs/MyFiles/CreateUpdateFolder';
-import { Button } from '@/components/ui';
-import { useFolderStore } from '@/zustand/stores/folderStore';
-import { useMainStore } from '@/zustand/stores/mainStore';
-import { useEffect, useState } from 'react';
-import { Outlet, useNavigate, useParams } from 'react-router-dom';
+import Folder2 from '@/assets/icons/Folder2';
 import Note from '@/assets/icons/Note';
 import DropdownSort from '@/components/customs/Agents/DropdownSort/DropdownSort';
-import { toast } from '@/components/ui/use-toast';
-import { useNotes } from '@/dataServices/salina/getNotes';
-import { toastLang } from '@/lib/lang/toastLang';
-import { motion } from 'framer-motion';
-import { useMutation, useQueryClient } from 'react-query';
-import Folder2 from '@/assets/icons/Folder2';
+import CreateUpdateFolder from '@/components/customs/MyFiles/CreateUpdateFolder';
 import DeleteModal from '@/components/customs/MyFiles/DeleteModal';
 import FolderMenus from '@/components/customs/MyFiles/FolderMenus';
+import Searchbar from '@/components/customs/MyFiles/Searchbar';
+import ActiveNoteCard from '@/components/customs/Notes/ActiveNoteCard';
 import NoteSortComponent from '@/components/customs/Notes/NoteSortComponent';
+import { Button } from '@/components/ui';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -41,8 +31,18 @@ import {
   BreadcrumbList,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumbs';
+import { toast } from '@/components/ui/use-toast';
+import { useNotes } from '@/dataServices/salina/getNotes';
+import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
+import { useFolderStore } from '@/zustand/stores/folderStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
+import { useNotesStore } from '@/zustand/stores/notesStore';
 import { SlashIcon } from '@radix-ui/react-icons';
+import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { useMutation, useQueryClient } from 'react-query';
+import { Outlet, useNavigate, useParams } from 'react-router-dom';
 
 const Notes = () => {
   const { setModalConfig } = useMainStore(['setModalConfig']);
@@ -156,7 +156,7 @@ const Notes = () => {
   return (
     <div className="p-0 w-full rounded-none h-[calc(100vh-58px)] text-text-paragraph">
       <div className="flex flex-row flex-1 h-full">
-        <div className={`${noteId ? 'w-[25%]' : 'w-[100%]'} flex flex-col`}>
+        <div className={`${noteId ? 'w-[36%]' : 'w-[100%]'} flex flex-col`}>
           <div
             className={`bg-input-and-foreground-main pl-6 py-4 rounded-md flex flex-col gap-8   ${
               noteId
@@ -222,12 +222,12 @@ const Notes = () => {
                     </BreadcrumbItem>
                   </BreadcrumbList>
                 </Breadcrumb>
-                {!noteId && !folderIdPath && (
-                  <div className="flex gap-3 h-full items-center pr-6">
+                <div className="flex gap-3 h-full items-center pr-6">
+                  {!noteId && (
                     <Button
                       id="create-folder-button-notes"
                       variant="outline"
-                      className="px-3 text-sm font-medium py-1.5 bg-background-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-main"
+                      className="px-3 text-sm font-medium rounded-lg py-1.5 bg-background-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-main"
                       icon={<Folder2 className="w-4 h-4" />}
                       size="sm"
                       onClick={() =>
@@ -242,42 +242,46 @@ const Notes = () => {
                     >
                       Create Folder
                     </Button>
-                    <Button
-                      id="new-note-button-notes"
-                      disabled={isCreatingNewNote}
-                      variant="default"
-                      size="sm"
-                      className="px-3 text-sm font-medium py-1.5"
-                      icon={
-                        // <MdOutlineStickyNote2 className="text-white text-xl" />
-                        <Note className="w-5 h-5 text-white" />
-                      }
-                      onClick={() => handleCreateNewNote()}
-                    >
-                      New Note
-                    </Button>
-                  </div>
-                )}
+                  )}
+                  <Button
+                    id="new-note-button-notes"
+                    disabled={isCreatingNewNote}
+                    variant="default"
+                    size="sm"
+                    className="px-3 text-sm font-medium py-1.5 rounded-lg"
+                    icon={
+                      // <MdOutlineStickyNote2 className="text-white text-xl" />
+                      <Note className="w-5 h-5 text-white" />
+                    }
+                    onClick={() => handleCreateNewNote()}
+                  >
+                    New Note
+                  </Button>
+                </div>
               </div>
               <div
-                className={`flex gap-2 pr-6 items-center max-[455px]:flex-wrap max-[455px]:mt-[44px] ${noteId && ''}`}
+                className={`flex gap-2 pr-6 items-center ${
+                  noteId
+                    ? 'w-full justify-between'
+                    : 'max-[455px]:flex-wrap max-[455px]:mt-[44px]'
+                }`}
               >
-                <div className="max-[455px]:w-full">
+                <div className={noteId ? 'w-[85%]' : 'max-[455px]:w-full'}>
                   <Searchbar
                     className={cn(
-                      'bg-background-main text-text-paragraph max-[455px]:w-full',
-                      noteId && 'w-full',
+                      'bg-background-main text-text-paragraph',
+                      noteId ? 'w-full' : 'max-[455px]:w-full',
                     )}
                   />
                 </div>
 
                 <DropdownSort
-                  buttonClassName="bg-background-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-main w-fit"
+                  buttonClassName={cn(
+                    'bg-background-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-main w-fit',
+                  )}
                   buttonChildClass="justify-start"
-                  // @ts-ignore
-                  name={noteId ? '' : paramsTitle(sortTitle) || 'Sort'}
+                  name={paramsTitle(sortTitle) || 'Sort'}
                   sortChildren={<NoteSortComponent />}
-                  // disabled={!(notes.length > 1)}
                 />
               </div>
             </div>

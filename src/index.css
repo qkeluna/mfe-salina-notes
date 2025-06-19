@@ -52,6 +52,7 @@
     --color-single-folder: 247 247 247;
     --color-code-block: 43 43 43;
     --color-skeleton-main: 232 232 232;
+    --color-folder-main: 234 234 234;
 
     /* icon */
     --color-icon-main: 1 1 11;
@@ -69,6 +70,7 @@
     --color-text-transcript-header: 0 0 0;
     --color-text-transcript-header-active: 224 80 68;
     --color-text-language-dropdown: 39 40 109;
+    --color-text-placeholder: 185 185 185;
 
     /* hover */
     --color-hover-main: 245 245 245;
@@ -100,6 +102,7 @@
     --color-home-card: 57 57 55;
     --color-language-dropdown-nav: 57 57 55;
     --color-single-folder: 57 57 55;
+    --color-folder-main: 57 57 55;
     --color-code-block: 57 57 55;
     --color-skeleton-main: 50 50 48;
 

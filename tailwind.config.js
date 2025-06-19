@@ -122,6 +122,7 @@ module.exports = {
         'single-folder': 'rgb(var(--color-single-folder) / <alpha-value>)',
         'code-block': 'rgb(var(--color-code-block) / <alpha-value>)',
         'skeleton-main': 'rgb(var(--color-skeleton-main) / <alpha-value>)',
+        'folder-main': 'rgb(var(--color-folder-main) / <alpha-value>)',
 
         // icon
         'icon-main': 'rgb(var(--color-icon-main) / <alpha-value>)',
@@ -142,6 +143,8 @@ module.exports = {
           'rgb(var(--color-text-transcript-header) / <alpha-value>)',
         'text-transcript-header-active':
           'rgb(var(--color-text-transcript-header-active) / <alpha-value>)',
+        'text-placeholder':
+          'rgb(var(--color-text-placeholder) / <alpha-value>)',
 
         // hover
         'hover-main': 'rgb(var(--color-hover-main) / <alpha-value>)',

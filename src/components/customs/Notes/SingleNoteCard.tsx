@@ -151,13 +151,13 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
         noteId
           ? 'bg-hover-card shadow-shadow-main/15'
           : 'bg-card-main'
-      } rounded-md `}
+      } rounded-lg `}
       key={item._id}
       onMouseEnter={() => setIsHover(true)}
       onMouseLeave={() => setIsHover(false)}
     >
       <div
-        className="flex  justify-between rounded-t-md  border border-stroke-card w-full h-[100px]  p-2 overflow-hidden gap-[10px]"
+        className="flex  justify-between rounded-t-md  border border-stroke-card w-full h-[100px]  p-2 px-4 overflow-hidden gap-[10px]"
         onClick={() => {
           if (makewithairoute || documentroute || isInSentenceRoute) {
             setIsNotesClicked(true);
@@ -171,7 +171,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           className={`${item?.images?.length !== 0 ? 'max-w-[300px] ' : 'w-full'}`}
         >
           <p
-            className="font-semibold break-all line-clamp-1  text-start text-[16px]
+            className="font-semibold break-all line-clamp-1 text-start text-[16px] mb-1
              "
             title={title}
             dangerouslySetInnerHTML={{
@@ -196,10 +196,10 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           </div>
         )}
       </div>
-      <div className="rounded-b-md flex items-center justify-between border-b border-x border-stroke-card min-h-[33px] p-2 bg-background-main">
+      <div className="rounded-b-md flex items-center justify-between border-b border-x border-stroke-card min-h-[33px] p-2 bg-nav-main px-4">
         <div className="flex items-center gap-2">
           {item?.article_url === '' ? (
-            <SalinaFavicon className="w-5 h-5 rounded-full text-[#939393] group-hover/parent:text-accent-main" />
+            <SalinaFavicon className="w-5 h-5 rounded-full text-[#C4C4C4] group-hover/parent:text-accent-main" />
           ) : (
             <img
               className="w-5 h-5 rounded-full"
@@ -228,7 +228,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
         >
           {/* Show date when NOT (hovering or dropdown open) */}
           {!((isHover && !noteId) || isDropdownOpen) && (
-            <p className="text-xxs font-semibold">
+            <p className="text-xxs font-medium">
               {format(
                 new Date(item?.date_created).setHours(
                   new Date(item?.date_created).getHours() + 8,

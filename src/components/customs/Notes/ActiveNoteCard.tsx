@@ -1,3 +1,4 @@
+/* eslint-disable no-nested-ternary */
 /**
  * ActiveNoteCard component displays and manages the active note.
  *
@@ -19,15 +20,14 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 // @ts-nocheck
 import { useNotes } from '@/dataServices/salina/getNotes';
+import { cn } from '@/lib/utils';
+import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { motion, useElementScroll } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { IoMdAdd, IoMdClose } from 'react-icons/io';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { cn } from '@/lib/utils';
-import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
-import ActiveNoteTags from './ActiveNoteTags';
 import ActiveNoteCardSkeleton from '../Skeletons/ActiveNoteCardSkeleton';
 import BlockNoteContent from './BlockNoteContent';
 import ChatwithNotesModal from './ChatwithNotesModal';
@@ -212,7 +212,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     }
   }, [selectedNote]);
 
-  console.log(selectedNote);
+  // console.log(selectedNote);
 
   return (
     <motion.div
@@ -256,19 +256,17 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               <textarea
                 id="query-area-note-card"
                 ref={textareaRef}
-                className={`break-words ${
-                  !isEdit && ''
-                } w-full max-w-[600px] min-h-24 h-full cursor-text scrollbar outline-none resize-none bg-transparent`}
+                className="break-words w-full max-w-[600px] h-[40px] cursor-text scrollbar outline-none resize-none bg-transparent placeholder:text-text-placeholder"
                 placeholder="Untitled Note"
-                value={NewTitle}
+                value={NewTitle === 'Untitled Note' ? '' : NewTitle}
                 onClick={() => setIsEdit(true)}
                 onChange={(e) => {
                   setNewTitle(e.target.value);
                 }}
                 onBlur={(e) => {
                   const title =
-                    e.target.innerHTML.length !== 0
-                      ? e.target.innerHTML
+                    e.target.value.trim().length !== 0
+                      ? e.target.value.trim()
                       : 'Untitled Note';
                   if (title !== lastSavedTitleRef.current) {
                     handleSave(title, currentContent || '');
@@ -278,6 +276,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                 }}
                 maxLength={100}
               />
+
               {(isInNotesRoute || chatroute) && (
                 <div
                   className={
@@ -298,10 +297,10 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
             </div>
 
             {/* Note content and image */}
-            <div className="flex items-center justify-center mt-4 mb-4">
+            <div className="flex items-center justify-center mt-2 mb-2">
               {/* If Image Exists */}
               {selectedNote?.images && selectedNote?.images?.length !== 0 && (
-                <div className="rounded-md w-full flex justify-center">
+                <div className="rounded-md w-full flex justify-center mt-4 mb-4">
                   <img
                     src={selectedNote?.images[0]}
                     alt="img"

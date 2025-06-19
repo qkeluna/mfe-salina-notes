@@ -18,7 +18,7 @@ const WithActiveNote = () => {
   return (
     <>
       {/* FOLDERS */}
-      {noteId && <AllNotesFolder />}
+      {!noteId && <AllNotesFolder />}
 
       {/* FILES */}
       {typeFromParams !== 'folders' && (
