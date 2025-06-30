@@ -13,27 +13,17 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import Searchbar from '@/components/customs/MyFiles/Searchbar';
-import ActiveNoteCard from '@/components/customs/Notes/ActiveNoteCard';
-import { useNotesStore } from '@/zustand/stores/notesStore';
 import { ArrowDownHalfTriangle } from '@/assets/icons';
-import CreateUpdateFolder from '@/components/customs/MyFiles/CreateUpdateFolder';
-import { Button } from '@/components/ui';
-import { useFolderStore } from '@/zustand/stores/folderStore';
-import { useMainStore } from '@/zustand/stores/mainStore';
-import { useEffect, useState } from 'react';
-import { Outlet, useNavigate, useParams } from 'react-router-dom';
+import Folder2 from '@/assets/icons/Folder2';
 import Note from '@/assets/icons/Note';
 import DropdownSort from '@/components/customs/Agents/DropdownSort/DropdownSort';
-import { toast } from '@/components/ui/use-toast';
-import { useNotes } from '@/dataServices/salina/getNotes';
-import { toastLang } from '@/lib/lang/toastLang';
-import { motion } from 'framer-motion';
-import { useMutation, useQueryClient } from 'react-query';
-import Folder2 from '@/assets/icons/Folder2';
+import CreateUpdateFolder from '@/components/customs/MyFiles/CreateUpdateFolder';
 import DeleteModal from '@/components/customs/MyFiles/DeleteModal';
 import FolderMenus from '@/components/customs/MyFiles/FolderMenus';
+import Searchbar from '@/components/customs/MyFiles/Searchbar';
+import ActiveNoteCard from '@/components/customs/Notes/ActiveNoteCard';
 import NoteSortComponent from '@/components/customs/Notes/NoteSortComponent';
+import { Button } from '@/components/ui';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -41,8 +31,18 @@ import {
   BreadcrumbList,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumbs';
+import { toast } from '@/components/ui/use-toast';
+import { useNotes } from '@/dataServices/salina/getNotes';
+import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
+import { useFolderStore } from '@/zustand/stores/folderStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
+import { useNotesStore } from '@/zustand/stores/notesStore';
 import { SlashIcon } from '@radix-ui/react-icons';
+import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { useMutation, useQueryClient } from 'react-query';
+import { Outlet, useNavigate, useParams } from 'react-router-dom';
 
 const Notes = () => {
   const { setModalConfig } = useMainStore(['setModalConfig']);
@@ -111,7 +111,7 @@ const Notes = () => {
   const { refetch } = getInfiniteNotes({
     keyName: 'notes_list',
     payload: {
-      sort: sortTitle || 'date-created-desc',
+      sort: sortTitle || 'date-updated-desc',
       ...(folderIdPath && { folder_id: folderIdPath }),
     },
     isEnabled: shouldFetchNotes,
