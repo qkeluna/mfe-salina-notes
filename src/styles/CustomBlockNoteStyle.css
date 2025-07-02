@@ -1,7 +1,6 @@
 /* Custom CSS to override BlockNote styles */
-.bn-container[data-color-scheme=dark] {
-  --bn-colors-editor-background: #2B2A27;
-  --bn-colors-side-menu: #FBFAF9 !important;
+.bn-container[data-color-scheme='dark'] {
+  --bn-colors-side-menu: #fbfaf9 !important;
   --bn-colors-hovered-background: #202020 !important;
 }
 
@@ -12,9 +11,58 @@
   border-radius: 4px;
 }
 
-[data-background-color="blue"] {
-  background-color: #B4D7FF !important;
-  border-radius: 6px;
-  padding: 0 4px;
-  color: black;
+/* Define background colors */
+[data-background-color='orange'] {
+  --block-bg-color: #ffd7b3;
+}
+
+[data-background-color='blue'] {
+  --block-bg-color: #b4d7ff;
+}
+
+[data-background-color='red'] {
+  --block-bg-color: #ffb3b3;
+}
+
+[data-background-color='green'] {
+  --block-bg-color: #b3ffb3;
+}
+
+[data-background-color='yellow'] {
+  --block-bg-color: #fff2b3;
+}
+
+[data-background-color='purple'] {
+  --block-bg-color: #e0b3ff;
+}
+
+[data-background-color='gray'] {
+  --block-bg-color: #e0e0e0;
+}
+
+[data-background-color='brown'] {
+  --block-bg-color: #d4b5a0;
+}
+
+/* Apply background color to blocks by default */
+.bn-block-outer[data-background-color],
+.bn-block[data-background-color] {
+  background-color: var(--block-bg-color) !important;
+}
+
+/* For blocks containing tables, remove the background from both outer and inner blocks */
+.bn-block-outer:has(.tableWrapper),
+.bn-block:has(.tableWrapper) {
+  background-color: transparent !important;
+}
+
+/* Apply the background only to the table itself */
+.tableWrapper table {
+  background-color: var(--block-bg-color) !important;
+}
+
+/* Ensure table cells inherit the table's background */
+.tableWrapper table td,
+.tableWrapper table th {
+  background-color: inherit !important;
 }
