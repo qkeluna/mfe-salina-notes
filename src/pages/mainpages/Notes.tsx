@@ -65,7 +65,8 @@ const Notes = () => {
   const getSortTitle = () => {
     const item = sessionStorage.getItem('sort-params');
     if (item) {
-      return JSON.parse(item);
+      const parsedItem = JSON.parse(item);
+      return parsedItem || null;
     }
     return null;
   };
@@ -77,7 +78,9 @@ const Notes = () => {
    * @param {string} query - The query string.
    * @returns {string} The sort order.
    */
-  const paramsTitle = (query: string) => {
+  const paramsTitle = (query: string | null) => {
+    if (!query) return 'Sort';
+
     let sortOrder;
 
     switch (query) {
@@ -111,7 +114,7 @@ const Notes = () => {
   const { refetch } = getInfiniteNotes({
     keyName: 'notes_list',
     payload: {
-      sort: sortTitle || 'date-updated-desc',
+      ...(sortTitle && { sort: sortTitle }),
       ...(folderIdPath && { folder_id: folderIdPath }),
     },
     isEnabled: shouldFetchNotes,

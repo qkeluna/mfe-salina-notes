@@ -74,9 +74,10 @@ const AllNotes = ({
   const getSortTitle = () => {
     const item = sessionStorage.getItem('sort-params');
     if (item) {
-      return JSON.parse(item);
+      const parsedItem = JSON.parse(item);
+      return parsedItem || 'date-updated-desc';
     }
-    return null;
+    return 'date-updated-desc';
   };
 
   const sortTitle = getSortTitle();
