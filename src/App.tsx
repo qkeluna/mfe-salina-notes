@@ -8,6 +8,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
 } from '@/components/ui/alert-dialog';
+import { ReactPlugin } from '@stagewise-plugins/react';
+import { StagewiseToolbar } from '@stagewise/toolbar-react';
 import axios from 'axios';
 import { useCallback, useEffect } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
@@ -20,11 +22,11 @@ import { chatLang } from './lib/lang/chatLang';
 import { IIPInfoResponse } from './lib/typings/IGeolocation';
 import { cn } from './lib/utils';
 import Provider from './Provider';
-import { PrivateRoutes, PublicRoutes } from './routes';
+import { PrivateRoutes } from './routes';
+import { AUTH_ROUTES } from './routings/publicRoutes';
 import { useAuthStore } from './zustand/stores/authStore';
 import { useLogStore } from './zustand/stores/logStore';
 import { useMainStore } from './zustand/stores/mainStore';
-import { AUTH_ROUTES } from './routings/publicRoutes';
 // import { shareStore } from './zustand/stores/shareStore';
 
 const App = () => {
@@ -89,6 +91,7 @@ const App = () => {
   return (
     <Provider>
       <BrowserRouter>
+        <StagewiseToolbar config={{ plugins: [ReactPlugin] }} />
         <Routes>
           <Route path="*" element={renderRoutes()} />
         </Routes>

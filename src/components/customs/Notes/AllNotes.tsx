@@ -60,7 +60,8 @@ const AllNotes = ({
   const { mutateAsync: createNoteMutation, isLoading: isCreatingNewNote } =
     useMutation(createNote);
   const { noteId } = useParams();
-  const { setToggleView, setNotes, notes: notesStore } = useNotesStore();
+  const { setToggleView, setNotes, notes: notesStore, setSelectedNote } =
+    useNotesStore();
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get('query');
@@ -116,6 +117,7 @@ const AllNotes = ({
     };
     createNoteMutation(payload, {
       onSuccess: (res) => {
+        setSelectedNote(res.data);
         queryClient.invalidateQueries('all_notes');
         navigate(`/notes/${res.data._id}`);
         toast({
