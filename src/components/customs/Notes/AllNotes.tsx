@@ -18,25 +18,25 @@
 /* eslint-disable react/no-unescaped-entities */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-underscore-dangle */
-import { useMutation, useQueryClient } from 'react-query';
-import { useEffect } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
+import { toastLang } from '@/lib/lang/toastLang';
+import { cn } from '@/lib/utils';
 import { useNotesStore } from '@/zustand/stores/notesStore';
+import { useEffect, useState } from 'react';
+import { useInView } from 'react-intersection-observer';
+import { useMutation, useQueryClient } from 'react-query';
 import {
   useLocation,
   useNavigate,
   useParams,
   useSearchParams,
 } from 'react-router-dom';
-import { useInView } from 'react-intersection-observer';
-import { cn } from '@/lib/utils';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toastLang } from '@/lib/lang/toastLang';
-import { toast } from '@/components/ui/use-toast';
+import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
+import SingleNoteChip from '../MakeWithAi/SingleNoteChip';
 import NotesCardSkeleton from '../Skeletons/NotesCardSkeleton';
 import SingleNoteCard from './SingleNoteCard';
-import SingleNoteChip from '../MakeWithAi/SingleNoteChip';
-import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
 
 interface Props {
   isPasteToNotes?: boolean;
@@ -60,7 +60,8 @@ const AllNotes = ({
   const { mutateAsync: createNoteMutation, isLoading: isCreatingNewNote } =
     useMutation(createNote);
   const { noteId } = useParams();
-  const { setToggleView, setNotes, notes: notesStore } = useNotesStore();
+  const { setToggleView, setNotes, notes: notesStore, setSelectedNote } =
+    useNotesStore();
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get('query');
@@ -114,6 +115,7 @@ const AllNotes = ({
     };
     createNoteMutation(payload, {
       onSuccess: (res) => {
+        setSelectedNote(res.data);
         queryClient.invalidateQueries('all_notes');
         navigate(`/notes/${res.data._id}`);
         toast({
