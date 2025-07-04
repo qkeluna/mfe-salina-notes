@@ -17,7 +17,7 @@ export const emptyDashboardLang = {
       icon: <Note className="size-6 text-[#050505] stroke-[#050505]" />,
       heading: 'No notes created',
       label: 'You don’t have any notes yet, start',
-      cta: 'creating a content.',
+      cta: 'creating content.',
     },
     Files: {
       icon: <Folder className="size-6 text-[#050505] stroke-[#050505]" />,

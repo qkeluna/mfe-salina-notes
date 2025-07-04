@@ -19,15 +19,14 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 // @ts-nocheck
 import { useNotes } from '@/dataServices/salina/getNotes';
+import { cn } from '@/lib/utils';
+import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { motion, useElementScroll } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { IoMdAdd, IoMdClose } from 'react-icons/io';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { cn } from '@/lib/utils';
-import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
-import ActiveNoteTags from './ActiveNoteTags';
 import ActiveNoteCardSkeleton from '../Skeletons/ActiveNoteCardSkeleton';
 import BlockNoteContent from './BlockNoteContent';
 import ChatwithNotesModal from './ChatwithNotesModal';
@@ -212,7 +211,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     }
   }, [selectedNote]);
 
-  console.log(selectedNote);
+  // console.log('selectedNote', selectedNote);
 
   return (
     <motion.div
