@@ -138,19 +138,12 @@
   background-color: inherit !important;
 }
 
-/* .bn-context-menu {
-  z-index: 0;
+.mantine-Menu-dropdown {
+  z-index: 10000 !important;
 }
 
-.bn-color-menu {
+/* Only hide table handle when mantine dropdown is present */
+body:has(.mantine-Menu-dropdown) .bn-table-handle,
+.mantine-Menu-dropdown ~ .bn-table-handle {
   opacity: 0 !important;
 }
-
-.bn-table-handle {
-  opacity: 0 !important;
-}
-
-.bn-color-picker-dropdown {
-  opacity: 0 !important;
-} */
-
