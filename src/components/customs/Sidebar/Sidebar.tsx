@@ -12,7 +12,7 @@ import {
   ChatBubbleIcon,
   Connect,
   Feedback,
-  Folder,
+  File,
 } from '@/assets/icons';
 import Note from '@/assets/icons/Note';
 import {
@@ -78,7 +78,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         setActivePdfID(undefined);
         window.location.href = MAIN_ROUTES.FILES;
       },
-      icon: <Folder className="text-icon-main stroke-icon-main" />,
+      icon: <File className="size-5 text-icon-main stroke-icon-main" />,
       disabled: false,
       route: MAIN_ROUTES.FILES,
     },
@@ -141,7 +141,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
           <div
             id={`${item.key}-button-sidebar`}
             className={cn(
-              'flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-hover-icon duration-500 p-2 rounded-md w-[54px] my-1',
+              'flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-hover-icon duration-500 p-2 py-[11px] rounded-md w-[54px] my-1',
               item.disabled && 'pointer-events-none opacity-50',
               pathname.includes(item.route) && 'bg-hover-icon',
               isSidebarOpen && 'w-full flex-row justify-start px-4',
@@ -172,7 +172,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         <div
           id="connect-button-sidebar"
           className={cn(
-            'flex flex-col items-center justify-center gap-1 cursor-pointer p-2 rounded-md w-[55px] hover:bg-hover-icon duration-500 m-1',
+            'flex flex-col items-center justify-center gap-1 cursor-pointer p-2 py-[11px] rounded-md w-[55px] hover:bg-hover-icon duration-500 m-1',
             isSidebarOpen && 'w-full flex-row justify-start px-4',
             'hidden',
           )}
@@ -185,7 +185,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         <div
           id="credits-button-sidebar"
           className={cn(
-            'flex flex-col items-center justify-center gap-1 cursor-pointer p-2 rounded-md w-[55px] hover:bg-hover-icon duration-500 m-1',
+            'flex flex-col items-center justify-center gap-1 cursor-pointer p-2 py-[11px] rounded-md w-[55px] hover:bg-hover-icon duration-500 m-1',
             isSidebarOpen && 'w-full flex-row justify-start px-4',
           )}
           key="credits"

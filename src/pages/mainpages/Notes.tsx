@@ -154,13 +154,13 @@ const Notes = () => {
   }, []);
 
   return (
-    <div className="p-0 w-full rounded-none h-[calc(100vh-58px)] text-text-paragraph">
-      <div className="flex flex-row flex-1 h-full">
+    <div className="p-0 w-full rounded-lg h-[calc(100vh-58px)] text-text-paragraph">
+      <div className="flex flex-row flex-1 h-full gap-4">
         <div className={`${noteId ? 'w-[36%]' : 'w-[100%]'} flex flex-col`}>
           <div
-            className={`bg-input-and-foreground-main pl-6 py-4 rounded-md flex flex-col gap-8   ${
+            className={`bg-input-and-foreground-main pl-6 py-4 h-full rounded-lg flex flex-col gap-8   ${
               noteId
-                ? 'w-full overflow-hidden  border-r h-[100vh] border-stroke-main rounded-none '
+                ? 'w-full overflow-hidden h-[100vh] rounded-lg'
                 : 'w-full   '
             } `}
           >

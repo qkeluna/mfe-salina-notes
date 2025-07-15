@@ -214,10 +214,10 @@ const AllNotes = ({
         <>
           <div
             className={cn(
-              'grid gap-4 pb-8',
+              'grid gap-4 pb-8 ',
               noteId || makewithairoute || chatroute || documentroute
-                ? 'grid-cols-1 hover:overflow-y-auto scrollbar'
-                : 'grid-cols-[repeat(auto-fill,minmax(300px,1fr))]',
+                ? 'grid-cols-1 hover:overflow-y-auto'
+                : 'grid-cols-[repeat(auto-fill,minmax(300px,1fr))] scrollbar',
               isPasteToNotes && 'flex flex-col gap-1 pb-0',
             )}
           >

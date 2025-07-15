@@ -144,20 +144,20 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
 
   return (
     <div
-      className={`hover:cursor-pointer group/parent hover:shadow-lg hover:bg-hover-card duration-300 ${
+      className={`hover:cursor-pointer group/parent hover:shadow-lg hover:bg-hover-card duration-300  ${
         selectedNote?._id === item._id &&
         !makewithairoute &&
         !documentroute &&
         noteId
           ? 'bg-hover-card shadow-shadow-main/15'
-          : 'bg-card-main'
-      } rounded-lg `}
+          : 'bg-card-mainbackground-main'
+      } rounded-lg`}
       key={item._id}
       onMouseEnter={() => setIsHover(true)}
       onMouseLeave={() => setIsHover(false)}
     >
       <div
-        className="flex  justify-between rounded-t-md  border border-stroke-card w-full h-[100px]  p-2 px-4 overflow-hidden gap-[10px]"
+        className="flex  justify-between rounded-t-md  border border-stroke-card/75 w-full h-[100px]  p-2 px-4 overflow-hidden gap-[10px]"
         onClick={() => {
           if (makewithairoute || documentroute || isInSentenceRoute) {
             setIsNotesClicked(true);
@@ -187,7 +187,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
         </div>
 
         {item?.images?.length !== 0 && (
-          <div className="flex items-center justify-center rounded-md border border-stroke-card min-w-[100px]">
+          <div className="flex items-center justify-center rounded-md border border-stroke-card/75 min-w-[100px]">
             <img
               src={item?.images[0]}
               alt=""
@@ -196,7 +196,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           </div>
         )}
       </div>
-      <div className="rounded-b-md flex items-center justify-between border-b border-x border-stroke-card min-h-[33px] p-2 bg-nav-main px-4">
+      <div className="rounded-b-md flex items-center justify-between border-b border-x border-stroke-card/75 min-h-[33px] p-2 bg-note-card-bottom px-4">
         <div className="flex items-center gap-2">
           {item?.article_url === '' ? (
             <SalinaFavicon className="w-5 h-5 rounded-full text-[#C4C4C4] group-hover/parent:text-accent-main" />

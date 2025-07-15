@@ -81,7 +81,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
     'bg-input-and-foreground-main overflow-hidden w-full rounded-none';
   const agents = 'h-screen grid grid-cols-1 w-full overflow-hidden';
   const defaultClass =
-    'overflow-y-auto h-[calc(100vh-54px)] flex flex-col w-full scrollbar';
+    'overflow-y-auto h-full p-2 flex flex-col w-full scrollbar';
 
   const handleClassName = () => {
     return isInChatPage &&
@@ -126,7 +126,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
         <div
           ref={parentRef}
           className={cn(
-            'w-full bg-background-home !overflow-hidden flex flex-col',
+            'w-full !overflow-hidden flex flex-col bg-nav-main',
             className,
           )}
         >
@@ -143,18 +143,8 @@ const MainpageLayout = ({ className, children }: ILayout) => {
             />
           )}
 
-          <div
-            className={cn(
-              'flex items-start justify-start h-screen', // has banner h-[calc(100svh-1rem)]
-            )}
-          >
-            <div
-              className={cn(
-                'hidden cursor-pointer w-[64px] bg-nav-main h-full pb-6 min-[850px]:flex flex-col items-center select-none border-0 border-r border-solid border-stroke-card',
-                theme !== 'light' && 'border-stroke-card/50',
-                // isInEmbedAgentCustomizePage && 'bg-background-100',
-              )}
-            >
+          <div className={cn('flex items-start justify-start h-screen')}>
+            <div className="hidden cursor-pointer w-[64px] bg-nav-main h-full pb-6 min-[850px]:flex flex-col items-center select-none">
               <a href={MAIN_ROUTES.HOME}>
                 <img
                   id="unified-salina-logo"
@@ -192,10 +182,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
             <AnimatePresence>
               {isSidebarOpen && (
                 <motion.div
-                  className={cn(
-                    'flex w-[250px] items-start fixed top-0 left-0 z-[100] cursor-pointer bg-nav-main h-full pb-6 min-[850px]:flex flex-col select-none border-0 border-r border-solid border-stroke-card',
-                    theme !== 'light' && 'border-stroke-card/50',
-                  )}
+                  className="flex w-[250px] items-start fixed top-0 left-0 z-[100] cursor-pointer bg-nav-main h-full pb-6 min-[850px]:flex flex-col select-none"
                   initial={{ x: '-100%' }}
                   animate={{ x: '0%' }}
                   exit={{ x: '-100%' }}
@@ -236,7 +223,11 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                             }}
                             alt="unified-salina-logo-word"
                           /> */}
-                          <SalinaLogoBeta width='100' height='55' className="text-icon-main" />
+                          <SalinaLogoBeta
+                            width="100"
+                            height="55"
+                            className="text-icon-main"
+                          />
                         </a>
                       </div>
                       <div
@@ -272,7 +263,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                   isLearn && 'bg-red-500/0 rounded-none h-[calc(100vh-78px)]',
                   isFilesRoute && 'rounded-none h-[calc(100vh)] m-0 w-full',
                   isInEmbedChatRoute && 'bg-transparent rounded-none',
-                  isNotes && ' rounded-none h-[calc(100vh - 100px)] m-0 w-full',
+                  isNotes && ' rounded-lg h-[calc(100vh - 54px)] m-0 w-full',
                   isInVideoShare &&
                     'bg-input-and-foreground-main mx-0 mt-0 w-[100%]',
                   isInEmbedAgentCustomizePage &&

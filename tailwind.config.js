@@ -123,9 +123,14 @@ module.exports = {
         'code-block': 'rgb(var(--color-code-block) / <alpha-value>)',
         'skeleton-main': 'rgb(var(--color-skeleton-main) / <alpha-value>)',
         'folder-main': 'rgb(var(--color-folder-main) / <alpha-value>)',
+        'note-card-bottom':
+          'rgb(var(--color-note-card-bottom) / <alpha-value>)',
 
         // icon
         'icon-main': 'rgb(var(--color-icon-main) / <alpha-value>)',
+        'info-circle': 'rgb(var(--color-info-circle) / <alpha-value>)',
+        'icon-library': 'rgb(var(--color-icon-library) / <alpha-value>)',
+        'icon-project': 'rgb(var(--color-icon-project) / <alpha-value>)',
 
         // stroke
         'stroke-main': 'rgb(var(--color-stroke-main) / <alpha-value>)',
@@ -133,6 +138,8 @@ module.exports = {
           'rgb(var(--color-stroke-public-nav) / <alpha-value>)',
         'stroke-auth-nav': 'rgb(var(--color-stroke-auth-nav) / <alpha-value>)',
         'stroke-card': 'rgb(var(--color-stroke-card) / <alpha-value>)',
+        'stroke-note-card':
+          'rgb(var(--color-stroke-note-card) / <alpha-value>)',
 
         // text
         'placeholder-main':
