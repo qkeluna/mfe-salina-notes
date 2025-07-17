@@ -6,7 +6,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable react/no-unstable-nested-components */
 import Closable from '@/assets/icons/Closable';
-import SalinaLogo from '@/assets/icons/SalinaLogo';
 import SalinaLogoBeta from '@/assets/icons/SalinaLogoBeta';
 import Logo from '@/assets/New_Salina_WebP.webp';
 import NotificationBanner from '@/components/customs/Banner/NotificationBanner';
@@ -262,7 +261,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                   isLearn && 'bg-red-500/0 rounded-none h-[calc(100vh-78px)]',
                   isFilesRoute && 'rounded-none h-[calc(100vh)] m-0 w-full',
                   isInEmbedChatRoute && 'bg-transparent rounded-none',
-                  isNotes && ' rounded-lg h-[calc(100vh - 54px)] m-0 w-full',
+                  isNotes && ' rounded-none h-[calc(100vh - 54px)] m-0 w-full',
                   isInVideoShare &&
                     'bg-input-and-foreground-main mx-0 mt-0 w-[100%]',
                   isInEmbedAgentCustomizePage &&

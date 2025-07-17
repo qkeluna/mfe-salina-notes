@@ -152,6 +152,7 @@ module.exports = {
           'rgb(var(--color-text-transcript-header-active) / <alpha-value>)',
         'text-placeholder':
           'rgb(var(--color-text-placeholder) / <alpha-value>)',
+        'text-disabled': 'rgb(var(--color-text-disabled) / <alpha-value>)',
 
         // hover
         'hover-main': 'rgb(var(--color-hover-main) / <alpha-value>)',

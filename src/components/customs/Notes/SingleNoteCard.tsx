@@ -246,7 +246,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                   className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
                   onClick={() => {
                     if (!isDeletingNote) {
-                      if (makewithairoute || documentroute) {
+                    if (makewithairoute || documentroute) {
                         setIsNotesClicked(true);
                         setActiveNoteId(item?._id);
                       } else {

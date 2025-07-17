@@ -220,7 +220,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
       layoutScroll
       onPan={handlePan}
       className={cn(
-        'w-full pr-4 py-4 h-full  flex flex-col overflow-y-scroll rounded-lg  scrollbar bg-input-and-foreground-main',
+        'w-full pr-4 py-4 h-full  flex flex-col overflow-y-scroll rounded-lg rounded-b-none  scrollbar bg-input-and-foreground-main',
         (makewithairoute || isInDocument) && 'pr-2 py-2 bg-background-main',
         chatroute && 'bg-background-main',
       )}
@@ -231,7 +231,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
         ) : (
           <>
             {/* Close button */}
-            <div className="flex flex-col items-end pr-20">
+            <div className="flex flex-col items-end">
               <div
                 className={cn(
                   'hover:cursor-pointer hover:bg-hover-main',

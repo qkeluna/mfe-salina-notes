@@ -158,14 +158,14 @@ const Notes = () => {
       <div className="flex flex-row flex-1 h-full gap-4">
         <div className={`${noteId ? 'w-[36%]' : 'w-[100%]'} flex flex-col`}>
           <div
-            className={`bg-input-and-foreground-main pl-6 py-4 h-full rounded-lg flex flex-col gap-8   ${
+            className={`bg-input-and-foreground-main pl-6 h-full rounded-lg rounded-b-none flex flex-col gap-6   ${
               noteId
                 ? 'w-full overflow-hidden h-[100vh] rounded-lg'
                 : 'w-full   '
             } `}
           >
-            <div className="flex gap-4 flex-col">
-              <div className="flex justify-between bg-red-500/0 items-center h-[2.5rem] gap-4 max-[455px]:flex-wrap">
+            <div className="flex gap-4 flex-col mt-6">
+              <div className="flex justify-between bg-red-500/0 items-center h-[2.5rem] gap-4 max-[455px]:flex-wrap ">
                 <Breadcrumb>
                   <BreadcrumbList
                     className={cn('flex items-center', folderIdPath && 'gap-4')}

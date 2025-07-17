@@ -22,7 +22,7 @@ const WithActiveNote = () => {
 
       {/* FILES */}
       {typeFromParams !== 'folders' && (
-        <div className="mt-2">
+        <div>
           <AllNotes />
         </div>
       )}

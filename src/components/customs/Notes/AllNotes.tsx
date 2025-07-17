@@ -171,7 +171,7 @@ const AllNotes = ({
     return (
       <div className={cn('h-full', isPasteToNotes && 'h-[30rem]')}>
         {makewithairoute && isPasteToNotes && (
-          <div className="flex flex-col gap-2 w-full -mt-6">
+          <div className="flex flex-col gap-2 w-full ">
             {Array.from({ length: notes.length }, (_, index) => (
               <Skeleton
                 progressAnimate
