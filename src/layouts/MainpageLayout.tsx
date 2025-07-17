@@ -80,8 +80,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const chatHome =
     'bg-input-and-foreground-main overflow-hidden w-full rounded-none';
   const agents = 'h-screen grid grid-cols-1 w-full overflow-hidden';
-  const defaultClass =
-    'overflow-y-auto h-full p-2 flex flex-col w-full scrollbar';
+  const defaultClass = 'overflow-y-auto h-full flex flex-col w-full scrollbar';
 
   const handleClassName = () => {
     return isInChatPage &&
@@ -144,13 +143,13 @@ const MainpageLayout = ({ className, children }: ILayout) => {
           )}
 
           <div className={cn('flex items-start justify-start h-screen')}>
-            <div className="hidden cursor-pointer w-[64px] bg-nav-main h-full pb-6 min-[850px]:flex flex-col items-center select-none">
+            <div className="hidden cursor-pointer bg-nav-main h-full pb-6 min-[850px]:flex flex-col items-center select-none">
               <a href={MAIN_ROUTES.HOME}>
                 <img
                   id="unified-salina-logo"
                   src={Logo}
                   alt="unified-salina-logo"
-                  className="mt-3 mb-1 h-10 w-10"
+                  className="mt-3 mb-1 size-8"
                 />
               </a>
 

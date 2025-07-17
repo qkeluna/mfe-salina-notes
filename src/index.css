@@ -146,6 +146,7 @@
     --color-folder-main: 57 57 55;
     --color-code-block: 57 57 55;
     --color-skeleton-main: 50 50 48;
+    --color-note-card-bottom: var(--color-background-main);
 
     /* icon */
     --color-icon-main: 255 255 255;
