@@ -221,19 +221,20 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         <Menu className="text-text-main" />
       </div>
 
-      <a
-        href={MAIN_ROUTES.HOME}
-        className="hidden min-[850px]:flex justify-center items-center cursor-pointer"
-        // onContextMenu={(e) => {
-        //   e.preventDefault(); // Prevent default right-click behavior
-        //   window.open(
-        //     MAIN_ROUTES.HOME,
-        //     '_blank',
-        //     'noopener,noreferrer',
-        //   ); // Open link in a new tab
-        // }}
-      >
-        {/* <img
+      <div className="flex items-center justify-center gap-2">
+        <a
+          href={MAIN_ROUTES.HOME}
+          className="hidden min-[850px]:flex justify-center items-center cursor-pointer"
+          // onContextMenu={(e) => {
+          //   e.preventDefault(); // Prevent default right-click behavior
+          //   window.open(
+          //     MAIN_ROUTES.HOME,
+          //     '_blank',
+          //     'noopener,noreferrer',
+          //   ); // Open link in a new tab
+          // }}
+        >
+          {/* <img
           id="unified-salina-logo-word"
           src={LogoWord}
           onClick={() => {
@@ -241,8 +242,27 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
           }}
           alt="unified-salina-logo-word"
         /> */}
-        <SalinaLogoBeta className="text-text-main" />
-      </a>
+          <SalinaLogoBeta className="text-text-main" />
+        </a>
+        <div
+          className={cn(
+            'flex justify-center items-center',
+            isSidebarOpen && 'justify-start mx-6',
+          )}
+        >
+          <span
+            className={`text-xxs text-center text-icon-main/40 m-0 ${
+              isSidebarOpen ? 'mt-2' : ''
+            }`}
+            // className={cn(
+            //   'text-xxs text-center text-black/40 m-0 mt-4',
+            //   isSidebarOpen && 'mt-2',
+            // )}
+          >
+            {CONFIG.APP_VERSION.replace('-alpha', '')}
+          </span>
+        </div>
+      </div>
       {/* </Link> */}
       <div className="flex items-center justify-end">
         {isInChat && <div className="mr-8" />}

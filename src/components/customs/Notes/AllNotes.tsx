@@ -60,8 +60,12 @@ const AllNotes = ({
   const { mutateAsync: createNoteMutation, isLoading: isCreatingNewNote } =
     useMutation(createNote);
   const { noteId } = useParams();
-  const { setToggleView, setNotes, notes: notesStore, setSelectedNote } =
-    useNotesStore();
+  const {
+    setToggleView,
+    setNotes,
+    notes: notesStore,
+    setSelectedNote,
+  } = useNotesStore();
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get('query');
@@ -250,7 +254,11 @@ const AllNotes = ({
           </div>
 
           {hasNextPage && (
-            <div ref={ref}>
+            <>
+              {/* Intersection Observer trigger */}
+              <div ref={ref} className="h-1" />
+
+              {/* Loading indicator */}
               {isFetchingNextPage && (
                 <div
                   className={cn(
@@ -264,7 +272,7 @@ const AllNotes = ({
                   ))}
                 </div>
               )}
-            </div>
+            </>
           )}
         </>
       )}
