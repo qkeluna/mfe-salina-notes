@@ -18,11 +18,11 @@ const WithActiveNote = () => {
   return (
     <>
       {/* FOLDERS */}
-      {noteId && <AllNotesFolder />}
+      {!noteId && <AllNotesFolder />}
 
       {/* FILES */}
       {typeFromParams !== 'folders' && (
-        <div className="mt-0">
+        <div>
           <AllNotes />
         </div>
       )}

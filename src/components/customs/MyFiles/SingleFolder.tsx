@@ -38,7 +38,7 @@ const SingleFolder = ({
   return (
     <div
       className={cn(
-        'flex items-center justify-between py-1 pl-4 duration-300 rounded-md cursor-pointer bg-single-folder hover:bg-hover-dropdown',
+        'flex items-center justify-between py-1 pl-4 duration-300 rounded-lg cursor-pointer bg-folder-main hover:bg-hover-dropdown',
         addMyFilesModalOpen && 'py-2.5',
       )}
       onClick={() => {
@@ -56,7 +56,7 @@ const SingleFolder = ({
       }}
     >
       <p
-        className="truncate cursor-pointer text-text-paragraph"
+        className="truncate cursor-pointer text-text-paragraph text-sm"
         title={folder_name}
       >
         {folder_name}

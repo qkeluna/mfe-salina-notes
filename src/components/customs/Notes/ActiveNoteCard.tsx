@@ -1,3 +1,4 @@
+/* eslint-disable no-nested-ternary */
 /**
  * ActiveNoteCard component displays and manages the active note.
  *
@@ -219,7 +220,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
       layoutScroll
       onPan={handlePan}
       className={cn(
-        'w-full pr-4 py-4 h-full  flex flex-col overflow-y-scroll scrollbar bg-input-and-foreground-main',
+        'w-full pr-4 py-4 h-full  flex flex-col overflow-y-scroll rounded-lg  scrollbar bg-input-and-foreground-main',
         (makewithairoute || isInDocument) && 'pr-2 py-2 bg-background-main',
         chatroute && 'bg-background-main',
       )}
@@ -230,7 +231,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
         ) : (
           <>
             {/* Close button */}
-            <div className="flex flex-col items-end pr-20">
+            <div className="flex flex-col items-end">
               <div
                 className={cn(
                   'hover:cursor-pointer hover:bg-hover-main',
@@ -255,19 +256,17 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               <textarea
                 id="query-area-note-card"
                 ref={textareaRef}
-                className={`break-words ${
-                  !isEdit && ''
-                } w-full max-w-[600px] min-h-24 h-full cursor-text scrollbar outline-none resize-none bg-transparent`}
+                className="break-words w-full max-w-[600px] h-[40px] cursor-text scrollbar outline-none resize-none bg-transparent placeholder:text-text-placeholder"
                 placeholder="Untitled Note"
-                value={NewTitle}
+                value={NewTitle === 'Untitled Note' ? '' : NewTitle}
                 onClick={() => setIsEdit(true)}
                 onChange={(e) => {
                   setNewTitle(e.target.value);
                 }}
                 onBlur={(e) => {
                   const title =
-                    e.target.innerHTML.length !== 0
-                      ? e.target.innerHTML
+                    e.target.value.trim().length !== 0
+                      ? e.target.value.trim()
                       : 'Untitled Note';
                   if (title !== lastSavedTitleRef.current) {
                     handleSave(title, currentContent || '');
@@ -277,6 +276,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                 }}
                 maxLength={100}
               />
+
               {(isInNotesRoute || chatroute) && (
                 <div
                   className={
@@ -297,10 +297,10 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
             </div>
 
             {/* Note content and image */}
-            <div className="flex items-center justify-center mt-4 mb-4">
+            <div className="flex items-center justify-center mt-2 mb-2">
               {/* If Image Exists */}
               {selectedNote?.images && selectedNote?.images?.length !== 0 && (
-                <div className="rounded-md w-full flex justify-center">
+                <div className="rounded-md w-full flex justify-center mt-4 mb-4">
                   <img
                     src={selectedNote?.images[0]}
                     alt="img"
