@@ -157,18 +157,18 @@ const Notes = () => {
   }, []);
 
   return (
-    <div className="p-0 w-full rounded-none h-[calc(100vh-58px)] text-text-paragraph">
-      <div className="flex flex-row flex-1 h-full">
-        <div className={`${noteId ? 'w-[25%]' : 'w-[100%]'} flex flex-col`}>
+    <div className="p-0 w-full rounded-lg h-[calc(100vh-58px)] text-text-paragraph">
+      <div className="flex flex-row flex-1 h-full gap-4">
+        <div className={`${noteId ? 'w-[36%]' : 'w-[100%]'} flex flex-col`}>
           <div
-            className={`bg-input-and-foreground-main pl-6 py-4 rounded-md flex flex-col gap-8   ${
+            className={`bg-input-and-foreground-main pl-6 h-full rounded-lg flex flex-col gap-6   ${
               noteId
-                ? 'w-full overflow-hidden  border-r h-[100vh] border-stroke-main rounded-none '
+                ? 'w-full overflow-hidden h-[100vh] rounded-lg'
                 : 'w-full   '
             } `}
           >
-            <div className="flex gap-4 flex-col">
-              <div className="flex justify-between bg-red-500/0 items-center h-[2.5rem] gap-4 max-[455px]:flex-wrap">
+            <div className="flex gap-4 flex-col mt-6">
+              <div className="flex justify-between bg-red-500/0 items-center h-[2.5rem] gap-4 max-[455px]:flex-wrap ">
                 <Breadcrumb>
                   <BreadcrumbList
                     className={cn('flex items-center', folderIdPath && 'gap-4')}
@@ -225,12 +225,12 @@ const Notes = () => {
                     </BreadcrumbItem>
                   </BreadcrumbList>
                 </Breadcrumb>
-                {!noteId && !folderIdPath && (
-                  <div className="flex gap-3 h-full items-center pr-6">
+                <div className="flex gap-3 h-full items-center pr-6">
+                  {!noteId && (
                     <Button
                       id="create-folder-button-notes"
                       variant="outline"
-                      className="px-3 text-sm font-medium py-1.5 bg-background-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-main"
+                      className="px-3 text-sm font-medium rounded-lg py-1.5 bg-background-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-main"
                       icon={<Folder2 className="w-4 h-4" />}
                       size="sm"
                       onClick={() =>
@@ -245,42 +245,46 @@ const Notes = () => {
                     >
                       Create Folder
                     </Button>
-                    <Button
-                      id="new-note-button-notes"
-                      disabled={isCreatingNewNote}
-                      variant="default"
-                      size="sm"
-                      className="px-3 text-sm font-medium py-1.5"
-                      icon={
-                        // <MdOutlineStickyNote2 className="text-white text-xl" />
-                        <Note className="w-5 h-5 text-white" />
-                      }
-                      onClick={() => handleCreateNewNote()}
-                    >
-                      New Note
-                    </Button>
-                  </div>
-                )}
+                  )}
+                  <Button
+                    id="new-note-button-notes"
+                    disabled={isCreatingNewNote}
+                    variant="default"
+                    size="sm"
+                    className="px-3 text-sm font-medium py-1.5 rounded-lg"
+                    icon={
+                      // <MdOutlineStickyNote2 className="text-white text-xl" />
+                      <Note className="w-5 h-5 text-white" />
+                    }
+                    onClick={() => handleCreateNewNote()}
+                  >
+                    New Note
+                  </Button>
+                </div>
               </div>
               <div
-                className={`flex gap-2 pr-6 items-center max-[455px]:flex-wrap max-[455px]:mt-[44px] ${noteId && ''}`}
+                className={`flex gap-2 pr-6 items-center ${
+                  noteId
+                    ? 'w-full justify-between'
+                    : 'max-[455px]:flex-wrap max-[455px]:mt-[44px]'
+                }`}
               >
-                <div className="max-[455px]:w-full">
+                <div className={noteId ? 'w-[85%]' : 'max-[455px]:w-full'}>
                   <Searchbar
                     className={cn(
-                      'bg-background-main text-text-paragraph max-[455px]:w-full',
-                      noteId && 'w-full',
+                      'bg-background-main text-text-paragraph',
+                      noteId ? 'w-full' : 'max-[455px]:w-full',
                     )}
                   />
                 </div>
 
                 <DropdownSort
-                  buttonClassName="bg-background-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-main w-fit"
+                  buttonClassName={cn(
+                    'bg-background-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-main w-fit',
+                  )}
                   buttonChildClass="justify-start"
-                  // @ts-ignore
-                  name={noteId ? '' : paramsTitle(sortTitle) || 'Sort'}
+                  name={paramsTitle(sortTitle) || 'Sort'}
                   sortChildren={<NoteSortComponent />}
-                  // disabled={!(notes.length > 1)}
                 />
               </div>
             </div>

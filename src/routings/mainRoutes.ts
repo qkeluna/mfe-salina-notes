@@ -1,7 +1,7 @@
 export const MAIN_ROUTES = {
   DEFAULT: '/',
   HOME: '/home',
-  CHAT_HOMEPAGE: '/chats',
+  CHAT_HOMEPAGE: '/chats/home',
   CHAT: '/chats/chat',
 
   DOCUMENT: {
@@ -9,6 +9,12 @@ export const MAIN_ROUTES = {
     CHAT: 'chat',
     TRANSLATE: 'translate',
     MAKE_WITH_AI: 'makewithai',
+  },
+
+  // Projects
+  PROJECTS: {
+    DASHBOARD: '/chats/projects',
+    WORKSPACE: ':id',
   },
 
   DOCUMENT_VIEW: '/document',
