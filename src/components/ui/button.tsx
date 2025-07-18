@@ -16,7 +16,7 @@ export const buttonVariants = cva(
         outline:
           'border border-stroke-card bg-transparent shadow-sm hover:bg-gray-200 hover:text-slate-900 text-text-paragraph',
         secondary:
-          'bg-[#01010B] disabled:opacity-1 text-text-disabled shadow-sm hover:bg-[#01010B]/80 disabled:bg-single-folder disabled:text-text-disabled disabled:text-sm disable:font-medium',
+          'bg-[#01010B] disabled:opacity-1 dark:disabled:opacity-[.5]  text-text-disabled shadow-sm hover:bg-[#01010B]/80 disabled:bg-single-folder disabled:text-text-disabled disabled:text-sm disable:font-medium',
         ghost: 'hover:bg-gray-200 hover:text-slate-900',
         link: 'text-slate-900 underline-offset-4 hover:underline',
       },
