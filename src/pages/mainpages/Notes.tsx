@@ -160,7 +160,7 @@ const Notes = () => {
     <div className="p-0 w-full rounded-lg  text-text-paragraph scrollbar">
       <div className="flex flex-row flex-1  ">
         <div
-          className={`${noteId ? 'w-[30%]  rounded-md p-6 ' : 'w-full pt-1'} flex flex-col  `}
+          className={`${noteId ? 'w-[30%] bg-input-and-foreground-main rounded-md p-6 ' : 'w-full pt-1'} flex flex-col  `}
         >
           <div
             className={`bg-input-and-foreground-main  h-[99vh] rounded-lg flex flex-col gap-4 ${
@@ -316,10 +316,7 @@ const Notes = () => {
           </div>
         </div>
         {noteId && (
-          <div
-            className="w-[80%] p-6 flex flex-col"
-            style={{ borderLeft: '8px solid #F5F5F5' }}
-          >
+          <div className="w-[80%] p-6 flex flex-col border-l border-home-card">
             {/* ActiveNoteCard component or content */}
             <ActiveNoteCard
               noteid={noteId}

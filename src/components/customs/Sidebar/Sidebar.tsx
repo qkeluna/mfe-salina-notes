@@ -12,9 +12,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ModeToggleIcon, ModeToggleItems } from '@/components/ui/mode-toggle';
+import { useTheme } from '@/components/ui/theme-provider';
 import { CONFIG } from '@/config/config';
 import { cn } from '@/lib/utils';
-import { useTheme } from '@/components/ui/theme-provider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useLocation } from 'react-router-dom';
@@ -173,9 +173,18 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
                   <div className="p-1 flex items-center gap-3 w-full">
                     <CustomDropDown
                       dropdownTrigger={
-                        <p className="text-xs font-normal text-icon-main flex items-center gap-2 w-full capitalize">
+                        <p
+                          className={cn(
+                            'text-xs font-normal text-icon-main flex items-center gap-2 w-full',
+                            item.key !== 'profile' && 'capitalize',
+                          )}
+                        >
                           {item.child.dropdownTrigger}
-                          {isSidebarOpen && item.label}
+                          {isSidebarOpen && (
+                            <span className="text-xs font-normal text-icon-main ml-1">
+                              {item.label}
+                            </span>
+                          )}
                         </p>
                       }
                       dropdownContent={item.child.dropdownContent}
@@ -183,12 +192,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
                   </div>
                 ) : (
                   <>
-                    <div
-                      className={cn(
-                        'p-1',
-                        index === 0 && 'rounded-full',
-                      )}
-                    >
+                    <div className={cn('p-1', index === 0 && 'rounded-full')}>
                       {item.icon}
                     </div>
 
@@ -243,7 +247,7 @@ const CustomDropDown = ({
 }) => {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className=" w-full">
+      <DropdownMenuTrigger className="w-full focus-visible:outline-none focus-visible:ring-0">
         {dropdownTrigger}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">{dropdownContent}</DropdownMenuContent>
