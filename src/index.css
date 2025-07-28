@@ -69,6 +69,7 @@
     /* background */
     --color-background-main: var(--color-neutral-white);
     --color-background-home: 255 255 255;
+    --color-home-card: var(--color-background-neutral);
     --color-background-home-agents: var(--color-lighter-gray);
     --color-background-translated: 251 250 248;
     --color-button-new-chat: var(--color-button-secondary);
@@ -102,6 +103,7 @@
     --color-stroke-public-nav: 226 232 240;
     --color-stroke-auth-nav: 228 228 231;
     --color-stroke-card: 228 228 231;
+    --color-stroke-partition: var(--color-background-neutral);
 
     /* text */
     --color-placeholder-main: var(--color-mid-gray);
@@ -148,6 +150,7 @@
     --color-code-block: 57 57 55;
     --color-skeleton-main: 50 50 48;
     --color-note-card-bottom: var(--color-background-main);
+    --color-home-card: 32 32 32; /* 57 57 55 */
 
     /* icon */
     --color-icon-main: 255 255 255;
@@ -222,4 +225,11 @@
 
 .active-word {
   background-color: #e05044;
+}
+
+.main-container {
+  background: rgb(var(--color-background-main));
+  border-radius: 8px;
+  /* margin-right: 1rem; */
+  margin: 8px 8px 8px 0;
 }

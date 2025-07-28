@@ -220,7 +220,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
       layoutScroll
       onPan={handlePan}
       className={cn(
-        'w-full pr-4 py-4 h-full  flex flex-col overflow-y-scroll rounded-lg  scrollbar bg-input-and-foreground-main',
+        'w-full pr-4 py-4 h-[calc(100vh-16px)] flex flex-col overflow-y-scroll rounded-lg  scrollbar ',
         (makewithairoute || isInDocument) && 'pr-2 py-2 bg-background-main',
         chatroute && 'bg-background-main',
       )}
@@ -345,6 +345,8 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
         </div>
       )}
     </motion.div>
+
+    
   );
 };
 

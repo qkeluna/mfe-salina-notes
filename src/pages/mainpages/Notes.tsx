@@ -35,11 +35,11 @@ import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
+import '@/styles/scrollbar.css';
 import { useFolderStore } from '@/zustand/stores/folderStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { SlashIcon } from '@radix-ui/react-icons';
-import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
 import { Outlet, useNavigate, useParams } from 'react-router-dom';
@@ -157,15 +157,15 @@ const Notes = () => {
   }, []);
 
   return (
-    <div className="p-0 w-full rounded-lg h-[calc(100vh-58px)] text-text-paragraph">
-      <div className="flex flex-row flex-1 h-full gap-4">
-        <div className={`${noteId ? 'w-[36%]' : 'w-[100%]'} flex flex-col`}>
+    <div className="p-0 w-full rounded-lg  text-text-paragraph scrollbar">
+      <div className="flex flex-row flex-1  ">
+        <div
+          className={`${noteId ? 'w-[30%]  rounded-md p-6 ' : 'w-full pt-1'} flex flex-col  `}
+        >
           <div
-            className={`bg-input-and-foreground-main pl-6 h-full rounded-lg flex flex-col gap-6   ${
-              noteId
-                ? 'w-full overflow-hidden h-[100vh] rounded-lg'
-                : 'w-full   '
-            } `}
+            className={`bg-input-and-foreground-main  h-[99vh] rounded-lg flex flex-col gap-4 ${
+              noteId ? 'pl-0' : 'w-full pl-6'
+            }`}
           >
             <div className="flex gap-4 flex-col mt-6">
               <div className="flex justify-between bg-red-500/0 items-center h-[2.5rem] gap-4 max-[455px]:flex-wrap ">
@@ -225,7 +225,50 @@ const Notes = () => {
                     </BreadcrumbItem>
                   </BreadcrumbList>
                 </Breadcrumb>
-                <div className="flex gap-3 h-full items-center pr-6">
+                {noteId && (
+                  <Button
+                    id="new-note-button-notes"
+                    disabled={isCreatingNewNote}
+                    variant="default"
+                    size="sm"
+                    className="px-3 text-sm font-medium py-1.5 rounded-md"
+                    icon={<Note className="w-5 h-5 text-white" />}
+                    onClick={() => handleCreateNewNote()}
+                  >
+                    New Note
+                  </Button>
+                )}
+              </div>
+              <div
+                className={`flex items-center justify-between ${
+                  noteId
+                    ? 'w-full'
+                    : 'max-[455px]:flex-wrap max-[455px]:mt-[44px] pr-6'
+                }`}
+              >
+                <div
+                  className={
+                    noteId ? 'w-[85%] pr-2' : 'max-[455px]:w-full pr-2'
+                  }
+                >
+                  <Searchbar
+                    className={cn(
+                      'bg-background-main text-text-paragraph',
+                      noteId ? 'w-full' : 'max-[455px]:w-full',
+                    )}
+                  />
+                </div>
+
+                <DropdownSort
+                  buttonClassName={cn(
+                    'bg-background-main rounded-lg hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-main w-fit',
+                  )}
+                  buttonChildClass="justify-start"
+                  name={paramsTitle(sortTitle) || 'Sort'}
+                  sortChildren={<NoteSortComponent />}
+                />
+
+                <div className="flex gap-2 h-full items-center ml-auto">
                   {!noteId && (
                     <Button
                       id="create-folder-button-notes"
@@ -246,71 +289,38 @@ const Notes = () => {
                       Create Folder
                     </Button>
                   )}
-                  <Button
-                    id="new-note-button-notes"
-                    disabled={isCreatingNewNote}
-                    variant="default"
-                    size="sm"
-                    className="px-3 text-sm font-medium py-1.5 rounded-lg"
-                    icon={
-                      // <MdOutlineStickyNote2 className="text-white text-xl" />
-                      <Note className="w-5 h-5 text-white" />
-                    }
-                    onClick={() => handleCreateNewNote()}
-                  >
-                    New Note
-                  </Button>
-                </div>
-              </div>
-              <div
-                className={`flex gap-2 pr-6 items-center ${
-                  noteId
-                    ? 'w-full justify-between'
-                    : 'max-[455px]:flex-wrap max-[455px]:mt-[44px]'
-                }`}
-              >
-                <div className={noteId ? 'w-[85%]' : 'max-[455px]:w-full'}>
-                  <Searchbar
-                    className={cn(
-                      'bg-background-main text-text-paragraph',
-                      noteId ? 'w-full' : 'max-[455px]:w-full',
-                    )}
-                  />
-                </div>
-
-                <DropdownSort
-                  buttonClassName={cn(
-                    'bg-background-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-main w-fit',
+                  {!noteId && (
+                    <Button
+                      id="new-note-button-notes"
+                      disabled={isCreatingNewNote}
+                      variant="default"
+                      size="sm"
+                      className="px-4 text-sm font-medium py-1.5 rounded-md"
+                      icon={<Note className="w-5 h-5 text-white" />}
+                      onClick={() => handleCreateNewNote()}
+                    >
+                      New Note
+                    </Button>
                   )}
-                  buttonChildClass="justify-start"
-                  name={paramsTitle(sortTitle) || 'Sort'}
-                  sortChildren={<NoteSortComponent />}
-                />
+                </div>
               </div>
             </div>
 
             <DeleteModal />
 
             <div
-              className={`${noteId && 'hover:overflow-y-auto scrollbar'} overflow-y-auto scrollbar -mt-2 pr-3.5`}
+              className={`${noteId && 'hover:overflow-y-auto scrollbar '} overflow-y-auto scrollbar mt-3`}
             >
               <Outlet />
             </div>
           </div>
         </div>
-        <motion.div
-          initial={{
-            width: '0%',
-          }}
-          animate={{
-            width: noteId ? '75%' : '0%',
-          }}
-          transition={{
-            duration: noteId ? 0.3 : 0,
-          }}
-          className="flex flex-col"
-        >
-          {noteId && (
+        {noteId && (
+          <div
+            className="w-[80%] p-6 flex flex-col"
+            style={{ borderLeft: '8px solid #F5F5F5' }}
+          >
+            {/* ActiveNoteCard component or content */}
             <ActiveNoteCard
               noteid={noteId}
               close={() => {
@@ -324,8 +334,8 @@ const Notes = () => {
                 }
               }}
             />
-          )}
-        </motion.div>
+          </div>
+        )}
       </div>
     </div>
   );
