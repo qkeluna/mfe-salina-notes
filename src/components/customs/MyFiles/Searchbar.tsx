@@ -59,14 +59,14 @@ const Searchbar = ({ className }: SearchbarProps) => {
       icon={
         <SearchIcon
           size={20}
-          className="w-[1.5rem] aspect-square text-placeholder-main"
+          className="w-4 h-4 aspect-square text-placeholder-main"
         />
       }
-      searchTextOffset="pl-[2.5rem]"
+      searchTextOffset="pl-[2.0rem]"
       // defaultValue={queryValue!}
       placeholder={`${myAgents ? 'Search' : 'Search'}`}
       className={cn(
-        'w-[320px] truncate bg-input-field text-text-paragraph',
+        'w-[320px] placeholder:h-[14px] truncate bg-input-field text-text-paragraph',
         className,
       )}
       onChange={debounceHandler}

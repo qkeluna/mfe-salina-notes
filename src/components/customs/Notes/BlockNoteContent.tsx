@@ -367,11 +367,7 @@ const BlockNoteContent = ({
     if (container) {
       const backgroundColor =
         // eslint-disable-next-line no-nested-ternary
-        theme !== 'light'
-          ? pathname.includes('chat') || pathname.includes('document')
-            ? '#202020'
-            : '#2B2A27'
-          : 'white';
+        theme !== 'light' ? '#202020' : 'white';
 
       container.style.setProperty(
         '--bn-colors-editor-background',
