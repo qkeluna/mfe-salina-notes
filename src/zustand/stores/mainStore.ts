@@ -110,6 +110,9 @@ export interface MainStoreState {
 
   isReferenceClicked: boolean;
   setIsReferenceClicked: (value: boolean) => void;
+
+  isSidebarOpen: boolean;
+  setIsSidebarOpen: (value: boolean) => void;
 }
 
 const middleWare: StateCreator<MainStoreState> = (set) => ({
@@ -212,6 +215,9 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
 
   isReferenceClicked: false,
   setIsReferenceClicked: (value: boolean) => set({ isReferenceClicked: value }),
+
+  isSidebarOpen: false,
+  setIsSidebarOpen: (value) => set({ isSidebarOpen: value }),
 });
 
 const mainStore = create<MainStoreState>()(

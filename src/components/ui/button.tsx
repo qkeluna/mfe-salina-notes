@@ -14,7 +14,7 @@ export const buttonVariants = cva(
         default: 'bg-primary-500 text-slate-50 shadow hover:bg-primary-500/80',
         destructive: 'bg-red-500 text-slate-50 shadow-sm hover:bg-red-500/90',
         outline:
-          'border border-stroke-card bg-transparent shadow-sm hover:bg-gray-200 hover:text-slate-900 text-text-paragraph',
+          'border border-stroke-card bg-transparent hover:bg-gray-200 hover:text-slate-900 text-text-paragraph box-border',
         secondary:
           'bg-[#01010B] disabled:opacity-1 dark:disabled:opacity-[.5]  text-text-disabled shadow-sm hover:bg-[#01010B]/80 disabled:bg-single-folder disabled:text-text-disabled disabled:text-sm disable:font-medium',
         ghost: 'hover:bg-gray-200 hover:text-slate-900',
@@ -35,7 +35,7 @@ export const buttonVariants = cva(
       // },
       size: {
         default: 'h-9 px-4 py-0',
-        sm: 'h-8 rounded-md px-3 text-xs',
+        sm: 'h-9 rounded-md px-3 text-xs',
         lg: 'h-10 rounded-md px-8',
         icon: 'h-9 w-9',
         base: 'text-[14px] h-9 px-4 py-2',

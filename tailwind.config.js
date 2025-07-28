@@ -140,6 +140,8 @@ module.exports = {
         'stroke-card': 'rgb(var(--color-stroke-card) / <alpha-value>)',
         'stroke-note-card':
           'rgb(var(--color-stroke-note-card) / <alpha-value>)',
+        'stroke-partition':
+          'rgb(var(--color-stroke-partition) / <alpha-value>)',
 
         // text
         'placeholder-main':
