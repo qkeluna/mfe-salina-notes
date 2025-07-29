@@ -26,6 +26,7 @@ import useIdleTimeout from '@/hooks/useIdleTimeout';
 import { mainLang } from '@/lib/lang/mainLang';
 import { ILayout } from '@/lib/typings/ILayout';
 import { cn } from '@/lib/utils';
+
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import '@/styles/scrollbar.css';
@@ -37,6 +38,7 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { useRef } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
 
+import { CONFIG } from '@/config/config';
 import { useLocation } from 'react-router-dom';
 // import { ReactQueryDevtools } from 'react-query/devtools';
 // import ShareButton from '@/components/customs/Chat/ShareButton';
@@ -180,6 +182,9 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                     <a href={MAIN_ROUTES.HOME} className="flex-shrink-0">
                       <SalinaLogoWIthName className="h-[1.5rem] flex-shrink-0" />
                     </a>
+                    <p className="text-text-paragraph text-xxs opacity-50">
+                      {CONFIG.APP_VERSION.replace('-alpha', '')}
+                    </p>
                   </div>
                 )}
               </div>
