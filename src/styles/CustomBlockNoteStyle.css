@@ -78,6 +78,10 @@
   border-radius: 4px;
 }
 
+.bn-editor {
+  padding-inline: 24px !important;
+}
+
 /* Define background colors using BlockNote theme variables */
 [data-background-color='orange'] {
   --block-bg-color: var(--bn-colors-highlights-orange-background);
