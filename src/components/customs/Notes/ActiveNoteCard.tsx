@@ -126,24 +126,26 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
    * @param {string} currentContent - The current content of the note.
    */
   const handleSave = (newTitle: string, currentContent: string) => {
-    if (
-      newTitle === selectedNote?.title &&
-      currentContent === selectedNote?.content
-    ) {
+    console.log('handleSave called with:', { newTitle, currentContent });
+    console.log('Current note state:', selectedNote);
+
+    // Always save when content is different (including style changes)
+    const contentChanged = currentContent !== selectedNote?.content;
+    const titleChanged = newTitle !== selectedNote?.title;
+
+    if (!contentChanged && !titleChanged) {
+      console.log('No changes detected, skipping save');
       return;
     }
 
+    console.log('Changes detected:', { contentChanged, titleChanged });
     setIsSaving(true);
     setIsProcessing(true);
 
     const payload = {
-      // ...selectedNote,
       _id: selectedNote?._id || noteid,
-      title: newTitle !== selectedNote?.title ? newTitle : selectedNote?.title,
-      content:
-        currentContent !== selectedNote?.content
-          ? currentContent
-          : selectedNote?.content,
+      title: newTitle,
+      content: currentContent,
     };
 
     updateNoteMutation(payload, {
@@ -345,8 +347,6 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
         </div>
       )}
     </motion.div>
-
-    
   );
 };
 

@@ -15,12 +15,12 @@
 /* eslint-disable react/no-danger */
 import { useTheme } from '@/components/ui/theme-provider';
 import { cn } from '@/lib/utils';
-import '@/styles/CustomBlockNoteStyle.css';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import '@blocknote/core/fonts/inter.css';
+import { BlockNoteView } from '@blocknote/mantine';
+import '@blocknote/mantine/style.css';
 import {
   AddBlockButton,
-  BlockNoteView,
   DragHandleButton,
   SideMenu,
   SideMenuController,
@@ -43,7 +43,12 @@ const BlockNoteContent = ({
   selectedNoteTitle,
 }: any) => {
   const { isTagsModalOpen, setCurrentNote } = useNotesStore();
-  const editor = useCreateBlockNote();
+  const editor = useCreateBlockNote({
+    uploadFile: async () => {
+      // Return empty string to prevent file uploads for now
+      return '';
+    },
+  });
 
   const [isFloaterInDOM, setisFloaterInDOM] = useState<boolean>(false);
   const lastSavedContentRef = useRef<string>('');
@@ -51,6 +56,7 @@ const BlockNoteContent = ({
   const dragHandleButtonRef = useRef<HTMLDivElement | null>(null);
   const clickedAddButton = useRef(false);
   const clickedDragHandleButton = useRef(false);
+  const debouncedSaveRef = useRef<any>(null);
   const { theme } = useTheme();
 
   /**
@@ -89,95 +95,82 @@ const BlockNoteContent = ({
    * For initialization; on mount, convert the initial HTML to blocks and replace the default editor's content.
    */
   useEffect(() => {
-    async function loadInitialHTML() {
+    async function loadInitialContent() {
       try {
-        const text =
-          selectedNoteContent === 'Write Something Here '
-            ? ''
-            : selectedNoteContent;
+        // If it's the default content, start with an empty editor
+        if (selectedNoteContent === 'Write Something Here ') {
+          editor.replaceBlocks(editor.document, []);
+          return;
+        }
 
-        // Try to extract native format if it exists
-        const match = text.match(/data-native-format="([^"]+)"/);
-        if (match) {
-          try {
-            const nativeFormat = JSON.parse(decodeURIComponent(match[1]));
-            // Ensure background colors are preserved in the native format
-            const blocksWithColors = nativeFormat.map((block: any) => {
-              if (block.type === 'table' || block.type === 'paragraph') {
-                // First try to get color from the native format
-                let bgColor = block.props?.backgroundColor;
-
-                // If no color in native format, try to find it in the HTML
-                if (!bgColor || bgColor === 'default') {
-                  const tempDiv = document.createElement('div');
-                  tempDiv.innerHTML = text;
-                  const blockElement = tempDiv.querySelector(
-                    `[data-id="${block.id}"]`,
-                  );
-                  if (blockElement) {
-                    bgColor =
-                      blockElement.getAttribute('data-background-color') ||
-                      'default';
-                  }
-                }
-
-                return {
-                  ...block,
-                  props: {
-                    ...block.props,
-                    backgroundColor: bgColor || 'default',
+        // Try to parse the content as JSON first
+        let blocks;
+        try {
+          blocks = JSON.parse(selectedNoteContent);
+        } catch (e) {
+          // If parsing fails, treat it as HTML content
+          if (
+            selectedNoteContent?.includes('</p>') ||
+            selectedNoteContent?.includes('<br/>') ||
+            selectedNoteContent?.includes('<br>')
+          ) {
+            // Create blocks from HTML content
+            blocks = [
+              {
+                type: 'paragraph',
+                content: selectedNoteContent
+                  .split(/(?:<\/p>|<br\s*\/?>)/)
+                  .map((p: string) => p.replace(/<[^>]+>/g, '').trim())
+                  .filter(Boolean)
+                  .map((text: string) => ({
+                    type: 'text',
+                    text,
+                  })),
+              },
+            ];
+          } else {
+            // If not HTML, create a single paragraph block with the content
+            blocks = [
+              {
+                type: 'paragraph',
+                content: [
+                  {
+                    type: 'text',
+                    text: selectedNoteContent || '',
                   },
-                };
-              }
-              return block;
-            });
-            editor.replaceBlocks(editor.document, blocksWithColors);
-            return;
-          } catch (e) {
-            console.error('Error parsing native format:', e);
+                ],
+              },
+            ];
           }
         }
 
-        // If no native format, parse from HTML
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = text;
-
-        const blocks = await editor.tryParseHTMLToBlocks(text);
-
-        // Look for background colors in the HTML
+        // Ensure all blocks have proper background colors
         const blocksWithColors = blocks.map((block: any) => {
-          // Try to find the block in the HTML
-          const blockElement = tempDiv.querySelector(`[data-id="${block.id}"]`);
-          const tableElement = tempDiv.querySelector(
-            `table[data-block-id="${block.id}"]`,
-          );
-
-          // Get background color from either block or table element
-          const bgColor =
-            blockElement?.getAttribute('data-background-color') ||
-            tableElement?.getAttribute('data-background-color') ||
-            'default';
-
-          return {
-            ...block,
-            props: {
-              ...block.props,
-              backgroundColor: bgColor,
-            },
-          };
+          if (block.type === 'table' || block.type === 'paragraph') {
+            return {
+              ...block,
+              props: {
+                ...block.props,
+                backgroundColor: block.props?.backgroundColor || 'default',
+              },
+            };
+          }
+          return block;
         });
 
         editor.replaceBlocks(editor.document, blocksWithColors);
       } catch (error) {
-        console.error('Error in loadInitialHTML:', error);
+        console.error('Error in loadInitialContent:', error);
       }
     }
-    loadInitialHTML();
+    loadInitialContent().catch((error) => {
+      console.error('Error loading initial content:', error);
+    });
   }, [editor, selectedNoteContent]);
 
-  const serializeBlocksToHTML = async (document: any) => {
+  const serializeBlocks = (document: any) => {
     try {
-      // First, ensure all blocks have their background colors in props
+      // Ensure all blocks have their background colors in props
       const blocksWithColors = document.map((block: any) => {
         if (block.type === 'table' || block.type === 'paragraph') {
           return {
@@ -191,47 +184,10 @@ const BlockNoteContent = ({
         return block;
       });
 
-      // Get the basic HTML
-      let html = await editor.blocksToHTMLLossy(blocksWithColors);
-
-      // Process each block and apply background colors
-      blocksWithColors.forEach((block: any) => {
-        const blockColor = block.props?.backgroundColor;
-        const blockId = block.id;
-        const styleAttr =
-          blockColor && blockColor !== 'default'
-            ? ` style="background-color: ${blockColor}"`
-            : '';
-
-        if (block.type === 'table') {
-          // For tables, wrap with the correct BlockNote structure
-          const tableStart = `<table class="bn-inline-content">`;
-          const wrappedTableStart = `<div class="bn-block-outer" data-node-type="blockOuter" data-id="${blockId}" data-background-color="${blockColor}"><div class="bn-block" data-node-type="blockContainer" data-id="${blockId}" data-background-color="${blockColor}"><table class="bn-inline-content"${styleAttr} data-background-color="${blockColor}" data-block-id="${blockId}">`;
-
-          // Replace the table start tag
-          html = html.replace(tableStart, wrappedTableStart);
-
-          // Add closing divs after the table
-          html = html.replace('</table>', '</table></div></div>');
-        } else if (block.type === 'paragraph') {
-          // For paragraphs, wrap with the correct BlockNote structure
-          const content = block.content?.[0]?.text || '';
-          const blockStart = `<p class="bn-inline-content">${content}</p>`;
-          const wrappedBlock = `<div class="bn-block-outer" data-node-type="blockOuter" data-id="${blockId}" data-background-color="${blockColor}"><div class="bn-block" data-node-type="blockContainer" data-id="${blockId}" data-background-color="${blockColor}"${styleAttr}><p class="bn-inline-content">${content}</p></div></div>`;
-
-          // Replace the paragraph with wrapped version
-          html = html.replace(blockStart, wrappedBlock);
-        }
-      });
-
-      // Store the native format as a data attribute
-      const nativeFormat = JSON.stringify(blocksWithColors);
-      const wrapper = `<div class="bn-document" data-native-format="${encodeURIComponent(nativeFormat)}">${html}</div>`;
-
-      return wrapper;
+      return JSON.stringify(blocksWithColors);
     } catch (error) {
-      console.error('Error in serializeBlocksToHTML:', error);
-      return editor.blocksToHTMLLossy(document);
+      console.error('Error in serializeBlocks:', error);
+      return JSON.stringify(document);
     }
   };
 
@@ -305,7 +261,7 @@ const BlockNoteContent = ({
     const unsubscribe = editor.onSelectionChange(handleBackgroundColorChange);
 
     return () => {
-      unsubscribe();
+      unsubscribe?.();
     };
   }, [editor]);
 
@@ -317,21 +273,46 @@ const BlockNoteContent = ({
     }
 
     try {
-      const html = await serializeBlocksToHTML(editor.document);
-      if (html !== lastSavedContentRef.current) {
-        await handleSave(selectedNoteTitle || '', html);
-        lastSavedContentRef.current = html;
+      // Cancel any pending debounced saves
+      debouncedSaveRef.current?.cancel();
+
+      // Get the current blocks and serialize to JSON
+      const json = JSON.stringify(editor.document);
+
+      if (json !== lastSavedContentRef.current) {
+        handleSave(selectedNoteTitle || '', json);
+        lastSavedContentRef.current = json;
       }
     } catch (error) {
       console.error('Error in onBlur:', error);
     }
   };
 
+  // Create debounced save function with longer delay
+  useEffect(() => {
+    debouncedSaveRef.current = debounce((title: string, content: string) => {
+      if (content !== lastSavedContentRef.current) {
+        handleSave(title, content);
+        lastSavedContentRef.current = content;
+      }
+    }, 15000); // 15 second debounce
+
+    return () => {
+      // Cleanup: cancel any pending debounced saves
+      debouncedSaveRef.current?.cancel();
+    };
+  }, []); // Create once on mount
+
   const onChange = async () => {
     try {
-      const html = await serializeBlocksToHTML(editor.document);
-      setCurrentNote(html);
-      handleContentChange(html);
+      // Get the current blocks and serialize to JSON
+      const json = JSON.stringify(editor.document);
+      setCurrentNote(json);
+      handleContentChange(json);
+      // Only schedule a save if we have a debounced save function
+      if (debouncedSaveRef.current && json !== lastSavedContentRef.current) {
+        debouncedSaveRef.current(selectedNoteTitle || '', json);
+      }
     } catch (error) {
       console.error('Error in onChange:', error);
     }
