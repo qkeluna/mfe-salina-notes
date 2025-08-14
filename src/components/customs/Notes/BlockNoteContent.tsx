@@ -357,45 +357,68 @@ const BlockNoteContent = ({
     }
   }, [theme, pathname]);
 
-  return (
-    <BlockNoteView
-      key={isFloaterInDOM ? 1 : 2}
-      editable={!isFloaterInDOM}
-      editor={editor}
-      theme={theme === 'light' ? 'light' : 'dark'}
-      onBlur={toggleOnBlur}
-      onChange={onChange}
-      className={cn('w-full h-full', isTagsModalOpen && 'hidden')}
-      sideMenu={false}
-    >
-      <SideMenuController
-        sideMenu={(props) => (
-          <SideMenu {...props}>
-            <TooltipWrapper side="left" content="Click to open menu">
-              <div
-                ref={addButtonRef}
-                onMouseDown={handleAddButtonMouseDown}
-                className="flex justify-center items-center"
-                {...props}
-              >
-                <AddBlockButton {...props} />
-              </div>
-            </TooltipWrapper>
+  const handleMouseLeave = (e: React.MouseEvent) => {
+    // Check if we're actually leaving the editor area and not just moving between blocks
+    const relatedTarget = e.relatedTarget as HTMLElement;
+    if (!relatedTarget || !e.currentTarget.contains(relatedTarget)) {
+      try {
+        // Cancel any pending debounced saves
+        debouncedSaveRef.current?.cancel();
 
-            <TooltipWrapper side="left" content="Drag to move">
-              <div
-                ref={dragHandleButtonRef}
-                onMouseDown={handleDragHandleButtonMouseDown}
-                className="flex justify-center items-center"
-                {...props}
-              >
-                <DragHandleButton {...props} />
-              </div>
-            </TooltipWrapper>
-          </SideMenu>
-        )}
-      />
-    </BlockNoteView>
+        // Get the current blocks and serialize to JSON
+        const json = JSON.stringify(editor.document);
+
+        if (json !== lastSavedContentRef.current) {
+          handleSave(selectedNoteTitle || '', json);
+          lastSavedContentRef.current = json;
+        }
+      } catch (error) {
+        console.error('Error in handleMouseLeave:', error);
+      }
+    }
+  };
+
+  return (
+    <div className="w-full h-full" onMouseLeave={handleMouseLeave}>
+      <BlockNoteView
+        key={isFloaterInDOM ? 1 : 2}
+        editable={!isFloaterInDOM}
+        editor={editor}
+        theme={theme === 'light' ? 'light' : 'dark'}
+        onBlur={toggleOnBlur}
+        onChange={onChange}
+        className={cn('w-full h-full', isTagsModalOpen && 'hidden')}
+        sideMenu={false}
+      >
+        <SideMenuController
+          sideMenu={(props) => (
+            <SideMenu {...props}>
+              <TooltipWrapper side="left" content="Click to open menu">
+                <div
+                  ref={addButtonRef}
+                  onMouseDown={handleAddButtonMouseDown}
+                  className="flex justify-center items-center"
+                  {...props}
+                >
+                  <AddBlockButton {...props} />
+                </div>
+              </TooltipWrapper>
+
+              <TooltipWrapper side="left" content="Drag to move">
+                <div
+                  ref={dragHandleButtonRef}
+                  onMouseDown={handleDragHandleButtonMouseDown}
+                  className="flex justify-center items-center"
+                  {...props}
+                >
+                  <DragHandleButton {...props} />
+                </div>
+              </TooltipWrapper>
+            </SideMenu>
+          )}
+        />
+      </BlockNoteView>
+    </div>
   );
 };
 
