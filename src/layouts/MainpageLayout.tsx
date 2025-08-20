@@ -152,7 +152,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
           )} */}
 
           <div className={cn('flex items-start justify-start h-screen')}>
-            <div className="hidden cursor-pointer bg-nav-main h-screen pb-6 min-[850px]:flex flex-col items-center select-none transition-all duration-200 ease-in-out">
+            <div className="hidden cursor-pointer bg-nav-main h-full pb-6 min-[850px]:flex flex-col items-center select-none">
               {/* <a href={MAIN_ROUTES.HOME}>
                 <img
                   id="unified-salina-logo"
@@ -165,7 +165,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
               <div
                 className={cn(
                   'flex items-center gap-3 mt-3 mb-1',
-                  isSidebarOpen && 'w-[200px] pl-[.9rem]',
+                  isSidebarOpen && 'min-w-[200px] pl-[.9rem]',
                 )}
               >
                 <Button

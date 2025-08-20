@@ -79,7 +79,7 @@ const Notes = () => {
    * @returns {string} The sort order.
    */
   const paramsTitle = (query: string | null) => {
-    if (!query) return 'Sort';
+    if (!query) return 'Sort'; // Return "Sort" when no query
 
     let sortOrder;
 
@@ -101,7 +101,7 @@ const Notes = () => {
         break;
 
       case 'date-updated-desc':
-        sortOrder = 'Last Updated';
+        sortOrder = 'Sort'; // Show "Sort" for default sort option
         break;
 
       default:
@@ -157,145 +157,89 @@ const Notes = () => {
   }, []);
 
   return (
-    <div className="p-0 w-full rounded-lg  text-text-paragraph scrollbar">
-      <div className="flex flex-row flex-1  ">
+    <div className="p-0 w-full rounded-lg text-text-paragraph">
+      <div className="flex flex-row flex-1">
         <div
-          className={`${noteId ? 'w-[30%] bg-input-and-foreground-main rounded-md p-6 ' : 'w-full pt-1'} flex flex-col  `}
+          className={`${
+            noteId
+              ? 'w-[30%] bg-input-and-foreground-main rounded-md'
+              : 'w-full pt-1'
+          } flex flex-col`}
         >
           <div
-            className={`bg-input-and-foreground-main  h-[99vh] rounded-lg flex flex-col gap-4 ${
-              noteId ? 'pl-0' : 'w-full pl-6'
+            className={`bg-input-and-foreground-main h-[99vh] rounded-lg flex flex-col gap-[24px] ${
+              noteId ? '' : 'w-full pl-6'
             }`}
           >
-            <div className="flex gap-4 flex-col mt-6">
-              <div className="flex justify-between bg-red-500/0 items-center h-[2.5rem] gap-4 max-[455px]:flex-wrap ">
-                <Breadcrumb>
-                  <BreadcrumbList
-                    className={cn('flex items-center', folderIdPath && 'gap-4')}
-                  >
-                    <BreadcrumbItem className="flex w-fit">
-                      <BreadcrumbLink
-                        className={cn(
-                          'text-2xl font-semibold text-text-paragraph cursor-default',
-                          folderIdPath &&
-                            'cursor-pointer text-xl text-textPrimary-500 hover:underline',
-                          noteId && 'cursor-pointer',
-                        )}
-                        onClick={() => {
-                          if ((folderIdPath && folder.folderName) || noteId) {
-                            navigate('/notes');
-                          }
-                        }}
-                      >
-                        My Notes
-                      </BreadcrumbLink>
-                    </BreadcrumbItem>
-
-                    <BreadcrumbSeparator>
-                      {folderIdPath && folder.folderName ? (
-                        <SlashIcon className="text-textPrimary-500" />
-                      ) : (
-                        ''
+            <div className={`${noteId ? 'px-6 pt-6' : ''}`}>
+              <div className="flex gap-4 flex-col mt-6">
+                <div className="flex justify-between bg-red-500/0 items-center h-[2.5rem] gap-4 max-[455px]:flex-wrap">
+                  <Breadcrumb>
+                    <BreadcrumbList
+                      className={cn(
+                        'flex items-center',
+                        folderIdPath && 'gap-4',
                       )}
-                    </BreadcrumbSeparator>
-                    <BreadcrumbItem className="flex gap-2">
-                      <BreadcrumbLink className="truncate max-w-[20rem] text-xl font-semibold hover:underline cursor-default bg-red-500/0">
-                        {folderIdPath ? folder.folderName : ''}
-                      </BreadcrumbLink>
-                      <BreadcrumbLink>
-                        {folderIdPath && folder.folderName && (
-                          <div className="hover:bg-gray-200 rounded-full px-0.5 flex items-center">
-                            <DropdownSort
-                              icon={
-                                <ArrowDownHalfTriangle className="w-5 text-textPrimary-500" />
-                              }
-                              sortChildren={
-                                <FolderMenus
-                                  folderName={folder.folderName}
-                                  folderId={folderIdPath!}
-                                  insideFolder
-                                  folderType="notes"
-                                />
-                              }
-                              buttonClassName="border-none shadow-none focus-visible:ring-slate-950/0 bg-transparent p-0 pt-1 m-0 h-full hover:bg-transparent"
-                            />
-                          </div>
-                        )}
-                      </BreadcrumbLink>
-                    </BreadcrumbItem>
-                  </BreadcrumbList>
-                </Breadcrumb>
-                {noteId && (
-                  <Button
-                    id="new-note-button-notes"
-                    disabled={isCreatingNewNote}
-                    variant="default"
-                    size="sm"
-                    className="px-3 text-sm font-medium py-1.5 rounded-md"
-                    icon={<Note className="w-5 h-5 text-white" />}
-                    onClick={() => handleCreateNewNote()}
-                  >
-                    New Note
-                  </Button>
-                )}
-              </div>
-              <div
-                className={`flex items-center justify-between ${
-                  noteId
-                    ? 'w-full'
-                    : 'max-[455px]:flex-wrap max-[455px]:mt-[44px] pr-6'
-                }`}
-              >
-                <div
-                  className={
-                    noteId ? 'w-[85%] pr-2' : 'max-[455px]:w-full pr-2'
-                  }
-                >
-                  <Searchbar
-                    className={cn(
-                      'bg-background-main text-text-paragraph',
-                      noteId ? 'w-full' : 'max-[455px]:w-full',
-                    )}
-                  />
-                </div>
-
-                <DropdownSort
-                  buttonClassName={cn(
-                    'bg-background-main rounded-lg hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-main w-fit',
-                  )}
-                  buttonChildClass="justify-start"
-                  name={paramsTitle(sortTitle) || 'Sort'}
-                  sortChildren={<NoteSortComponent />}
-                />
-
-                <div className="flex gap-2 h-full items-center ml-auto">
-                  {!noteId && (
-                    <Button
-                      id="create-folder-button-notes"
-                      variant="outline"
-                      className="px-3 text-sm font-medium rounded-lg py-1.5 bg-background-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-main"
-                      icon={<Folder2 className="w-4 h-4" />}
-                      size="sm"
-                      onClick={() =>
-                        setModalConfig({
-                          modalOpen: true,
-                          modalChildren: (
-                            <CreateUpdateFolder folderType="notes" />
-                          ),
-                          modalClass: 'w-[40rem] pt-4 px-6 pb-8',
-                        })
-                      }
                     >
-                      Create Folder
-                    </Button>
-                  )}
-                  {!noteId && (
+                      <BreadcrumbItem className="flex w-fit">
+                        <BreadcrumbLink
+                          className={cn(
+                            'text-2xl font-semibold text-text-paragraph cursor-default',
+                            folderIdPath &&
+                              'cursor-pointer text-xl text-textPrimary-500 hover:underline',
+                            noteId && 'cursor-pointer',
+                          )}
+                          onClick={() => {
+                            if ((folderIdPath && folder.folderName) || noteId) {
+                              navigate('/notes');
+                            }
+                          }}
+                        >
+                          My Notes
+                        </BreadcrumbLink>
+                      </BreadcrumbItem>
+
+                      <BreadcrumbSeparator>
+                        {folderIdPath && folder.folderName ? (
+                          <SlashIcon className="text-textPrimary-500" />
+                        ) : (
+                          ''
+                        )}
+                      </BreadcrumbSeparator>
+                      <BreadcrumbItem className="flex gap-2">
+                        <BreadcrumbLink className="truncate max-w-[20rem] text-xl font-semibold hover:underline cursor-default bg-red-500/0">
+                          {folderIdPath ? folder.folderName : ''}
+                        </BreadcrumbLink>
+                        <BreadcrumbLink>
+                          {folderIdPath && folder.folderName && (
+                            <div className="hover:bg-gray-200 rounded-full px-0.5 flex items-center">
+                              <DropdownSort
+                                icon={
+                                  <ArrowDownHalfTriangle className="w-5 text-textPrimary-500" />
+                                }
+                                sortChildren={
+                                  <FolderMenus
+                                    folderName={folder.folderName}
+                                    folderId={folderIdPath!}
+                                    insideFolder
+                                    folderType="notes"
+                                  />
+                                }
+                                buttonClassName="border-none shadow-none focus-visible:ring-slate-950/0 bg-transparent p-0 pt-1 m-0 h-full hover:bg-transparent"
+                              />
+                            </div>
+                          )}
+                        </BreadcrumbLink>
+                      </BreadcrumbItem>
+                    </BreadcrumbList>
+                  </Breadcrumb>
+                  {noteId && (
                     <Button
                       id="new-note-button-notes"
                       disabled={isCreatingNewNote}
                       variant="default"
                       size="sm"
-                      className="px-4 text-sm font-medium py-1.5 rounded-md"
+                      className="px-3 text-sm font-medium py-1.5 rounded-md"
                       icon={<Note className="w-5 h-5 text-white" />}
                       onClick={() => handleCreateNewNote()}
                     >
@@ -303,20 +247,82 @@ const Notes = () => {
                     </Button>
                   )}
                 </div>
+                <div
+                  className={`flex items-center justify-between ${
+                    noteId
+                      ? 'w-full'
+                      : 'max-[455px]:flex-wrap max-[455px]:mt-[44px] pr-4'
+                  }`}
+                >
+                  <div
+                    className={
+                      noteId ? 'w-[85%] pr-2' : 'max-[455px]:w-full pr-2'
+                    }
+                  >
+                    <Searchbar
+                      className={cn(
+                        'bg-background-main text-text-paragraph',
+                        noteId ? 'w-full' : 'max-[455px]:w-full',
+                      )}
+                    />
+                  </div>
+
+                  <DropdownSort
+                    buttonClassName={cn(
+                      'bg-background-main rounded-lg hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-main w-fit',
+                    )}
+                    buttonChildClass="justify-start"
+                    name={paramsTitle(sortTitle) || 'Sort'}
+                    sortChildren={<NoteSortComponent />}
+                  />
+
+                  <div className="flex gap-2 h-full items-center ml-auto">
+                    {!noteId && (
+                      <Button
+                        id="create-folder-button-notes"
+                        variant="outline"
+                        className="px-3 text-sm font-medium rounded-lg py-1.5 bg-background-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-main"
+                        icon={<Folder2 className="w-4 h-4" />}
+                        size="sm"
+                        onClick={() =>
+                          setModalConfig({
+                            modalOpen: true,
+                            modalChildren: (
+                              <CreateUpdateFolder folderType="notes" />
+                            ),
+                            modalClass: 'w-[40rem] pt-4 px-6 pb-8',
+                          })
+                        }
+                      >
+                        Create Folder
+                      </Button>
+                    )}
+                    {!noteId && (
+                      <Button
+                        id="new-note-button-notes"
+                        disabled={isCreatingNewNote}
+                        variant="default"
+                        size="sm"
+                        className="px-4 text-sm font-medium py-1.5 rounded-md"
+                        icon={<Note className="w-5 h-5 text-white" />}
+                        onClick={() => handleCreateNewNote()}
+                      >
+                        New Note
+                      </Button>
+                    )}
+                  </div>
+                </div>
               </div>
+              <DeleteModal />
             </div>
 
-            <DeleteModal />
-
-            <div
-              className={`${noteId && 'hover:overflow-y-auto scrollbar '} overflow-y-auto scrollbar mt-3`}
-            >
+            <div className={`${noteId ? 'px-5' : ''} mt-3 scrollbar`}>
               <Outlet />
             </div>
           </div>
         </div>
         {noteId && (
-          <div className="w-[80%] p-6 flex flex-col border-l border-home-card">
+          <div className="w-[80%] flex flex-col border-l border-home-card overflow-y-auto scrollbar">
             {/* ActiveNoteCard component or content */}
             <ActiveNoteCard
               noteid={noteId}

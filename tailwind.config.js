@@ -181,6 +181,8 @@ module.exports = {
         -0.1px 14px 11.3px -3.3px hsl(var(--shadow-color) / 0.33),
         -0.1px 23.5px 19px -3.9px hsl(var(--shadow-color) / 0.24),
         -0.2px 36.7px 29.7px -4.6px hsl(var(--shadow-color) / 0.15)`,
+        shadowSubtle:
+          '0 17px 5px 0 rgba(0, 0, 0, 0.00), 0 11px 4px 0 rgba(0, 0, 0, 0.01), 0 6px 4px 0 rgba(0, 0, 0, 0.03), 0 3px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 1px 0 rgba(0, 0, 0, 0.06)',
       },
       screens: {
         md: '770px',

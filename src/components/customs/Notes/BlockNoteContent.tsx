@@ -44,9 +44,20 @@ const BlockNoteContent = ({
 }: any) => {
   const { isTagsModalOpen, setCurrentNote } = useNotesStore();
   const editor = useCreateBlockNote({
-    uploadFile: async () => {
-      // Return empty string to prevent file uploads for now
-      return '';
+    uploadFile: async (file: File) => {
+      try {
+        const body = new FormData();
+        body.append('file', file);
+        const ret = await fetch('https://tmpfiles.org/api/v1/upload', {
+          method: 'POST',
+          body,
+        });
+        const response = await ret.json();
+        return response.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
+      } catch (error) {
+        console.error('Error uploading file:', error);
+        throw new Error('Failed to upload file');
+      }
     },
   });
 
