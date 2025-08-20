@@ -1,17 +1,17 @@
 /* eslint-disable no-underscore-dangle */
 import { useFolderService } from '@/dataServices/bebot/folder';
-import { useEffect, useMemo, useState } from 'react';
 import { useFolderStore } from '@/zustand/stores/folderStore';
+import { useEffect, useMemo, useState } from 'react';
 // import { useInView } from 'react-intersection-observer';
-import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { Button } from '@/components/ui';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useSearchParams } from 'react-router-dom';
+import { FOLDERS_LIMIT } from '@/lib/constants';
 import { FolderType, FoldersSort } from '@/lib/typings/IBebotFolder';
 import { cn } from '@/lib/utils';
-import { FOLDERS_LIMIT } from '@/lib/constants';
 import { motion } from 'framer-motion';
 import { MdKeyboardArrowDown, MdKeyboardArrowUp } from 'react-icons/md';
+import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
+import { useSearchParams } from 'react-router-dom';
 import SingleFolder from './SingleFolder';
 // import DeleteModal from './DeleteModal';
 
@@ -195,11 +195,11 @@ const AllFolders = ({ folderType, isModal }: AllFoldersType) => {
             350: 1,
             750: 3,
             1080: 4,
-            1500: 5,
-            1980: 6,
+            1500: 4,
+            1980: 4,
           }}
         >
-          <Masonry gutter="1rem" className="">
+          <Masonry gutter="" className="gap-6">
             {getFolderData
               .slice(
                 0,

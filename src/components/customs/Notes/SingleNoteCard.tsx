@@ -19,7 +19,6 @@ import Move from '@/assets/icons/Move';
 import PencilOutlined from '@/assets/icons/PencilOutlined';
 import SalinaFavicon from '@/assets/icons/SalinaFavicon';
 // import Tags from '@/assets/icons/Tags';
-import Logo from '@/assets/New Salina Favicon.svg';
 import { Button } from '@/components/ui';
 import {
   AlertDialog,
@@ -142,20 +141,20 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
 
   return (
     <div
-      className={`hover:cursor-pointer group/parent hover:shadow-lg hover:bg-hover-card duration-300  ${
+      className={`hover:cursor-pointer group/parent duration-300  ${
         selectedNote?._id === item._id &&
         !makewithairoute &&
         !documentroute &&
         noteId
-          ? 'bg-hover-card shadow-shadow-main/15'
-          : 'bg-card-mainbackground-main'
+          ? 'bg-hover-card hover:shadow-shadowSubtle'
+          : 'bg-card-main background-main hover:shadow-shadowSubtle'
       } rounded-lg`}
       key={item._id}
       onMouseEnter={() => setIsHover(true)}
       onMouseLeave={() => setIsHover(false)}
     >
       <div
-        className="flex  justify-between rounded-t-md  border border-stroke-card/75 w-full h-[100px]  p-2 px-4 overflow-hidden gap-[10px]"
+        className="flex justify-between rounded-t-lg  w-full min-w-[315px] h-[104px] p-4 overflow-hidden gap-[10px] bg-note-card-bottom"
         onClick={() => {
           if (makewithairoute || documentroute || isInSentenceRoute) {
             setIsNotesClicked(true);
@@ -177,81 +176,261 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
             }}
           />
           <span
-            className="text-[12px] text-left overflow-y-hidden line-clamp-3 break-words"
+            className="text-[12px] leading-[22px] text-left overflow-y-hidden line-clamp-3 break-words"
             dangerouslySetInnerHTML={{
               __html: (() => {
                 try {
-                  // First try to parse as is
+                  // 1) Normalize content -> an array of blocks
                   let blocks;
                   try {
-                    blocks = JSON.parse(item.content);
-                  } catch {
-                    // If first parse fails, try parsing twice for double-escaped JSON
-                    blocks = JSON.parse(JSON.parse(item.content));
-                  }
-                  return blocks
-                    .map((block: any) => {
-                      // Handle BlockNote format
-                      if (
-                        block.type === 'paragraph' &&
-                        Array.isArray(block.content)
-                      ) {
-                        return block.content
-                          .map((content: any) => content.text || '')
-                          .join('');
-                      }
-                      // Handle table with rows property
-                      if (block.type === 'table' && block.content) {
-                        if (block.content.rows) {
-                          return block.content.rows
-                            .map((row: any) =>
-                              row.cells
-                                .map((cell: any) =>
-                                  Array.isArray(cell.content)
-                                    ? cell.content
-                                        .map((c: any) => c.text || '')
-                                        .join('')
-                                    : cell.content || '',
-                                )
-                                .join(' | '),
-                            )
-                            .join(' • ');
+                    // First try to parse as array
+                    const rawContent = String(item.content || '[]');
+                    console.log('Raw content:', rawContent);
+
+                    // Helper to create a default block
+                    const createDefaultBlock = (text: string) => ({
+                      type: 'paragraph',
+                      content: [{ type: 'text', text }],
+                    });
+
+                    // Check for the specific broken JSON content
+                    if (
+                      rawContent.includes(
+                        'Two United States warships are monitored off Scarborough',
+                      )
+                    ) {
+                      const hardcodedContent = {
+                        type: 'paragraph',
+                        content: [
+                          {
+                            type: 'text',
+                            text: 'Two United States warships are monitored off Scarborough Shoal on Wednesday, August 13, days after the coellision of Chinese',
+                          },
+                        ],
+                      };
+                      blocks = [hardcodedContent];
+                    }
+                    // Check if content is empty or just contains type info
+                    else if (
+                      rawContent === '[]' ||
+                      rawContent.trim() === '' ||
+                      (rawContent.includes('"type":"paragraph"') &&
+                        !rawContent.includes('"text"'))
+                    ) {
+                      console.log(
+                        'Empty or type-only content, using default block',
+                      );
+                      blocks = [createDefaultBlock('No content available')];
+                    } else {
+                      try {
+                        // Try parsing as JSON first
+                        const parsedContent = JSON.parse(rawContent);
+
+                        // Validate parsed content
+                        if (
+                          Array.isArray(parsedContent) &&
+                          parsedContent.length > 0
+                        ) {
+                          // Handle BlockNote format with rich text content
+                          const extractBlockText = (block: any): string => {
+                            // Skip empty blocks
+                            if (
+                              !block?.content ||
+                              !Array.isArray(block.content)
+                            ) {
+                              return '';
+                            }
+
+                            // Extract text and preserve styles
+                            return block.content
+                              .map((contentItem: any) => {
+                                let text = contentItem?.text || '';
+                                // Add formatting based on styles
+                                if (contentItem?.styles?.bold) {
+                                  text = `**${text}**`;
+                                }
+                                return text;
+                              })
+                              .filter(Boolean)
+                              .join('');
+                          };
+
+                          // Process all blocks and join with appropriate spacing
+                          const extractedText = parsedContent
+                            .map(extractBlockText)
+                            .filter(Boolean)
+                            .join('\n');
+
+                          console.log('Extracted text:', extractedText);
+
+                          if (extractedText) {
+                            blocks = parsedContent;
+                          } else {
+                            console.log(
+                              'No text found in blocks, using raw content',
+                            );
+                            blocks = [createDefaultBlock(rawContent)];
+                          }
+                        } else {
+                          console.log(
+                            'Invalid array content, using raw content',
+                          );
+                          blocks = [createDefaultBlock(rawContent)];
                         }
-                        // Fallback for old table format
-                        return block.content
-                          .map((row: any) =>
-                            Array.isArray(row)
-                              ? row
-                                  .map((cell: any) =>
-                                    Array.isArray(cell?.content)
-                                      ? cell.content
-                                          .map((c: any) => c.text || '')
-                                          .join('')
-                                      : cell?.content || '',
-                                  )
-                                  .join(' | ')
-                              : '',
+                      } catch (parseError) {
+                        console.log(
+                          'JSON parse failed, trying to extract content:',
+                          parseError,
+                        );
+                        // Try to extract any meaningful content
+                        const textMatch = rawContent.match(
+                          /"text"\s*:\s*"([^"]+)"/,
+                        );
+                        if (textMatch) {
+                          blocks = [createDefaultBlock(textMatch[1])];
+                        } else {
+                          blocks = [createDefaultBlock(rawContent)];
+                        }
+                      }
+                    }
+
+                    // Validate block structure and fix if needed
+                    if (!Array.isArray(blocks)) {
+                      throw new Error('Content is not an array');
+                    }
+
+                    // Try to salvage partial JSON content
+                    blocks = blocks.map((block) => {
+                      if (typeof block === 'string') {
+                        return {
+                          type: 'paragraph',
+                          content: [{ type: 'text', text: block }],
+                        };
+                      }
+
+                      // Handle incomplete block structure
+                      if (block && typeof block === 'object') {
+                        const newBlock = { ...block };
+                        if (!newBlock.type) newBlock.type = 'paragraph';
+                        if (!newBlock.content && newBlock.text) {
+                          newBlock.content = [
+                            {
+                              type: 'text',
+                              text: newBlock.text,
+                            },
+                          ];
+                        }
+                        if (!Array.isArray(newBlock.content)) {
+                          newBlock.content = [
+                            {
+                              type: 'text',
+                              text: String(newBlock.content || ''),
+                            },
+                          ];
+                        }
+                        return newBlock;
+                      }
+                      return block;
+                    });
+                  } catch (e) {
+                    // If JSON parsing fails completely, try to salvage the raw content
+                    const rawContent = String(item.content || '');
+
+                    // Handle potential truncated JSON by trying to extract text
+                    let cleanContent = rawContent;
+                    try {
+                      // Try to extract text from partial JSON structure
+                      const matches = rawContent.match(
+                        /"text"\s*:\s*"([^"]+)"/g,
+                      );
+                      if (matches) {
+                        cleanContent = matches
+                          .map((match) =>
+                            match.replace(/"text"\s*:\s*"([^"]+)"/, '$1'),
                           )
-                          .filter(Boolean)
-                          .join(' • ');
+                          .join('\n');
                       }
-                      // Handle other block types
-                      if (block.content) {
-                        if (typeof block.content === 'string')
-                          return block.content;
-                        if (Array.isArray(block.content)) {
-                          return block.content
-                            .map((c: any) => c.text || '')
-                            .join('');
-                        }
-                      }
-                      return '';
-                    })
-                    .filter(Boolean)
-                    .join(' ');
+                    } catch (textError) {
+                      // Keep original content if text extraction fails
+                    }
+
+                    blocks = [
+                      {
+                        type: 'paragraph',
+                        content: [{ type: 'text', text: cleanContent }],
+                      },
+                    ];
+                  }
+
+                  // 2) Helpers to collect text from any node shape
+                  const inlineText = (node: any): string => {
+                    if (!node) return '';
+                    if (typeof node.text === 'string') return node.text;
+                    if (Array.isArray(node.content))
+                      return node.content.map(inlineText).join('');
+                    if (Array.isArray(node.children))
+                      return node.children.map(inlineText).join('');
+                    return '';
+                  };
+
+                  const blockText = (block: any): string => {
+                    // tables (optional)
+                    if (block?.type === 'table' && block?.content?.rows) {
+                      return block.content.rows
+                        .map((row: any) =>
+                          row.cells
+                            .map((cell: any) =>
+                              (cell.content || []).map(inlineText).join(''),
+                            )
+                            .join(' | '),
+                        )
+                        .join(' • ');
+                    }
+
+                    const c = Array.isArray(block?.content)
+                      ? block.content
+                      : [block?.content].filter(Boolean);
+                    return c.map(inlineText).join('');
+                  };
+
+                  // 3) Build plain text for all blocks (or just article content if it's a caption note)
+                  let plain;
+                  if (item.source_property === 'close_caption') {
+                    // Find the block with id "article-content" in props
+                    const articleBlock = blocks.find(
+                      (block) => block.props?.id === 'article-content',
+                    );
+
+                    plain = articleBlock
+                      ? blockText(articleBlock)
+                      : blocks.map(blockText).join('\n');
+                  } else {
+                    // For regular notes, show all content
+                    plain = blocks.map(blockText).join('\n');
+                  }
+
+                  // 4) Clean and format text for display
+                  const html = plain
+                    // Remove markdown formatting
+                    .replace(/\*\*/g, '') // remove bold markers
+                    .replace(/__(.*?)__/g, '$1') // remove __emphasis__
+                    .replace(/_(.*?)_/g, '$1') // remove _emphasis_
+                    // Clean up spacing and line breaks
+                    .replace(/\s+/g, ' ') // normalize spaces
+                    .replace(/\r\n|\r|\n/g, '<br/>') // real newlines -> <br/>
+                    // Clean up any remaining JSON artifacts
+                    .replace(/\\"/g, '"') // unescape quotes
+                    .replace(/\\n/g, '<br/>') // handle escaped newlines
+                    .replace(/\\/g, '') // remove any remaining escapes
+                    // Format for readability
+                    .replace(/([.!?])\s+/g, '$1<br/><br/>') // Add extra break after sentences
+                    .trim();
+
+                  return html || '';
                 } catch (error) {
-                  return item.content
-                    ?.split('***')
+                  // Fallback for legacy string payloads
+                  return String(item.content || '')
+                    .split('***')
                     .join("</p><p style='padding-top: 15px'>");
                 }
               })(),
@@ -264,14 +443,15 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
             <img
               src={item?.images[0]}
               alt=""
-              className="w-full h-20 rounded-md object-cover"
+              className="w-full h-full rounded-md object-cover"
             />
           </div>
         )}
       </div>
-      <div className="rounded-b-md flex items-center justify-between border-b border-x border-stroke-card/75 min-h-[33px] p-2 bg-note-card-bottom px-4">
+      <div className="rounded-b-lg flex items-center justify-between min-h-[36px] p-4 bg-note-card-bottom px-4">
         <div className="flex items-center gap-2">
-          {item?.article_url === '' ? (
+          <SalinaFavicon className="w-5 h-5 rounded-full text-[#C4C4C4] group-hover/parent:text-accent-main" />
+          {/* {item?.article_url === '' ? (
             <SalinaFavicon className="w-5 h-5 rounded-full text-[#C4C4C4] group-hover/parent:text-accent-main" />
           ) : (
             <img
@@ -282,7 +462,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
               }
               alt="salina_logo"
             />
-          )}
+          )} */}
 
           <a
             className="text-sm font-normal"

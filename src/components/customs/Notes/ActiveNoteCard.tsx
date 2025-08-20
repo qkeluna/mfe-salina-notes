@@ -19,6 +19,7 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 // @ts-nocheck
+import { AutoResizeTextarea } from '@/components/ui/auto-resize-textarea';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { cn } from '@/lib/utils';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
@@ -66,14 +67,15 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
 
   useEffect(() => {
     const fetchNoteData = async () => {
-      if (
-        !hasInitialized.current &&
-        noteid &&
-        (!selectedNote || selectedNote?._id !== noteid)
-      ) {
+      if (noteid && (!selectedNote || selectedNote?._id !== noteid)) {
         try {
-          hasInitialized.current = true;
           setIsSaving(true);
+          // Reset states when fetching new note
+          setNewTitle('');
+          setCurrentContent('');
+          setContentArray(null);
+          setEditedContentArray(undefined);
+
           const noteData = await getNotes({ _id: noteid });
           if (noteData?.data && noteData.data.length > 0) {
             setSelectedNote(noteData.data[0]);
@@ -81,6 +83,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
             navigate('/notes');
           }
         } catch (error) {
+          console.error('Error fetching note:', error);
           navigate('/notes');
         } finally {
           setIsSaving(false);
@@ -89,7 +92,9 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     };
 
     fetchNoteData();
-  }, [noteid, selectedNote, getNotes, setSelectedNote, navigate]);
+    // Reset initialization flag when noteid changes
+    hasInitialized.current = false;
+  }, [noteid]);
 
   const textareaRef = useRef(null);
 
@@ -205,14 +210,20 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
   //   }
   // }, [NewTitle]);
 
+  // replace your selectedNote effect with this:
   useEffect(() => {
-    if (selectedNote) {
-      setNewTitle(selectedNote.title);
-      setCurrentContent(selectedNote.content || '');
-      setContentArray(selectedNote.content?.match(regex));
-      lastSavedTitleRef.current = selectedNote.title;
+    if (!selectedNote) return;
+    // Only resync when the active note changes and we're NOT editing
+    if (!isEdit) {
+      setNewTitle(selectedNote.title ?? '');
+      setCurrentContent(selectedNote.content ?? '');
+      setContentArray(selectedNote.content?.match(regex) ?? []);
+      lastSavedTitleRef.current = selectedNote.title || 'Untitled Note';
+      setIsProcessing(false);
+      setEditedContentArray(undefined);
     }
-  }, [selectedNote]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedNote?._id]); // << key off the id; don't depend on the whole object
 
   // console.log('selectedNote', selectedNote);
 
@@ -222,7 +233,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
       layoutScroll
       onPan={handlePan}
       className={cn(
-        'w-full pr-4 py-4 h-[calc(100vh-16px)] flex flex-col overflow-y-scroll rounded-lg  scrollbar ',
+        'w-full px-4 py-4 h-[calc(100vh-16px)] flex flex-col overflow-y-scroll rounded-lg  scrollbar ',
         (makewithairoute || isInDocument) && 'pr-2 py-2 bg-background-main',
         chatroute && 'bg-background-main',
       )}
@@ -268,12 +279,12 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                 }
               }}
             >
-              <textarea
+              <AutoResizeTextarea
                 id="query-area-note-card"
-                ref={textareaRef}
-                className="break-words w-full max-w-[600px] h-[40px] cursor-text scrollbar outline-none resize-none bg-transparent placeholder:text-text-placeholder"
-                placeholder="Untitled Note"
                 value={NewTitle === 'Untitled Note' ? '' : NewTitle}
+                // ref={textareaRef}
+                className="break-words w-full max-w-[600px] h-full text-[24px] cursor-text scrollbar outline-none resize-none bg-transparent placeholder:text-text-placeholder"
+                placeholder="Untitled Note"
                 onClick={() => setIsEdit(true)}
                 onChange={(e) => {
                   setNewTitle(e.target.value);
@@ -289,7 +300,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                   }
                   setIsEdit(false);
                 }}
-                maxLength={100}
+                // maxLength={100}
               />
 
               {(isInNotesRoute || chatroute) && (
@@ -313,16 +324,54 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
 
             {/* Note content and image */}
             <div className="flex items-center justify-center mt-2 mb-2">
-              {/* If Image Exists */}
-              {selectedNote?.images && selectedNote?.images?.length !== 0 && (
-                <div className="rounded-md w-full flex justify-center mt-4 mb-4">
-                  <img
-                    src={selectedNote?.images[0]}
-                    alt="img"
-                    className="rounded-md object-contain w-full max-w-[600px]"
-                  />
-                </div>
-              )}
+              {/* {console.log('@@@Selected Note Data:', {
+                video: selectedNote?.video,
+                images: selectedNote?.images,
+                articleUrl: selectedNote?.article_url,
+              })} */}
+              {/* Handle media display logic */}
+              {(() => {
+                // Check if it's a YouTube note
+                const isYoutubeVideo =
+                  selectedNote?.video?.platform === 'youtube' ||
+                  selectedNote?.article_url?.includes('youtube.com/watch?v=');
+
+                if (isYoutubeVideo) {
+                  // Show only YouTube video
+                  const videoId =
+                    selectedNote.video?.videoId ||
+                    selectedNote.article_url?.split('v=')[1]?.split('&')[0];
+
+                  return (
+                    <div className="rounded-md w-full flex justify-center mt-4 mb-4">
+                      <iframe
+                        width="600"
+                        height="338"
+                        src={`https://www.youtube.com/embed/${videoId}`}
+                        title="YouTube video"
+                        frameBorder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        className="rounded-md w-full max-w-[600px]"
+                      />
+                    </div>
+                  );
+                }
+                if (selectedNote?.images?.length > 0) {
+                  // Show image only if not a YouTube note
+                  return (
+                    <div className="rounded-md w-full flex justify-center mt-4 mb-4">
+                      <img
+                        src={selectedNote.images[0]}
+                        alt="img"
+                        className="rounded-md object-contain w-full max-w-[600px]"
+                      />
+                    </div>
+                  );
+                }
+
+                return null; // Return nothing if no media to display
+              })()}
 
               {/* All text functionality for content is handled by BlockNoteContent */}
             </div>

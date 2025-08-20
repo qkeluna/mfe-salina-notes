@@ -225,7 +225,7 @@ const AllNotes = ({
               'grid gap-4 pb-8 ',
               noteId || makewithairoute || chatroute || documentroute
                 ? 'grid-cols-1 hover:overflow-y-auto'
-                : 'grid-cols-[repeat(auto-fill,minmax(300px,1fr))] scrollbar',
+                : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 scrollbar',
               isPasteToNotes && 'flex flex-col gap-1 pb-0',
             )}
           >

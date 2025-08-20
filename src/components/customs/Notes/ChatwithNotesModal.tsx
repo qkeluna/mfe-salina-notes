@@ -19,6 +19,7 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-underscore-dangle */
+import ChatBubbleIcon from '@/assets/icons/ChatBubbleIcon';
 import Plus from '@/assets/icons/Plus';
 import { Button } from '@/components/ui';
 import {
@@ -201,17 +202,19 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
               variant="secondary"
               size="sm"
               className={cn(
-                'px-2 py-1.5 bg-black border-none',
+                'px-3 py-1.5 bg-black border-none',
                 theme !== 'light' &&
                   'bg-background-main border-stroke-card hover:bg-hover-card',
                 theme !== 'light' &&
                   (isInDocument || IsInChat) &&
                   'bg-home-card',
               )}
-              icon={<Plus color="white" className="size-4" />}
+              icon={<ChatBubbleIcon color="white" className="size-4" />}
               disabled={isButtonDisabled}
             >
-              <p>Chat with Note</p>
+              <p className="font-inter font-medium text-[14px]">
+                Chat with Note
+              </p>
             </Button>
           </DropdownMenuTrigger>
         </HoverCardTrigger>
