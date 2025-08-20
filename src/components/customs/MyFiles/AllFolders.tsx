@@ -4,7 +4,6 @@ import { useFolderStore } from '@/zustand/stores/folderStore';
 import { useEffect, useMemo, useState } from 'react';
 // import { useInView } from 'react-intersection-observer';
 import { Button } from '@/components/ui';
-import { Skeleton } from '@/components/ui/skeleton';
 import { FOLDERS_LIMIT } from '@/lib/constants';
 import { FolderType, FoldersSort } from '@/lib/typings/IBebotFolder';
 import { cn } from '@/lib/utils';
@@ -12,6 +11,7 @@ import { motion } from 'framer-motion';
 import { MdKeyboardArrowDown, MdKeyboardArrowUp } from 'react-icons/md';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useSearchParams } from 'react-router-dom';
+import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import SingleFolder from './SingleFolder';
 // import DeleteModal from './DeleteModal';
 
@@ -151,25 +151,9 @@ const AllFolders = ({ folderType, isModal }: AllFoldersType) => {
               <div
                 key={`myFiles-skeleton-key-${Math.random() + idx} `}
                 className="w-full"
-                style={{ height: `2.5rem` }}
               >
-                <Skeleton className="w-full h-full rounded-md" />
+                <SkeletonComponent height={32} width="100%" />
               </div>
-              // <div
-              //   key={`myFiles-skeleton-key-${Math.random() + idx} `}
-              //   className="flex flex-col bg-red-500/0"
-              // >
-              //   <div className="h-[7rem]">
-              //     <Skeleton className="w-full h-full rounded-md" />
-              //   </div>
-              //   <div className="mt-3">
-              //     <LearnComponentSkeleton
-              //       skeletonNumber={Math.floor(Math.random() * 4) + 3}
-              //       parentClassName="p-0 mt-auto space-y-3"
-              //       skeletonClassName="m-0"
-              //     />
-              //   </div>
-              // </div>
             );
           })}
         </Masonry>
@@ -227,9 +211,8 @@ const AllFolders = ({ folderType, isModal }: AllFoldersType) => {
                   <div
                     key={`myFiles-skeleton-key-${Math.random() + idx} `}
                     className="w-full"
-                    style={{ height: `2.5rem` }}
                   >
-                    <Skeleton className="w-full h-full rounded-md" />
+                    <SkeletonComponent height={56} width="100%" />
                   </div>
                 );
               })}

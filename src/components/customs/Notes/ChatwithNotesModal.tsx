@@ -36,7 +36,6 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
@@ -53,6 +52,7 @@ import { useMutation } from 'react-query';
 import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
 import SearchBar from '../MakeWithAi/SearchBar';
+import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 
 interface ChatwithNotesModalProps {
   notedIdProp?: string;
@@ -287,8 +287,8 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
             </div>
           ))}
           {hasNextPage && (
-            <div ref={bottomRef} className="pb-2 h-10">
-              <Skeleton className="h-8 w-full" key="skeleton" />
+            <div ref={bottomRef} className="h-10 pb-2 w-full">
+              <SkeletonComponent width="100%" height={32} />
             </div>
           )}
         </div>

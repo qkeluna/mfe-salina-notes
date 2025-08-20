@@ -1,6 +1,5 @@
 /* eslint-disable consistent-return */
 /* eslint-disable no-underscore-dangle */
-import { Skeleton } from '@/components/ui/skeleton';
 import { useFolderService } from '@/dataServices/bebot/folder';
 import { useFileServices } from '@/dataServices/bebot/getFiles';
 import { GetFilesPayload } from '@/lib/typings/IFile';
@@ -13,6 +12,7 @@ import { useEffect, useMemo } from 'react';
 import { useInView } from 'react-intersection-observer';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useParams, useSearchParams } from 'react-router-dom';
+import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import SingleFile from './SingleFile';
 import FilesLoader from './loaders/FilesLoader';
 
@@ -137,9 +137,13 @@ const FolderView = () => {
 
     if (addMyFilesModalOpen) {
       return (
-        <div className="grid grid-cols-4 gap-4">
+        <div className="grid grid-cols-4 gap-4 w-full">
           {Array.from({ length: 4 }, (_, index) => (
-            <Skeleton key={`skeleton-${index}`} className="w-full h-[15rem]" />
+            <SkeletonComponent
+              key={`skeleton-${index}`}
+              height={240}
+              width="100%"
+            />
           ))}
         </div>
       );
