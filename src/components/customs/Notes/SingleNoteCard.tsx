@@ -220,7 +220,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                       console.log(
                         'Empty or type-only content, using default block',
                       );
-                      blocks = [createDefaultBlock('No content available')];
+                      blocks = [createDefaultBlock(' ')];
                     } else {
                       try {
                         // Try parsing as JSON first
