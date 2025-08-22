@@ -16,6 +16,9 @@
 import { useTheme } from '@/components/ui/theme-provider';
 import { cn } from '@/lib/utils';
 import { useNotesStore } from '@/zustand/stores/notesStore';
+// import { debounce } from 'lodash';
+import { CONFIG } from '@/config/config';
+import '@/styles/SkeletonLoader.css';
 import '@blocknote/core/fonts/inter.css';
 import { BlockNoteView } from '@blocknote/mantine';
 import '@blocknote/mantine/style.css';
@@ -27,7 +30,6 @@ import {
   useCreateBlockNote,
 } from '@blocknote/react';
 import '@blocknote/react/style.css';
-import { debounce } from 'lodash';
 import { useEffect, useRef, useState } from 'react';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
@@ -39,24 +41,61 @@ const BlockNoteContent = ({
   // editedContentArray,
   handleSave,
   pathname,
+  noteId,
+  authToken,
   handleContentChange,
   selectedNoteTitle,
 }: any) => {
   const { isTagsModalOpen, setCurrentNote } = useNotesStore();
+  const [isUploading, setIsUploading] = useState(false);
+  const [isEmbedding, setIsEmbedding] = useState(false);
+
   const editor = useCreateBlockNote({
     uploadFile: async (file: File) => {
+      setIsUploading(true);
+      setIsEmbedding(true);
+
       try {
         const body = new FormData();
         body.append('file', file);
-        const ret = await fetch('https://tmpfiles.org/api/v1/upload', {
+        body.append('note_id', noteId); // <- required by backend
+
+        const res = await fetch(`${CONFIG.BEBOT_API_URL_V2}/note/upload`, {
           method: 'POST',
+          // NOTE: don't set Content-Type when sending FormData
+          headers: {
+            Authorization: `Bearer ${authToken}`,
+            Accept: 'application/json',
+          },
           body,
         });
-        const response = await ret.json();
-        return response.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
-      } catch (error) {
-        console.error('Error uploading file:', error);
-        throw new Error('Failed to upload file');
+
+        // Handle non-2xx
+        if (!res.ok) {
+          const text = await res.text().catch(() => '');
+          throw new Error(
+            `Upload failed (${res.status}): ${text || res.statusText}`,
+          );
+        }
+
+        const json = await res.json();
+        console.log('Upload response:', json);
+
+        // The response shape has changed - data is the direct URL string
+        const link: string = json?.data;
+
+        if (!link) {
+          throw new Error('Upload succeeded but no URL returned in data');
+        }
+
+        // Return the direct link so BlockNote embeds it in the document
+        return link;
+      } catch (err) {
+        console.error('Error uploading file:', err);
+        throw err; // BlockNote will surface this
+      } finally {
+        setIsUploading(false);
+        // keep isEmbedding true until the user finishes drop/insert
       }
     },
   });
@@ -105,6 +144,46 @@ const BlockNoteContent = ({
   /**
    * For initialization; on mount, convert the initial HTML to blocks and replace the default editor's content.
    */
+
+  useEffect(() => {
+    // Handle changes before they happen
+    const unsubscribeBeforeChange = editor.onBeforeChange(
+      (_editor, { getChanges }) => {
+        const changes = getChanges();
+        // Check if any change is inserting a block with props that suggest it's an image
+        const hasImageChanges = changes.some(
+          (change) =>
+            change.type === 'insert' && (change as any).props?.type === 'image',
+        );
+
+        if (hasImageChanges) {
+          setIsEmbedding(true);
+        }
+        return true;
+      },
+    );
+
+    // Handle completed changes
+    const unsubscribeChange = editor.onChange(() => {
+      // If we're embedding and there's a mouseup event, consider the embedding complete
+      const handleMouseUp = () => {
+        if (isEmbedding) {
+          setIsEmbedding(false);
+          document.removeEventListener('mouseup', handleMouseUp);
+        }
+      };
+
+      if (isEmbedding) {
+        document.addEventListener('mouseup', handleMouseUp);
+      }
+    });
+
+    return () => {
+      unsubscribeBeforeChange?.();
+      unsubscribeChange?.();
+    };
+  }, [editor, isEmbedding]);
+
   useEffect(() => {
     async function loadInitialContent() {
       try {
@@ -118,6 +197,7 @@ const BlockNoteContent = ({
         let blocks;
         try {
           blocks = JSON.parse(selectedNoteContent);
+          console.log('@@@blocks', blocks);
         } catch (e) {
           // If parsing fails, treat it as HTML content
           if (
@@ -276,58 +356,58 @@ const BlockNoteContent = ({
     };
   }, [editor]);
 
-  const onBlur = async () => {
-    if (clickedAddButton.current || clickedDragHandleButton.current) {
-      clickedAddButton.current = false;
-      clickedDragHandleButton.current = false;
-      return;
-    }
+  // const onBlur = async () => {
+  //   if (clickedAddButton.current || clickedDragHandleButton.current) {
+  //     clickedAddButton.current = false;
+  //     clickedDragHandleButton.current = false;
+  //     return;
+  //   }
 
-    try {
-      // Cancel any pending debounced saves
-      debouncedSaveRef.current?.cancel();
+  //   try {
+  //     // Cancel any pending debounced saves
+  //     debouncedSaveRef.current?.cancel();
 
-      // Get the current blocks and serialize to JSON
-      const json = JSON.stringify(editor.document);
+  //     // Get the current blocks and serialize to JSON
+  //     const json = JSON.stringify(editor.document);
 
-      if (json !== lastSavedContentRef.current) {
-        handleSave(selectedNoteTitle || '', json);
-        lastSavedContentRef.current = json;
-      }
-    } catch (error) {
-      console.error('Error in onBlur:', error);
-    }
-  };
+  //     if (json !== lastSavedContentRef.current) {
+  //       handleSave(selectedNoteTitle || '', json);
+  //       lastSavedContentRef.current = json;
+  //     }
+  //   } catch (error) {
+  //     console.error('Error in onBlur:', error);
+  //   }
+  // };
 
   // Create debounced save function with longer delay
-  useEffect(() => {
-    debouncedSaveRef.current = debounce((title: string, content: string) => {
-      if (content !== lastSavedContentRef.current) {
-        handleSave(title, content);
-        lastSavedContentRef.current = content;
-      }
-    }, 15000); // 15 second debounce
+  // useEffect(() => {
+  //   debouncedSaveRef.current = debounce((title: string, content: string) => {
+  //     if (content !== lastSavedContentRef.current) {
+  //       handleSave(title, content);
+  //       lastSavedContentRef.current = content;
+  //     }
+  //   }, 15000); // 15 second debounce
 
-    return () => {
-      // Cleanup: cancel any pending debounced saves
-      debouncedSaveRef.current?.cancel();
-    };
-  }, []); // Create once on mount
+  //   return () => {
+  //     // Cleanup: cancel any pending debounced saves
+  //     debouncedSaveRef.current?.cancel();
+  //   };
+  // }, []); // Create once on mount
 
-  const onChange = async () => {
-    try {
-      // Get the current blocks and serialize to JSON
-      const json = JSON.stringify(editor.document);
-      setCurrentNote(json);
-      handleContentChange(json);
-      // Only schedule a save if we have a debounced save function
-      if (debouncedSaveRef.current && json !== lastSavedContentRef.current) {
-        debouncedSaveRef.current(selectedNoteTitle || '', json);
-      }
-    } catch (error) {
-      console.error('Error in onChange:', error);
-    }
-  };
+  // const onChange = async () => {
+  //   try {
+  //     // Get the current blocks and serialize to JSON
+  //     const json = JSON.stringify(editor.document);
+  //     setCurrentNote(json);
+  //     handleContentChange(json);
+  //     // Only schedule a save if we have a debounced save function
+  //     if (debouncedSaveRef.current && json !== lastSavedContentRef.current) {
+  //       debouncedSaveRef.current(selectedNoteTitle || '', json);
+  //     }
+  //   } catch (error) {
+  //     console.error('Error in onChange:', error);
+  //   }
+  // };
 
   const modalFloaterChecker = () => {
     const modalFloaterClass = document.getElementsByClassName('modal_floater');
@@ -347,7 +427,7 @@ const BlockNoteContent = ({
     }
   };
 
-  const toggleOnBlur = debounce(onBlur, 500);
+  // const toggleOnBlur = debounce(onBlur, 500);
 
   useEffect(() => {
     modalFloaterChecker();
@@ -369,13 +449,15 @@ const BlockNoteContent = ({
   }, [theme, pathname]);
 
   const handleMouseLeave = (e: React.MouseEvent) => {
+    // Don't save if we're in the middle of embedding
+    if (isEmbedding) {
+      return;
+    }
+
     // Check if we're actually leaving the editor area and not just moving between blocks
     const relatedTarget = e.relatedTarget as HTMLElement;
     if (!relatedTarget || !e.currentTarget.contains(relatedTarget)) {
       try {
-        // Cancel any pending debounced saves
-        debouncedSaveRef.current?.cancel();
-
         // Get the current blocks and serialize to JSON
         const json = JSON.stringify(editor.document);
 
@@ -390,14 +472,20 @@ const BlockNoteContent = ({
   };
 
   return (
-    <div className="w-full h-full" onMouseLeave={handleMouseLeave}>
+    <div className="w-full h-full relative" onMouseLeave={handleMouseLeave}>
+      {/* {isUploading && (
+        <div className="absolute top-0 left-0 right-0 z-50 bg-background-main bg-opacity-50 text-center py-2">
+          Uploading image...
+        </div>
+      )} */}
       <BlockNoteView
         key={isFloaterInDOM ? 1 : 2}
         editable={!isFloaterInDOM}
         editor={editor}
         theme={theme === 'light' ? 'light' : 'dark'}
-        onBlur={toggleOnBlur}
-        onChange={onChange}
+        // onBlur={toggleOnBlur}
+        // onChange handler is temporarily disabled
+        // onChange={onChange}
         className={cn('w-full h-full', isTagsModalOpen && 'hidden')}
         sideMenu={false}
       >

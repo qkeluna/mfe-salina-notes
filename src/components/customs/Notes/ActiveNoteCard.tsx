@@ -22,6 +22,7 @@
 import { AutoResizeTextarea } from '@/components/ui/auto-resize-textarea';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { motion, useElementScroll } from 'framer-motion';
@@ -35,6 +36,7 @@ import ChatwithNotesModal from './ChatwithNotesModal';
 
 const ActiveNoteCard = ({ noteid, close }: any) => {
   const { selectedNote, setSelectedNote } = useNotesStore();
+  const { salinaToken } = useAuthStore();
   const { content } = useMakeWithAiStore();
   const queryClient = useQueryClient();
   const [isEdit, setIsEdit] = useState(false);
@@ -386,6 +388,8 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                     editedContentArray={editedContentArray}
                     handleSave={handleSave}
                     pathname={pathname}
+                    noteId={noteid}
+                    authToken={salinaToken.access_token}
                     handleContentChange={handleContentChange}
                     selectedNoteTitle={NewTitle}
                   />
