@@ -16,8 +16,11 @@ import '@blocknote/mantine/style.css';
 import {
   AddBlockButton,
   DragHandleButton,
+  FilePanel,
+  FilePanelController,
   SideMenu,
   SideMenuController,
+  UploadTab,
   useCreateBlockNote,
 } from '@blocknote/react';
 import '@blocknote/react/style.css';
@@ -81,7 +84,6 @@ const BlockNoteContent = ({
         }
 
         const json = await res.json();
-        console.log('Upload response:', json);
 
         // The response shape has changed - data is the direct URL string
         const link: string = json?.data;
@@ -590,7 +592,39 @@ const BlockNoteContent = ({
         // onChange={onChange}
         className={cn('w-full h-full', isTagsModalOpen && 'hidden')}
         sideMenu={false}
+        filePanel={false}
       >
+        <FilePanelController
+          filePanel={(props) => {
+            // Check if the block type is video, audio, or file
+            const isMediaBlock = ['video', 'audio', 'file'].includes(
+              props.block.type,
+            );
+
+            if (isMediaBlock) {
+              // For video, audio, and file blocks, only show Upload tab and hide Embed tab
+              return (
+                <FilePanel
+                  {...props}
+                  tabs={[
+                    {
+                      name: 'Upload',
+                      tabPanel: (
+                        <UploadTab
+                          block={props.block}
+                          setLoading={() => {}} // Placeholder for loading state
+                        />
+                      ),
+                    },
+                  ]}
+                />
+              );
+            }
+
+            // For other blocks (like images), show the default file panel with all tabs
+            return <FilePanel {...props} />;
+          }}
+        />
         <SideMenuController
           sideMenu={(props) => (
             <SideMenu {...props}>
