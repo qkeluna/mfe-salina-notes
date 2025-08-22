@@ -1,3 +1,32 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable jsx-a11y/no-static-element-interactions */
+/* eslint-disable react/no-unstable-nested-components */
+/* eslint-disable react/no-danger */
+import { useTheme } from '@/components/ui/theme-provider';
+import { cn } from '@/lib/utils';
+import { useNotesStore } from '@/zustand/stores/notesStore';
+// import { debounce } from 'lodash';
+import { toast } from '@/components/ui/use-toast';
+import { CONFIG } from '@/config/config';
+import { toastLang } from '@/lib/lang/toastLang';
+import '@/styles/SkeletonLoader.css';
+import '@blocknote/core/fonts/inter.css';
+import { BlockNoteView } from '@blocknote/mantine';
+import '@blocknote/mantine/style.css';
+import {
+  AddBlockButton,
+  DragHandleButton,
+  FilePanel,
+  FilePanelController,
+  SideMenu,
+  SideMenuController,
+  UploadTab,
+  useCreateBlockNote,
+} from '@blocknote/react';
+import '@blocknote/react/style.css';
+import { useEffect, useRef, useState } from 'react';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
+
 /**
  * BlockNoteContent component adds and updates new content for notes using the BlockNoteContent dependencies.
  * Functions such as italisize, add images, add tables, strikethrough is based on the BlockNoteContent dependency
@@ -9,30 +38,6 @@
  * @param {boolean} [props.handleContentChange] -
  * @param {boolean} [props.selectedNoteTitle] -
  */
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable jsx-a11y/no-static-element-interactions */
-/* eslint-disable react/no-unstable-nested-components */
-/* eslint-disable react/no-danger */
-import { useTheme } from '@/components/ui/theme-provider';
-import { cn } from '@/lib/utils';
-import { useNotesStore } from '@/zustand/stores/notesStore';
-// import { debounce } from 'lodash';
-import { CONFIG } from '@/config/config';
-import '@/styles/SkeletonLoader.css';
-import '@blocknote/core/fonts/inter.css';
-import { BlockNoteView } from '@blocknote/mantine';
-import '@blocknote/mantine/style.css';
-import {
-  AddBlockButton,
-  DragHandleButton,
-  SideMenu,
-  SideMenuController,
-  useCreateBlockNote,
-} from '@blocknote/react';
-import '@blocknote/react/style.css';
-import { useEffect, useRef, useState } from 'react';
-import TooltipWrapper from '../Wrappers/TooltipWrapper';
-
 const BlockNoteContent = ({
   // contentArray,
   // setEditedContentArray,
@@ -79,7 +84,6 @@ const BlockNoteContent = ({
         }
 
         const json = await res.json();
-        console.log('Upload response:', json);
 
         // The response shape has changed - data is the direct URL string
         const link: string = json?.data;
@@ -197,7 +201,6 @@ const BlockNoteContent = ({
         let blocks;
         try {
           blocks = JSON.parse(selectedNoteContent);
-          console.log('@@@blocks', blocks);
         } catch (e) {
           // If parsing fails, treat it as HTML content
           if (
@@ -471,6 +474,107 @@ const BlockNoteContent = ({
     }
   };
 
+  // Trigger download of file attachment when clicking on its block
+  useEffect(() => {
+    const addDirectDownloadBehavior = () => {
+      const fileElements = document.querySelectorAll('div[data-url]');
+
+      fileElements.forEach((element) => {
+        const dataUrl = element.getAttribute('data-url');
+
+        if (dataUrl && !element.hasAttribute('data-direct-download')) {
+          element.setAttribute('data-direct-download', 'true');
+
+          element.addEventListener('click', async (e) => {
+            // Check if the click is on a side menu element or button
+            const target = e.target as HTMLElement;
+
+            // Skip if clicking on side menu elements, buttons, or their children
+            if (
+              target.closest('.bn-side-menu') ||
+              target.closest('[data-test="dragHandleMenu"]') ||
+              target.closest('[data-test="addBlockButton"]') ||
+              target.closest('button') ||
+              target.closest('.bn-drag-handle') ||
+              target.closest('.bn-add-block-button') ||
+              target.classList.contains('bn-button') ||
+              target.closest('.bn-button')
+            ) {
+              return;
+            }
+
+            // Prevent the default menu from appearing only for file content clicks
+            e.preventDefault();
+            e.stopPropagation();
+
+            try {
+              const response = await fetch(dataUrl, {
+                headers: {
+                  Authorization: `Bearer ${authToken}`,
+                },
+              });
+
+              if (!response.ok) {
+                throw new Error(`Failed to fetch file: ${response.statusText}`);
+              }
+
+              // Get the blob data
+              const blob = await response.blob();
+
+              // Extract filename from URL or use a default
+              const urlParts = dataUrl.split('/');
+              const filename = urlParts[urlParts.length - 1] || 'download';
+
+              // Create object URL and trigger download
+              const objectUrl = URL.createObjectURL(blob);
+              const link = document.createElement('a');
+              link.href = objectUrl;
+              link.download = filename;
+              link.style.display = 'none';
+
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+
+              // Clean up the object URL
+              URL.revokeObjectURL(objectUrl);
+              toast({
+                title: toastLang.success,
+                description:
+                  'The file was successfully downloaded to your device.',
+                variant: 'success',
+                duration: 3000,
+              });
+            } catch (error) {
+              // Fallback to opening in new tab if download fails
+              window.open(dataUrl, '_blank');
+            }
+          });
+        }
+      });
+    };
+
+    // Add behavior on mount and when content changes
+    addDirectDownloadBehavior();
+
+    // Use MutationObserver to detect when new file blocks are added
+    const observer = new MutationObserver(() => {
+      addDirectDownloadBehavior();
+    });
+
+    const editorContainer = document.querySelector('.bn-container');
+    if (editorContainer) {
+      observer.observe(editorContainer, {
+        childList: true,
+        subtree: true,
+      });
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [editor, authToken]);
+
   return (
     <div className="w-full h-full relative" onMouseLeave={handleMouseLeave}>
       {/* {isUploading && (
@@ -488,7 +592,39 @@ const BlockNoteContent = ({
         // onChange={onChange}
         className={cn('w-full h-full', isTagsModalOpen && 'hidden')}
         sideMenu={false}
+        filePanel={false}
       >
+        <FilePanelController
+          filePanel={(props) => {
+            // Check if the block type is video, audio, or file
+            const isMediaBlock = ['video', 'audio', 'file'].includes(
+              props.block.type,
+            );
+
+            if (isMediaBlock) {
+              // For video, audio, and file blocks, only show Upload tab and hide Embed tab
+              return (
+                <FilePanel
+                  {...props}
+                  tabs={[
+                    {
+                      name: 'Upload',
+                      tabPanel: (
+                        <UploadTab
+                          block={props.block}
+                          setLoading={() => {}} // Placeholder for loading state
+                        />
+                      ),
+                    },
+                  ]}
+                />
+              );
+            }
+
+            // For other blocks (like images), show the default file panel with all tabs
+            return <FilePanel {...props} />;
+          }}
+        />
         <SideMenuController
           sideMenu={(props) => (
             <SideMenu {...props}>
