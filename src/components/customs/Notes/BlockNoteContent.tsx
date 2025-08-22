@@ -17,6 +17,8 @@ import { useTheme } from '@/components/ui/theme-provider';
 import { cn } from '@/lib/utils';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 // import { debounce } from 'lodash';
+import { CONFIG } from '@/config/config';
+import '@/styles/SkeletonLoader.css';
 import '@blocknote/core/fonts/inter.css';
 import { BlockNoteView } from '@blocknote/mantine';
 import '@blocknote/mantine/style.css';
@@ -39,6 +41,8 @@ const BlockNoteContent = ({
   // editedContentArray,
   handleSave,
   pathname,
+  noteId,
+  authToken,
   handleContentChange,
   selectedNoteTitle,
 }: any) => {
@@ -48,23 +52,50 @@ const BlockNoteContent = ({
 
   const editor = useCreateBlockNote({
     uploadFile: async (file: File) => {
+      setIsUploading(true);
+      setIsEmbedding(true);
+
       try {
-        setIsUploading(true);
-        setIsEmbedding(true);
         const body = new FormData();
         body.append('file', file);
-        const ret = await fetch('https://tmpfiles.org/api/v1/upload', {
+        body.append('note_id', noteId); // <- required by backend
+
+        const res = await fetch(`${CONFIG.BEBOT_API_URL_V2}/note/upload`, {
           method: 'POST',
+          // NOTE: don't set Content-Type when sending FormData
+          headers: {
+            Authorization: `Bearer ${authToken}`,
+            Accept: 'application/json',
+          },
           body,
         });
-        const response = await ret.json();
-        return response.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
-      } catch (error) {
-        console.error('Error uploading file:', error);
-        throw new Error('Failed to upload file');
+
+        // Handle non-2xx
+        if (!res.ok) {
+          const text = await res.text().catch(() => '');
+          throw new Error(
+            `Upload failed (${res.status}): ${text || res.statusText}`,
+          );
+        }
+
+        const json = await res.json();
+        console.log('Upload response:', json);
+
+        // The response shape has changed - data is the direct URL string
+        const link: string = json?.data;
+
+        if (!link) {
+          throw new Error('Upload succeeded but no URL returned in data');
+        }
+
+        // Return the direct link so BlockNote embeds it in the document
+        return link;
+      } catch (err) {
+        console.error('Error uploading file:', err);
+        throw err; // BlockNote will surface this
       } finally {
         setIsUploading(false);
-        // Keep isEmbedding true until user finishes embedding
+        // keep isEmbedding true until the user finishes drop/insert
       }
     },
   });
@@ -441,7 +472,12 @@ const BlockNoteContent = ({
   };
 
   return (
-    <div className="w-full h-full" onMouseLeave={handleMouseLeave}>
+    <div className="w-full h-full relative" onMouseLeave={handleMouseLeave}>
+      {/* {isUploading && (
+        <div className="absolute top-0 left-0 right-0 z-50 bg-background-main bg-opacity-50 text-center py-2">
+          Uploading image...
+        </div>
+      )} */}
       <BlockNoteView
         key={isFloaterInDOM ? 1 : 2}
         editable={!isFloaterInDOM}
