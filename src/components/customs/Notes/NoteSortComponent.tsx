@@ -11,6 +11,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
+import { CheckIcon } from '@radix-ui/react-icons';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
@@ -89,9 +90,7 @@ const NoteSortComponent = ({ refetchFiles }: FilesSortComponentPrps) => {
             id={`${item.value}-item-sort-notes`}
             key={item.value}
             textValue={item.value}
-            className={`cursor-pointer ${
-              activeSort === item.value ? 'bg-[#f1f5f9] text-black' : ''
-            }`}
+            className={`cursor-pointer flex items-center justify-between ${activeSort === item.value ? 'bg-hover-dropdown' : ''}`}
             onClick={() => {
               if (refetchFiles) {
                 refetchFiles();
@@ -120,7 +119,10 @@ const NoteSortComponent = ({ refetchFiles }: FilesSortComponentPrps) => {
               }
             }}
           >
-            {item.label}
+            <span>{item.label}</span>
+            {activeSort === item.value && (
+              <CheckIcon className="ml-2 h-4 w-4" />
+            )}
           </DropdownMenuItem>
         ))}
       </DropdownMenuGroup>
