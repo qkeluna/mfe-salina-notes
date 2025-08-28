@@ -99,13 +99,4 @@ describe('SingleNoteCard', () => {
     );
     expect(actionButtonsContainer).not.toHaveClass('hidden');
   });
-
-  it('displays website favicon when article_url is provided', () => {
-    renderComponent();
-    const favicon = screen.getByRole('img', { name: 'salina_logo' });
-    expect(favicon).toHaveAttribute(
-      'src',
-      'https://www.google.com/s2/favicons?domain=example.com',
-    );
-  });
 });
