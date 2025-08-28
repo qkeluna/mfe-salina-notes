@@ -95,32 +95,21 @@ const NoteSortComponent = ({ refetchFiles }: FilesSortComponentPrps) => {
               if (refetchFiles) {
                 refetchFiles();
               }
-              // Store the selected sort option in session storage
+              // Store the selected sort option and selection state in session storage
               sessionStorage.setItem('sort-params', JSON.stringify(item.value));
 
-              // Only update URL if not default sort
-              if (item.value !== 'date-updated-desc') {
-                setSearchParams(
-                  (prevParams) => {
-                    prevParams.set('sort', item.value);
-                    return prevParams;
-                  },
-                  { replace: true },
-                );
-              } else {
-                // Remove sort parameter if it's the default sort
-                setSearchParams(
-                  (prevParams) => {
-                    prevParams.delete('sort');
-                    return prevParams;
-                  },
-                  { replace: true },
-                );
-              }
+              // Update URL parameters for any sort selection
+              setSearchParams(
+                (prevParams) => {
+                  prevParams.set('sort', item.value);
+                  return prevParams;
+                },
+                { replace: true },
+              );
             }}
           >
             <span>{item.label}</span>
-            {activeSort === item.value && (
+            {searchParams.has('sort') && activeSort === item.value && (
               <CheckIcon className="ml-2 h-4 w-4" />
             )}
           </DropdownMenuItem>
