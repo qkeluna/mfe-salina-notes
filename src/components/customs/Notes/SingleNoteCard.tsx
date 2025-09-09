@@ -15,9 +15,11 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 import { DeleteOutlined } from '@/assets/icons';
+import BlueNote from '@/assets/icons/BlueNote';
+import ClosedCaption from '@/assets/icons/ClosedCaption';
 import Move from '@/assets/icons/Move';
 import PencilOutlined from '@/assets/icons/PencilOutlined';
-import SalinaFavicon from '@/assets/icons/SalinaFavicon';
+import RedScreenShot from '@/assets/icons/RedScreenShot';
 // import Tags from '@/assets/icons/Tags';
 import { Button } from '@/components/ui';
 import {
@@ -132,7 +134,8 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
       },
     });
   };
-
+  // eslint-disable-next-line no-console
+  console.log('!!item', item);
   if (!item) {
     return null;
   }
@@ -185,7 +188,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                   try {
                     // First try to parse as array
                     const rawContent = String(item.content || '[]');
-                    console.log('Raw content:', rawContent);
+                    // console.log('Raw content:', rawContent);
 
                     // Helper to create a default block
                     const createDefaultBlock = (text: string) => ({
@@ -217,9 +220,9 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                       (rawContent.includes('"type":"paragraph"') &&
                         !rawContent.includes('"text"'))
                     ) {
-                      console.log(
-                        'Empty or type-only content, using default block',
-                      );
+                      // console.log(
+                      //   'Empty or type-only content, using default block',
+                      // );
                       blocks = [createDefaultBlock(' ')];
                     } else {
                       try {
@@ -261,27 +264,27 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                             .filter(Boolean)
                             .join('\n');
 
-                          console.log('Extracted text:', extractedText);
+                          // console.log('Extracted text:', extractedText);
 
                           if (extractedText) {
                             blocks = parsedContent;
                           } else {
-                            console.log(
-                              'No text found in blocks, using raw content',
-                            );
+                            // console.log(
+                            //   'No text found in blocks, using raw content',
+                            // );
                             blocks = [createDefaultBlock(rawContent)];
                           }
                         } else {
-                          console.log(
-                            'Invalid array content, using raw content',
-                          );
+                          // console.log(
+                          //   'Invalid array content, using raw content',
+                          // );
                           blocks = [createDefaultBlock(rawContent)];
                         }
                       } catch (parseError) {
-                        console.log(
-                          'JSON parse failed, trying to extract content:',
-                          parseError,
-                        );
+                        // console.log(
+                        //   'JSON parse failed, trying to extract content:',
+                        //   parseError,
+                        // );
                         // Try to extract any meaningful content
                         const textMatch = rawContent.match(
                           /"text"\s*:\s*"([^"]+)"/,
@@ -450,28 +453,62 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
       </div>
       <div className="rounded-b-lg flex items-center justify-between min-h-[36px] p-4 bg-note-card-bottom px-4">
         <div className="flex items-center gap-2">
-          <SalinaFavicon className="w-5 h-5 rounded-full text-[#C4C4C4] group-hover/parent:text-accent-main" />
-          {/* {item?.article_url === '' ? (
-            <SalinaFavicon className="w-5 h-5 rounded-full text-[#C4C4C4] group-hover/parent:text-accent-main" />
-          ) : (
-            <img
-              className="w-5 h-5 rounded-full"
-              src={
-                `https://www.google.com/s2/favicons?domain=${item?.website?.url}` ||
-                Logo
-              }
-              alt="salina_logo"
-            />
-          )} */}
+          {/* <SalinaFavicon className="w-5 h-5 rounded-full text-[#C4C4C4] group-hover/parent:text-accent-main" /> */}
+          {(() => {
+            if (item?.source_property === 'notes') {
+              return (
+                <div className="flex items-center gap-2">
+                  <BlueNote className="w-5 h-5 text-[#1462EC]" />
+                  <span className="text-sm font-normal">Notes</span>
+                </div>
+              );
+            }
+            if (item?.source_property === 'screenshot') {
+              return (
+                <div className="flex items-center gap-2">
+                  <RedScreenShot className="w-5 h-5 text-[#E05044]" />
+                  <span className="text-sm font-normal">Screenshot</span>
+                </div>
+              );
+            }
+            if (item?.source_property === 'close_caption') {
+              return (
+                <div className="flex items-center gap-2">
+                  <ClosedCaption className="w-5 h-5 text-[#34C759]" />
+                  <span className="text-sm font-normal">CC</span>
+                </div>
+              );
+            }
+            if (item?.article_url === '') {
+              // return (
+              //   <SalinaFavicon className="w-5 h-5 rounded-full text-[#C4C4C4] group-hover/parent:text-accent-main" />
+              // );
+              return (
+                <div className="flex items-center gap-2">
+                  <BlueNote className="w-5 h-5 text-[#1462EC]" />
+                  <span className="text-sm font-normal">Notes</span>
+                </div>
+              );
+            }
+            return (
+              <img
+                className="w-5 h-5 rounded-full"
+                src={`https://www.google.com/s2/favicons?domain=${item?.website?.url}`}
+                alt="salina_logo"
+              />
+            );
+          })()}
 
-          <a
-            className="text-sm font-normal"
-            href={item?.article_url}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {item?.website?.url}
-          </a>
+          {item?.source_property !== 'close_caption' && (
+            <a
+              className="text-sm font-normal"
+              href={item?.article_url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {item?.website?.url}
+            </a>
+          )}
         </div>
 
         <div
