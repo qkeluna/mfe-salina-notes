@@ -59,12 +59,12 @@ const AllNotesFolder = () => {
 
   return (
     <>
-      <div className="mb-4 flex flex-row gap-[5px] overflow-x-auto scrollbar pb-[5px]">
+      <div className="scrollbar mb-4 flex flex-row gap-[5px] overflow-x-auto pb-[5px]">
         {getFolderData.map((folderItem) => {
           return (
             <div
               key={folderItem._id}
-              className="w-full min-w-[200px] inline-block"
+              className="inline-block w-full min-w-[200px]"
             >
               <SingleNoteFolder {...folderItem} />
             </div>

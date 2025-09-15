@@ -192,7 +192,7 @@ const DeleteModal = () => {
         <AlertDialogHeader>
           <AlertDialogTitle
             title={render().title}
-            className="bg-red-500/0 w-[28rem] truncate text-text-paragraph"
+            className="w-[28rem] truncate bg-red-500/0 text-text-paragraph"
           >
             {render().action}
           </AlertDialogTitle>

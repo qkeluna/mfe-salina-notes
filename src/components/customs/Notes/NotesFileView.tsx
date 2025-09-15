@@ -113,22 +113,22 @@ const NotesFileView = () => {
   }, [notes, setNotes]);
 
   return (
-    <div className="w-full flex flex-col gap-4  overflow-hidden">
+    <div className="flex w-full flex-col gap-4 overflow-hidden">
       {notes?.length === 0 && !isLoading ? (
-        <div className="flex items-center justify-center flex-col gap-4 w-full h-[calc(100%-208px)]">
-          <div className="p-6 rounded-full bg-gray-500">
-            <CgFileDocument className="w-8 h-8 text-black" />
+        <div className="flex h-[calc(100%-208px)] w-full flex-col items-center justify-center gap-4">
+          <div className="rounded-full bg-gray-500 p-6">
+            <CgFileDocument className="h-8 w-8 text-black" />
           </div>
-          <div className="flex flex-col gap-2 items-center">
-            <p className="font-semibold ">No notes created</p>
+          <div className="flex flex-col items-center gap-2">
+            <p className="font-semibold">No notes created</p>
             <p>You don't have any posts yet. Start creating content.</p>
           </div>
         </div>
       ) : (
         <div
-          className={`grid   gap-4 ${
+          className={`grid gap-4 ${
             noteId
-              ? 'grid-cols-1   hover:overflow-y-auto scrollbar '
+              ? 'scrollbar grid-cols-1 hover:overflow-y-auto'
               : 'grid-cols-[repeat(auto-fill,minmax(380px,1fr))]'
           }`}
         >
@@ -149,7 +149,7 @@ const NotesFileView = () => {
         </div>
       )}
       {isLoading && (
-        <div className="grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(380px,1fr))] gap-4">
           {Array.from({ length: 9 }, (_, index) => (
             <NotesCardSkeleton key={`skeleton-${index}`} />
           ))}

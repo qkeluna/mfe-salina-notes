@@ -179,7 +179,7 @@ const AllNotes = ({
     return (
       <div className={cn('h-full', isPasteToNotes && 'h-[30rem]')}>
         {makewithairoute && isPasteToNotes && (
-          <div className="flex flex-col gap-2 w-full ">
+          <div className="flex w-full flex-col gap-2">
             {Array.from({ length: notes.length }, (_, index) => (
               <Skeleton
                 progressAnimate
@@ -192,7 +192,7 @@ const AllNotes = ({
 
         <div
           className={cn(
-            'grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4',
+            'grid grid-cols-[repeat(auto-fit,minmax(380px,1fr))] gap-4',
             (chatroute || documentroute) &&
               'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
           )}
@@ -208,7 +208,7 @@ const AllNotes = ({
   return (
     <div
       className={cn(
-        'w-full h-full flex flex-col gap-4',
+        'flex h-full w-full flex-col gap-4',
         isPasteToNotes && 'h-[30rem]',
       )}
     >
@@ -222,10 +222,10 @@ const AllNotes = ({
         <>
           <div
             className={cn(
-              'grid gap-4 pb-8 ',
+              'grid gap-4 pb-8',
               noteId || makewithairoute || chatroute || documentroute
                 ? 'grid-cols-1 hover:overflow-y-auto'
-                : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 scrollbar',
+                : 'scrollbar grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4',
               isPasteToNotes && 'flex flex-col gap-1 pb-0',
             )}
           >
@@ -262,7 +262,7 @@ const AllNotes = ({
               {isFetchingNextPage && (
                 <div
                   className={cn(
-                    'grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4',
+                    'grid grid-cols-[repeat(auto-fit,minmax(380px,1fr))] gap-4',
                     (chatroute || documentroute) &&
                       'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
                   )}

@@ -28,16 +28,16 @@ const EmptyDashboard = ({ create, isLoading }: Props) => {
           heading: 'No items found',
           label: 'You don’t have any items yet, start creating some.',
           cta: '',
-          icon: <Folder className="text-[#050505] stroke-[#050505]" />,
+          icon: <Folder className="stroke-[#050505] text-[#050505]" />,
         };
     }
   };
 
   const emptyMessage = getEmptyMessage();
   return (
-    <div className="flex items-center justify-center flex-col gap-4 w-full h-full mt-16 text-text-paragraph">
-      <div className="p-7 rounded-full bg-[#ECECEC]">{emptyMessage.icon}</div>
-      <div className="flex flex-col gap-2 items-center">
+    <div className="mt-16 flex h-full w-full flex-col items-center justify-center gap-4 text-text-paragraph">
+      <div className="rounded-full bg-[#ECECEC] p-7">{emptyMessage.icon}</div>
+      <div className="flex flex-col items-center gap-2">
         <p className="font-semibold">{emptyMessage.heading}</p>
         <p className="text-center">
           {emptyMessage.label}{' '}
@@ -50,7 +50,7 @@ const EmptyDashboard = ({ create, isLoading }: Props) => {
               }
             }}
             className={cn(
-              'text-primary-500 font-semibold underline cursor-pointer text-center',
+              'cursor-pointer text-center font-semibold text-primary-500 underline',
               isLoading && 'pointer-events-none opacity-50',
             )}
           >

@@ -90,7 +90,7 @@ const NoteSortComponent = ({ refetchFiles }: FilesSortComponentPrps) => {
             id={`${item.value}-item-sort-notes`}
             key={item.value}
             textValue={item.value}
-            className={`cursor-pointer flex items-center justify-between ${activeSort === item.value ? 'bg-hover-dropdown' : ''}`}
+            className={`flex cursor-pointer items-center justify-between ${activeSort === item.value ? 'bg-hover-dropdown' : ''}`}
             onClick={() => {
               if (refetchFiles) {
                 refetchFiles();

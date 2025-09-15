@@ -89,7 +89,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
         <div
           ref={parentRef}
           className={cn(
-            'w-full !overflow-hidden flex flex-col bg-nav-main',
+            'flex w-full flex-col !overflow-hidden bg-nav-main',
             className,
           )}
         >
@@ -106,8 +106,8 @@ const MainpageLayout = ({ className, children }: ILayout) => {
             />
           )} */}
 
-          <div className={cn('flex items-start justify-start h-screen')}>
-            <div className="hidden cursor-pointer bg-nav-main h-full pb-6 min-[850px]:flex flex-col items-center select-none">
+          <div className={cn('flex h-screen items-start justify-start')}>
+            <div className="hidden h-full cursor-pointer select-none flex-col items-center bg-nav-main pb-6 min-[850px]:flex">
               {/* <a href={MAIN_ROUTES.HOME}>
                 <img
                   id="unified-salina-logo"
@@ -119,26 +119,26 @@ const MainpageLayout = ({ className, children }: ILayout) => {
 
               <div
                 className={cn(
-                  'flex items-center gap-3 mt-3 mb-1',
+                  'mb-1 mt-3 flex items-center gap-3',
                   isSidebarOpen && 'min-w-[200px] pl-[.9rem]',
                 )}
               >
                 <Button
                   variant="ghost"
-                  className="hover:bg-transparent p-0 w-fit"
+                  className="w-fit p-0 hover:bg-transparent"
                   onClick={() => setIsSidebarOpen(!isSidebarOpen)}
                   icon={
-                    <SidebarToggle className="text-text-paragraph transition-all duration-200 ease-in-out size-[1.2rem]" />
+                    <SidebarToggle className="size-[1.2rem] text-text-paragraph transition-all duration-200 ease-in-out" />
                   }
                 />
 
                 {isSidebarOpen && (
-                  <div className="flex-shrink-0 flex items-center gap-2">
+                  <div className="flex flex-shrink-0 items-center gap-2">
                     {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
                     <a href={MAIN_ROUTES.HOME} className="flex-shrink-0">
                       <SalinaLogoWIthName className="h-[1.5rem] flex-shrink-0" />
                     </a>
-                    <p className="text-text-paragraph text-xxs opacity-50">
+                    <p className="text-xxs text-text-paragraph opacity-50">
                       {CONFIG.APP_VERSION.replace('-alpha', '')}
                     </p>
                   </div>
@@ -148,7 +148,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
               <Sidebar isSidebarOpen={isSidebarOpen} />
             </div>
 
-            <div className="flex flex-col w-full">
+            <div className="flex w-full flex-col">
               {/* Header */}
               {/* {!isTranscription && !isDocumentChatView && (
                 <NavigationBar
@@ -192,7 +192,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                     theme !== 'light' && 'text-text-paragraph',
                   )}
                 >
-                  <AiFillInfoCircle className=" text-[#faad14]" />
+                  <AiFillInfoCircle className="text-[#faad14]" />
                   {mainLang.idleMessage}
                 </AlertDialogDescription>
               </AlertDialogHeader>

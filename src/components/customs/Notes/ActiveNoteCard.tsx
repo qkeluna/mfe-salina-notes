@@ -232,8 +232,8 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
       layoutScroll
       onPan={handlePan}
       className={cn(
-        'w-full px-4 py-4 h-[calc(100vh-16px)] flex flex-col overflow-y-scroll rounded-lg  scrollbar ',
-        (makewithairoute || isInDocument) && 'pr-2 py-2 bg-background-main',
+        'scrollbar flex h-[calc(100vh-16px)] w-full flex-col overflow-y-scroll rounded-lg px-4 py-4',
+        (makewithairoute || isInDocument) && 'bg-background-main py-2 pr-2',
         chatroute && 'bg-background-main',
       )}
     >
@@ -261,7 +261,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
             {/* Note title and tags */}
             <div
               className={cn(
-                'font-semibold text-[32px] flex items-center flex-col gap-4 pl-[10px] pr-[10px] ',
+                'flex flex-col items-center gap-4 pl-[10px] pr-[10px] text-[32px] font-semibold',
                 makewithairoute && 'p-0',
               )}
               onMouseLeave={() => {
@@ -282,7 +282,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                 id="query-area-note-card"
                 value={NewTitle === 'Untitled Note' ? '' : NewTitle}
                 // ref={textareaRef}
-                className="break-words w-full max-w-[600px] h-full text-[24px] cursor-text scrollbar outline-none resize-none bg-transparent placeholder:text-text-placeholder"
+                className="scrollbar h-full w-full max-w-[600px] cursor-text resize-none break-words bg-transparent text-[24px] outline-none placeholder:text-text-placeholder"
                 placeholder="Untitled Note"
                 onClick={() => setIsEdit(true)}
                 onChange={(e) => {
@@ -306,7 +306,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                 <div
                   className={
                     chatroute
-                      ? 'w-full flex items-left max-w-[600px]'
+                      ? 'items-left flex w-full max-w-[600px]'
                       : 'w-[600px]'
                   }
                 >
@@ -322,7 +322,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
             </div>
 
             {/* Note content and image */}
-            <div className="flex items-center justify-center mt-2 mb-2">
+            <div className="mb-2 mt-2 flex items-center justify-center">
               {/* {console.log('@@@Selected Note Data:', {
                 video: selectedNote?.video,
                 images: selectedNote?.images,
@@ -342,7 +342,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                     selectedNote.article_url?.split('v=')[1]?.split('&')[0];
 
                   return (
-                    <div className="rounded-md w-full flex justify-center mt-4 mb-4">
+                    <div className="mb-4 mt-4 flex w-full justify-center rounded-md">
                       <iframe
                         width="600"
                         height="338"
@@ -351,7 +351,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                         frameBorder="0"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowFullScreen
-                        className="rounded-md w-full max-w-[600px]"
+                        className="w-full max-w-[600px] rounded-md"
                       />
                     </div>
                   );
@@ -359,11 +359,11 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                 if (selectedNote?.images?.length > 0) {
                   // Show image only if not a YouTube note
                   return (
-                    <div className="rounded-md w-full flex justify-center mt-4 mb-4">
+                    <div className="mb-4 mt-4 flex w-full justify-center rounded-md">
                       <img
                         src={selectedNote.images[0]}
                         alt="img"
-                        className="rounded-md object-contain w-full max-w-[600px]"
+                        className="w-full max-w-[600px] rounded-md object-contain"
                       />
                     </div>
                   );
@@ -375,7 +375,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               {/* All text functionality for content is handled by BlockNoteContent */}
             </div>
             <div className="flex w-full justify-center">
-              <div className="font-[500] w-full max-w-[700px]">
+              <div className="w-full max-w-[700px] font-[500]">
                 {contentArray !== null && (
                   <BlockNoteContent
                     key={selectedNote?.content}
@@ -393,7 +393,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                 )}
                 {!contentArray && (
                   <div
-                    className="w-full min-h-[50px]  rounded-md text-[14px] p-2 gap-2 border-2 flex items-center justify-center cursor-pointer"
+                    className="flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-md border-2 p-2 text-[14px]"
                     onClick={() => handleCreateNewContent(1)}
                   >
                     <IoMdAdd />
@@ -405,7 +405,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
           </>
         )
       ) : (
-        <div className="w-full flex h-full items-center justify-center">
+        <div className="flex h-full w-full items-center justify-center">
           <span>Loading...</span>
         </div>
       )}
