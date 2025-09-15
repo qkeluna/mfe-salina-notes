@@ -6,8 +6,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable react/no-unstable-nested-components */
 import NotificationBanner from '@/components/customs/Banner/NotificationBanner';
-// import NavigationBar from '@/components/customs/Navigation/NavigationBar';
-// import PictureInPicture from '@/components/customs/PIP/PictureInPicture';
 import SalinaLogoWIthName from '@/assets/icons/SalinaLogoWIthName';
 import SidebarToggle from '@/assets/icons/SidebarToggle';
 import Sidebar from '@/components/customs/Sidebar/Sidebar';
@@ -26,44 +24,21 @@ import useIdleTimeout from '@/hooks/useIdleTimeout';
 import { mainLang } from '@/lib/lang/mainLang';
 import { ILayout } from '@/lib/typings/ILayout';
 import { cn } from '@/lib/utils';
-
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import '@/styles/scrollbar.css';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-// import { Icon } from '@iconify/react/dist/iconify.js';
-// import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-// import { AnimatePresence, motion } from 'framer-motion';
 import { useRef } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
 
 import { CONFIG } from '@/config/config';
 import { useLocation } from 'react-router-dom';
-// import { ReactQueryDevtools } from 'react-query/devtools';
-// import ShareButton from '@/components/customs/Chat/ShareButton';
-// import ChatBar from '@/components/customs/ChatAgent/ChatBar';
 
 const MainpageLayout = ({ className, children }: ILayout) => {
   const parentRef = useRef<HTMLDivElement | null>(null);
   const { pathname } = useLocation();
-  const isTranscription =
-    pathname.includes('/transcription') ||
-    (pathname.includes('/video') && pathname !== '/video/shared');
-  const isDocumentChatView = pathname.includes('/document');
-  const isFilesRoute = pathname.includes('/files');
   const isInEmbedAgentRoute = pathname.includes('/agent/embed');
-  const isInEmbedAgentCustomizePage = pathname === '/agents/embed/instruct-bot';
-  const isInEmbedChatRoute = pathname === '/embed/chat';
-  const isNotes = pathname.includes('/notes');
-  const isInChatHomeRoute = pathname === '/chats/home';
-  const isInConnectRoute = pathname === MAIN_ROUTES.CONNECT;
-  const isInChatPage = pathname === '/chat';
-  // const isChapter = pathname.includes('/chapter');
-  // const isSummary = pathname.includes('/summary');
-  const isLearn = pathname.includes('/learn');
-  // const isInVideoChat = pathname.includes('/video/chat');
-  const isInVideoShare = pathname === '/video/shared';
 
   const { removeUser, removeSalinaToken } = useAuthStore();
   const {
@@ -77,30 +52,10 @@ const MainpageLayout = ({ className, children }: ILayout) => {
     'isSidebarOpen',
     'setIsSidebarOpen',
   ]);
-  // const { showPip } = videoPlayerStore(['showPip']);
-  // const [isSidebarOpen, setSidebarOpen] = useState(false);
   const { theme } = useTheme();
 
   const minutes = 30;
   const milliseconds = minutes * 60 * 1000;
-
-  const chat = 'bg-input-and-foreground-main w-full overflow-y-auto';
-  const chatHome =
-    'bg-input-and-foreground-main overflow-hidden w-full rounded-none';
-  const agents = 'h-screen grid grid-cols-1 w-full overflow-hidden';
-  const defaultClass = 'overflow-y-auto  flex flex-col w-full';
-
-  const handleClassName = () => {
-    return isInChatPage &&
-      !pathname.includes('/agents') &&
-      !pathname.includes('/home')
-      ? chat
-      : isInChatHomeRoute || isInConnectRoute
-        ? chatHome
-        : pathname.includes('/agents')
-          ? agents
-          : defaultClass;
-  };
 
   const handleOnLogout = () => {
     removeUser();

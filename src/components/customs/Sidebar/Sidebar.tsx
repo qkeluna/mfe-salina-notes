@@ -1,5 +1,4 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
-import Astronaut from '@/assets/icons/Astronaut';
 import ChatBubbleIcon from '@/assets/icons/ChatBubbleIcon';
 import Feedback from '@/assets/icons/Feedback';
 import File from '@/assets/icons/File';
@@ -31,6 +30,23 @@ type Props = {
 function getIndexFromEnd<T>(items: T[], fromLast: number): number {
   return items.length - fromLast;
 }
+
+const CustomDropDown = ({
+  dropdownTrigger,
+  dropdownContent,
+}: {
+  dropdownTrigger: React.ReactNode;
+  dropdownContent: React.ReactNode;
+}) => {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className="w-full focus-visible:outline-none focus-visible:ring-0">
+        {dropdownTrigger}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">{dropdownContent}</DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
 
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 const Sidebar = ({ isSidebarOpen }: Props) => {
@@ -237,20 +253,3 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
 };
 
 export default Sidebar;
-
-const CustomDropDown = ({
-  dropdownTrigger,
-  dropdownContent,
-}: {
-  dropdownTrigger: React.ReactNode;
-  dropdownContent: React.ReactNode;
-}) => {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className="w-full focus-visible:outline-none focus-visible:ring-0">
-        {dropdownTrigger}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">{dropdownContent}</DropdownMenuContent>
-    </DropdownMenu>
-  );
-};

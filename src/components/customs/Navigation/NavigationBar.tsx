@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 // import LogoWord from '@/assets/New Salina Logo Words.svg';
 import { ProfileAvatar } from '@/assets/icons';
-import SalinaLogo from '@/assets/icons/SalinaLogo';
+import SalinaLogoBeta from '@/assets/icons/SalinaLogoBeta';
 import { Button } from '@/components/ui';
 import {
   AvatarFallback,
@@ -35,7 +35,6 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { PlusIcon } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import ListItem from '../ListItem/ListItem';
-import SalinaLogoBeta from '@/assets/icons/SalinaLogoBeta';
 
 type Props = {
   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;

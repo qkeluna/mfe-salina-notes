@@ -129,13 +129,12 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
       },
       onError: (error) => {
         setisDeletingNote(false);
-        // eslint-disable-next-line no-console
+
         console.error(error);
       },
     });
   };
-  // eslint-disable-next-line no-console
-  console.log('!!item', item);
+
   if (!item) {
     return null;
   }

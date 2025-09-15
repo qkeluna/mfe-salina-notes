@@ -23,11 +23,11 @@ import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 // import { socket } from '@/socket';
 // import { getVideoThumnailIDB } from '@/lib/helpers/localforagehelper';
-import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { useMainStore } from '@/zustand/stores/mainStore';
 import Move from '@/assets/icons/Move';
 import { Button } from '@/components/ui';
 import { useTheme } from '@/components/ui/theme-provider';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useNavigate } from 'react-router';
@@ -129,8 +129,8 @@ const SingleFile = (props: Props) => {
       console.error(error);
     }
   };
-  const [thumbnail, setThumbnail] = useState<string>();
-  const [isFromLocalFile, setIsFromLocalFile] = useState(false);
+  const [thumbnail] = useState<string>();
+  const [isFromLocalFile] = useState(false);
 
   // const viewPdf = async () => {
   //   if (videoFiles.includes(file_type!)) return;

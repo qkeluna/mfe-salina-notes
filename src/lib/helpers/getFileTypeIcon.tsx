@@ -1,8 +1,7 @@
 import { File, Unknown } from '@/assets/icons';
-import { supportedFormats } from '../constants';
 
-const audioFile = ['audio'];
-const videoFile = ['video'];
+// const audioFile = ['audio'];
+// const videoFile = ['video'];
 // const textFile = ['file'];
 const youtubeFile = ['youtube'];
 const facebookFile = ['facebook'];

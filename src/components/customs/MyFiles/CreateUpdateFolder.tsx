@@ -6,7 +6,7 @@ import { toastLang } from '@/lib/lang/toastLang';
 import { useFolderStore } from '@/zustand/stores/folderStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import _ from 'lodash';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 interface Props {
   folderType?: 'chat_room' | 'agent' | 'notes' | 'file';

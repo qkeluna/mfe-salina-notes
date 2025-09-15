@@ -98,8 +98,6 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     hasInitialized.current = false;
   }, [noteid]);
 
-  const textareaRef = useRef(null);
-
   const handleContentChange = (newContent: string) => {
     setCurrentContent(newContent);
   };
@@ -224,7 +222,6 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
       setIsProcessing(false);
       setEditedContentArray(undefined);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedNote?._id]); // << key off the id; don't depend on the whole object
 
   // console.log('selectedNote', selectedNote);
@@ -267,7 +264,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                 'font-semibold text-[32px] flex items-center flex-col gap-4 pl-[10px] pr-[10px] ',
                 makewithairoute && 'p-0',
               )}
-              onMouseLeave={(e) => {
+              onMouseLeave={() => {
                 if (isEdit) {
                   const title =
                     NewTitle.trim().length !== 0

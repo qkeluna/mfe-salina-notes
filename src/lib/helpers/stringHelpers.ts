@@ -218,15 +218,6 @@ export const parseResponse = async (response: string) => {
   return cleanText;
 };
 
-function timeStampKeyword(line: string) {
-  return (
-    line.startsWith('Timestamp') ||
-    line.startsWith('TimeStamp') ||
-    line.startsWith('Time:') ||
-    line.startsWith('Start time -')
-  );
-}
-
 export const secondsFormating = (seconds: string): string => {
   if (seconds.includes(':')) {
     const formattedSec = seconds.replace(':', '.');

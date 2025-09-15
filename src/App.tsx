@@ -130,14 +130,7 @@ const App = () => {
               <Button
                 id="share-button-alert"
                 onClick={() => {
-                  const param =
-                    window.location.pathname.includes('/agents') ||
-                    window.location.pathname.includes('/shared');
                   setShare({ ...share, shareModalOpen: false });
-                  // eslint-disable-next-line no-lone-blocks
-                  {
-                    /*  setPreviousButton(''); */
-                  }
                 }}
               >
                 Got it!

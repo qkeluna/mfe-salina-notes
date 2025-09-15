@@ -1,7 +1,7 @@
 import { File2, Tunein, Unknown } from '@/assets/icons';
 
-const audioFile = ['audio'];
-const videoFile = ['video'];
+// const audioFile = ['audio'];
+// const videoFile = ['video'];
 // const textFile = ['file'];
 const youtubeFile = ['youtube'];
 const facebookFile = ['facebook'];
