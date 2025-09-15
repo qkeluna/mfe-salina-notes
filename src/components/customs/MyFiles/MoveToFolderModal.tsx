@@ -24,6 +24,7 @@ import { useNotesStore } from '@/zustand/stores/notesStore';
 import { useLocation } from 'react-router-dom';
 import SortData from '../Agents/DropdownSort/SortData';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
+import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 import CreateUpdateFolder from './CreateUpdateFolder';
 import SingleFolderForModal from './SingleFolderForModal';
 
@@ -234,7 +235,7 @@ const MoveToFolderModal = ({
         </Select> */}
       </div>
 
-      <div className="scrollbar mb-3 mt-5 h-[20rem] space-y-[.5rem]">
+      <div className="scrollbar mb-3 mt-5 h-[20rem] space-y-[.5rem] px-2">
         {isLoadingFolders && (
           <div className="flex h-[8rem] items-center justify-center bg-red-500/0">
             <AnimatedLoader className="!me-0 text-text-paragraph" />
@@ -251,7 +252,7 @@ const MoveToFolderModal = ({
 
         {getFolderData?.map((folderItem, index) => {
           return (
-            <div
+            <CardHoverWrapper
               ref={index === getFolderData.length - 1 ? bottomRef : null}
               key={`single-folder-modal-key-${folderItem._id}`}
               className={cn(
@@ -263,7 +264,7 @@ const MoveToFolderModal = ({
               onClick={() => setSelectedFolder(folderItem._id)}
             >
               <SingleFolderForModal {...folderItem} />
-            </div>
+            </CardHoverWrapper>
           );
         })}
       </div>

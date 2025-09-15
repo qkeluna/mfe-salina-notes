@@ -70,7 +70,7 @@
 }
 
 .scrollbar:hover::-webkit-scrollbar-track {
-  background-color: rgba(241, 241, 241, 0.5);
+  background-color: transparent;
   scrollbar-width: auto;
   width: 6px;
   height: 6px;
@@ -84,7 +84,7 @@
 }
 
 .scrollbar:hover::-webkit-scrollbar-thumb {
-  background-color: #e4e4e7;
+  background-color: var(--scrollbar-color);
   border-radius: 8px;
   cursor: auto;
 }

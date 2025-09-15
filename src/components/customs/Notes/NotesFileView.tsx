@@ -7,16 +7,16 @@
 /* eslint-disable consistent-return */
 /* eslint-disable no-underscore-dangle */
 import { useFolderService } from '@/dataServices/bebot/folder';
+import { useNotes } from '@/dataServices/salina/getNotes';
+import { cn } from '@/lib/utils';
 import { useFolderStore } from '@/zustand/stores/folderStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { useEffect, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { useMutation } from 'react-query';
-import { useNotes } from '@/dataServices/salina/getNotes';
 import { useNotesStore } from '@/zustand/stores/notesStore';
+import { useEffect } from 'react';
 import { CgFileDocument } from 'react-icons/cg';
 import { useInView } from 'react-intersection-observer';
-import NotesCardSkeleton from '../Skeletons/NotesCardSkeleton';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import ShuffleLoadAnimation from '../AnimatedLoader/ShuffleLoadAnimation';
 import SingleNoteCard from './SingleNoteCard';
 
 /**
@@ -149,10 +149,12 @@ const NotesFileView = () => {
         </div>
       )}
       {isLoading && (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(380px,1fr))] gap-4">
-          {Array.from({ length: 9 }, (_, index) => (
-            <NotesCardSkeleton key={`skeleton-${index}`} />
-          ))}
+        <div
+          className={cn(
+            'flex h-[calc(100vh-15rem)] w-full flex-col items-center justify-center space-y-6',
+          )}
+        >
+          <ShuffleLoadAnimation />
         </div>
       )}
     </div>

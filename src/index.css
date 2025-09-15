@@ -81,7 +81,6 @@
     --color-input-field: var(--color-neutral-white);
     --color-input-custom-textarea: var(--color-neutral-white);
     --color-nav-main: var(--color-background-neutral);
-    --color-home-card: var(--color-background-neutral);
     --color-language-dropdown-nav: 231 239 245;
     --color-single-folder: var(--color-lighter-gray);
     --color-code-block: 43 43 43;
@@ -127,6 +126,10 @@
     /* shadow */
     --color-shadow-main: 0 0 0;
     --radius: 0.5rem;
+
+    /* scrollbar */
+    --scrollbar-color: rgba(228, 228, 231, 1);
+    --scrollbar-bg-color: rgba(241, 241, 241, 0.5);
   }
 
   html.dark {
@@ -143,7 +146,6 @@
     --color-input-and-foreground-main: 43 42 39;
     --color-input-custom-textarea: 43 42 39;
     --color-nav-main: 32 32 32;
-    --color-home-card: 57 57 55;
     --color-language-dropdown-nav: 57 57 55;
     --color-single-folder: 57 57 55;
     --color-folder-main: 57 57 55;
@@ -182,6 +184,10 @@
 
     /* shadow */
     --color-shadow-main: 0 0 0;
+
+    /* scrollbar */
+    --scrollbar-color: rgba(121, 121, 123, 1);
+    --scrollbar-bg-color: rgba(43, 42, 39, 1);
   }
 }
 

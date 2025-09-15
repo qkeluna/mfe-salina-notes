@@ -3,8 +3,8 @@ import { cn } from '@/lib/utils';
 
 const ErrorPageIcon = ({ className }: { className?: string }) => {
   const { theme } = useTheme();
-  const strokeColor = theme === 'light' ? 'black' : 'white';
-  const fillColor = theme === 'light' ? '#212121' : 'white';
+  const strokeColor = theme === 'dark' ? 'white' : 'black';
+  const fillColor = theme === 'dark' ? 'white' : '#212121';
 
   return (
     <svg

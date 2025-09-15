@@ -1,7 +1,7 @@
 import { useParams, useSearchParams } from 'react-router-dom';
 
-import AllNotes from './AllNotes';
 import AllFolders from '../MyFiles/AllFolders';
+import AllNotes from './AllNotes';
 
 const NotesDashboard = () => {
   const [searchParams] = useSearchParams();
