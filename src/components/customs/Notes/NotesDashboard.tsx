@@ -1,7 +1,7 @@
 import { useParams, useSearchParams } from 'react-router-dom';
 
-import AllNotes from './AllNotes';
 import AllFolders from '../MyFiles/AllFolders';
+import AllNotes from './AllNotes';
 
 const NotesDashboard = () => {
   const [searchParams] = useSearchParams();
@@ -18,7 +18,7 @@ const NotesDashboard = () => {
 
       {/* FILES */}
       {typeFromParams !== 'folders' && (
-        <div className="overflow-y-auto mt-6 scrollbar">
+        <div className="scrollbar mt-6 overflow-y-auto">
           <AllNotes />
         </div>
       )}

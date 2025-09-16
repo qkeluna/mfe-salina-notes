@@ -1,8 +1,7 @@
 import { File, Unknown } from '@/assets/icons';
-import { supportedFormats } from '../constants';
 
-const audioFile = ['audio'];
-const videoFile = ['video'];
+// const audioFile = ['audio'];
+// const videoFile = ['video'];
 // const textFile = ['file'];
 const youtubeFile = ['youtube'];
 const facebookFile = ['facebook'];
@@ -56,5 +55,5 @@ export const getFileTypeIconForAttachment = (type: string) => {
   if (!videoFiles.includes(type))
     return <File className="w-full text-[#3090FB]" />;
 
-  return <Unknown className="w-full aspect-auto fill-slate-900" />;
+  return <Unknown className="aspect-auto w-full fill-slate-900" />;
 };

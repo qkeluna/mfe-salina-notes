@@ -40,7 +40,7 @@ const FilesLoader = ({
                     height: `${Math.floor(Math.random() * 11) + 10}rem`,
                   }}
                 >
-                  <Skeleton className="w-full h-full rounded-md" />
+                  <Skeleton className="h-full w-full rounded-md" />
                 </div>
                 // <div
                 //   key={`myFiles-skeleton-key-${Math.random() + idx} `}
@@ -71,7 +71,7 @@ const FilesLoader = ({
             height: `${Math.floor(Math.random() * 11) + 10}rem`,
           }}
         >
-          <Skeleton className="w-full h-full rounded-md" />
+          <Skeleton className="h-full w-full rounded-md" />
         </div>
       )}
 
@@ -81,9 +81,9 @@ const FilesLoader = ({
           return (
             <div
               key={`myFiles-skeleton-key-${Math.random() + idx} `}
-              className="w-full h-[4rem]"
+              className="h-[4rem] w-full"
             >
-              <Skeleton className="w-full h-full rounded-md" />
+              <Skeleton className="h-full w-full rounded-md" />
             </div>
           );
         })}

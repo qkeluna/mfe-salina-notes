@@ -157,23 +157,23 @@ const Notes = () => {
   }, []);
 
   return (
-    <div className="p-0 w-full rounded-lg text-text-paragraph">
-      <div className="flex flex-row flex-1">
+    <div className="w-full rounded-lg p-0 text-text-paragraph">
+      <div className="flex flex-1 flex-row">
         <div
           className={`${
             noteId
-              ? 'w-[30%] bg-input-and-foreground-main rounded-md'
+              ? 'w-[30%] rounded-md bg-input-and-foreground-main'
               : 'w-full pt-1'
           } flex flex-col`}
         >
           <div
-            className={`bg-input-and-foreground-main h-[99vh] rounded-lg flex flex-col gap-[24px] ${
+            className={`flex h-[99vh] flex-col gap-[24px] rounded-lg bg-input-and-foreground-main ${
               noteId ? '' : 'w-full pl-6'
             }`}
           >
             <div className={`${noteId ? 'px-6 pt-6' : ''}`}>
-              <div className="flex gap-4 flex-col mt-6">
-                <div className="flex justify-between bg-red-500/0 items-center h-[2.5rem] gap-4 max-[455px]:flex-wrap">
+              <div className="mt-6 flex flex-col gap-4">
+                <div className="flex h-[2.5rem] items-center justify-between gap-4 bg-red-500/0 max-[455px]:flex-wrap">
                   <Breadcrumb>
                     <BreadcrumbList
                       className={cn(
@@ -184,7 +184,7 @@ const Notes = () => {
                       <BreadcrumbItem className="flex w-fit">
                         <BreadcrumbLink
                           className={cn(
-                            'text-2xl font-semibold text-text-paragraph cursor-default',
+                            'cursor-default text-2xl font-semibold text-text-paragraph',
                             folderIdPath &&
                               'cursor-pointer text-xl text-textPrimary-500 hover:underline',
                             noteId && 'cursor-pointer',
@@ -207,12 +207,12 @@ const Notes = () => {
                         )}
                       </BreadcrumbSeparator>
                       <BreadcrumbItem className="flex gap-2">
-                        <BreadcrumbLink className="truncate max-w-[20rem] text-xl font-semibold hover:underline cursor-default bg-red-500/0">
+                        <BreadcrumbLink className="max-w-[20rem] cursor-default truncate bg-red-500/0 text-xl font-semibold hover:underline">
                           {folderIdPath ? folder.folderName : ''}
                         </BreadcrumbLink>
                         <BreadcrumbLink>
                           {folderIdPath && folder.folderName && (
-                            <div className="hover:bg-gray-200 rounded-full px-0.5 flex items-center">
+                            <div className="flex items-center rounded-full px-0.5 hover:bg-gray-200">
                               <DropdownSort
                                 icon={
                                   <ArrowDownHalfTriangle className="w-5 text-textPrimary-500" />
@@ -239,8 +239,8 @@ const Notes = () => {
                       disabled={isCreatingNewNote}
                       variant="default"
                       size="sm"
-                      className="px-3 text-sm font-medium py-1.5 rounded-md"
-                      icon={<Note className="w-5 h-5 text-white" />}
+                      className="rounded-md px-3 py-1.5 text-sm font-medium"
+                      icon={<Note className="h-5 w-5 text-white" />}
                       onClick={() => handleCreateNewNote()}
                     >
                       New Note
@@ -251,12 +251,12 @@ const Notes = () => {
                   className={`flex items-center justify-between ${
                     noteId
                       ? 'w-full'
-                      : 'max-[455px]:flex-wrap max-[455px]:mt-[44px] pr-4'
+                      : 'pr-4 max-[455px]:mt-[44px] max-[455px]:flex-wrap'
                   }`}
                 >
                   <div
                     className={
-                      noteId ? 'w-[85%] pr-2' : 'max-[455px]:w-full pr-2'
+                      noteId ? 'w-[85%] pr-2' : 'pr-2 max-[455px]:w-full'
                     }
                   >
                     <Searchbar
@@ -276,13 +276,13 @@ const Notes = () => {
                     sortChildren={<NoteSortComponent />}
                   />
 
-                  <div className="flex gap-2 h-full items-center ml-auto">
+                  <div className="ml-auto flex h-full items-center gap-2">
                     {!noteId && (
                       <Button
                         id="create-folder-button-notes"
                         variant="outline"
-                        className="px-3 text-sm font-medium rounded-lg py-1.5 bg-background-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-main"
-                        icon={<Folder2 className="w-4 h-4" />}
+                        className="rounded-lg border-stroke-main bg-background-main px-3 py-1.5 text-sm font-medium text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
+                        icon={<Folder2 className="h-4 w-4" />}
                         size="sm"
                         onClick={() =>
                           setModalConfig({
@@ -303,8 +303,8 @@ const Notes = () => {
                         disabled={isCreatingNewNote}
                         variant="default"
                         size="sm"
-                        className="px-4 text-sm font-medium py-1.5 rounded-md"
-                        icon={<Note className="w-5 h-5 text-white" />}
+                        className="rounded-md px-4 py-1.5 text-sm font-medium"
+                        icon={<Note className="h-5 w-5 text-white" />}
                         onClick={() => handleCreateNewNote()}
                       >
                         New Note
@@ -316,13 +316,13 @@ const Notes = () => {
               <DeleteModal />
             </div>
 
-            <div className={`${noteId ? 'px-5' : ''} mt-3 scrollbar`}>
+            <div className={`${noteId ? 'px-5' : ''} scrollbar mt-3`}>
               <Outlet />
             </div>
           </div>
         </div>
         {noteId && (
-          <div className="w-[80%] flex flex-col border-l border-home-card overflow-y-auto scrollbar">
+          <div className="scrollbar flex w-[80%] flex-col overflow-y-auto border-l border-home-card">
             {/* ActiveNoteCard component or content */}
             <ActiveNoteCard
               noteid={noteId}

@@ -11,7 +11,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import NotesDashboard from '@/components/customs/Notes/NotesDashboard';
 import NotesFileView from '@/components/customs/Notes/NotesFileView';
 import WithActiveNote from '@/components/customs/Notes/WithActiveNote';
-import Notes from '@/pages/mainpages/Notes';
+import Notes from '@/pages/Notes';
 
 const PrivateRoutes = () => {
   return (
