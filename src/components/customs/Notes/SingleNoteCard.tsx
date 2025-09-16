@@ -15,9 +15,11 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 import { DeleteOutlined } from '@/assets/icons';
+import BlueNote from '@/assets/icons/BlueNote';
+import ClosedCaption from '@/assets/icons/ClosedCaption';
 import Move from '@/assets/icons/Move';
 import PencilOutlined from '@/assets/icons/PencilOutlined';
-import SalinaFavicon from '@/assets/icons/SalinaFavicon';
+import RedScreenShot from '@/assets/icons/RedScreenShot';
 // import Tags from '@/assets/icons/Tags';
 import { Button } from '@/components/ui';
 import {
@@ -50,6 +52,7 @@ import { AiOutlineLoading3Quarters } from 'react-icons/ai';
 import { useMutation } from 'react-query';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MoveToFolderModal from '../MyFiles/MoveToFolderModal';
+import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 const SingleNoteCard = ({ item, toggle, refetch }: any) => {
@@ -127,7 +130,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
       },
       onError: (error) => {
         setisDeletingNote(false);
-        // eslint-disable-next-line no-console
+
         console.error(error);
       },
     });
@@ -140,21 +143,21 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   const title = item?.title?.split('***')[0] || 'Untitled Note'; // Handle empty or missing title
 
   return (
-    <div
-      className={`hover:cursor-pointer group/parent duration-300  ${
+    <CardHoverWrapper
+      className={cn(
+        'group/parent background-main rounded-lg bg-card-main hover:cursor-pointer',
         selectedNote?._id === item._id &&
-        !makewithairoute &&
-        !documentroute &&
-        noteId
-          ? 'bg-hover-card hover:shadow-shadowSubtle'
-          : 'bg-card-main background-main hover:shadow-shadowSubtle'
-      } rounded-lg`}
+          !makewithairoute &&
+          !documentroute &&
+          noteId &&
+          'bg-hover-card hover:shadow-shadowSubtle',
+      )}
       key={item._id}
       onMouseEnter={() => setIsHover(true)}
       onMouseLeave={() => setIsHover(false)}
     >
       <div
-        className="flex justify-between rounded-t-lg  w-full min-w-[315px] h-[104px] p-4 overflow-hidden gap-[10px] bg-note-card-bottom"
+        className="flex h-[104px] w-full min-w-[315px] justify-between gap-[10px] overflow-hidden rounded-t-lg bg-note-card-bottom p-4"
         onClick={() => {
           if (makewithairoute || documentroute || isInSentenceRoute) {
             setIsNotesClicked(true);
@@ -165,18 +168,17 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
         }}
       >
         <div
-          className={`${item?.images?.length !== 0 ? 'max-w-[300px] ' : 'w-full'}`}
+          className={`${item?.images?.length !== 0 ? 'max-w-[300px]' : 'w-full'}`}
         >
           <p
-            className="font-semibold break-all line-clamp-1 text-start text-[16px] mb-1
-             "
+            className="mb-1 line-clamp-1 break-all text-start text-[16px] font-semibold"
             title={title}
             dangerouslySetInnerHTML={{
               __html: title,
             }}
           />
           <span
-            className="text-[12px] leading-[22px] text-left overflow-y-hidden line-clamp-3 break-words"
+            className="line-clamp-3 overflow-y-hidden break-words text-left text-[12px] leading-[22px]"
             dangerouslySetInnerHTML={{
               __html: (() => {
                 try {
@@ -185,7 +187,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                   try {
                     // First try to parse as array
                     const rawContent = String(item.content || '[]');
-                    console.log('Raw content:', rawContent);
+                    // console.log('Raw content:', rawContent);
 
                     // Helper to create a default block
                     const createDefaultBlock = (text: string) => ({
@@ -217,9 +219,9 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                       (rawContent.includes('"type":"paragraph"') &&
                         !rawContent.includes('"text"'))
                     ) {
-                      console.log(
-                        'Empty or type-only content, using default block',
-                      );
+                      // console.log(
+                      //   'Empty or type-only content, using default block',
+                      // );
                       blocks = [createDefaultBlock(' ')];
                     } else {
                       try {
@@ -261,27 +263,27 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                             .filter(Boolean)
                             .join('\n');
 
-                          console.log('Extracted text:', extractedText);
+                          // console.log('Extracted text:', extractedText);
 
                           if (extractedText) {
                             blocks = parsedContent;
                           } else {
-                            console.log(
-                              'No text found in blocks, using raw content',
-                            );
+                            // console.log(
+                            //   'No text found in blocks, using raw content',
+                            // );
                             blocks = [createDefaultBlock(rawContent)];
                           }
                         } else {
-                          console.log(
-                            'Invalid array content, using raw content',
-                          );
+                          // console.log(
+                          //   'Invalid array content, using raw content',
+                          // );
                           blocks = [createDefaultBlock(rawContent)];
                         }
                       } catch (parseError) {
-                        console.log(
-                          'JSON parse failed, trying to extract content:',
-                          parseError,
-                        );
+                        // console.log(
+                        //   'JSON parse failed, trying to extract content:',
+                        //   parseError,
+                        // );
                         // Try to extract any meaningful content
                         const textMatch = rawContent.match(
                           /"text"\s*:\s*"([^"]+)"/,
@@ -439,39 +441,73 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
         </div>
 
         {item?.images?.length !== 0 && (
-          <div className="flex items-center justify-center rounded-md border border-stroke-card/75 min-w-[100px]">
+          <div className="flex min-w-[100px] items-center justify-center rounded-md border border-stroke-card/75">
             <img
               src={item?.images[0]}
               alt=""
-              className="w-full h-full rounded-md object-cover"
+              className="h-full w-full rounded-md object-cover"
             />
           </div>
         )}
       </div>
-      <div className="rounded-b-lg flex items-center justify-between min-h-[36px] p-4 bg-note-card-bottom px-4">
+      <div className="flex min-h-[36px] items-center justify-between rounded-b-lg bg-note-card-bottom p-4 px-4">
         <div className="flex items-center gap-2">
-          <SalinaFavicon className="w-5 h-5 rounded-full text-[#C4C4C4] group-hover/parent:text-accent-main" />
-          {/* {item?.article_url === '' ? (
-            <SalinaFavicon className="w-5 h-5 rounded-full text-[#C4C4C4] group-hover/parent:text-accent-main" />
-          ) : (
-            <img
-              className="w-5 h-5 rounded-full"
-              src={
-                `https://www.google.com/s2/favicons?domain=${item?.website?.url}` ||
-                Logo
-              }
-              alt="salina_logo"
-            />
-          )} */}
+          {/* <SalinaFavicon className="w-5 h-5 rounded-full text-[#C4C4C4] group-hover/parent:text-accent-main" /> */}
+          {(() => {
+            if (item?.source_property === 'notes') {
+              return (
+                <div className="flex items-center gap-2">
+                  <BlueNote className="h-5 w-5 text-[#1462EC]" />
+                  <span className="text-sm font-normal">Notes</span>
+                </div>
+              );
+            }
+            if (item?.source_property === 'screenshot') {
+              return (
+                <div className="flex items-center gap-2">
+                  <RedScreenShot className="h-5 w-5 text-[#E05044]" />
+                  <span className="text-sm font-normal">Screenshot</span>
+                </div>
+              );
+            }
+            if (item?.source_property === 'close_caption') {
+              return (
+                <div className="flex items-center gap-2">
+                  <ClosedCaption className="h-5 w-5 text-[#34C759]" />
+                  <span className="text-sm font-normal">CC</span>
+                </div>
+              );
+            }
+            if (item?.article_url === '') {
+              // return (
+              //   <SalinaFavicon className="w-5 h-5 rounded-full text-[#C4C4C4] group-hover/parent:text-accent-main" />
+              // );
+              return (
+                <div className="flex items-center gap-2">
+                  <BlueNote className="h-5 w-5 text-[#1462EC]" />
+                  <span className="text-sm font-normal">Notes</span>
+                </div>
+              );
+            }
+            return (
+              <img
+                className="h-5 w-5 rounded-full"
+                src={`https://www.google.com/s2/favicons?domain=${item?.website?.url}`}
+                alt="salina_logo"
+              />
+            );
+          })()}
 
-          <a
-            className="text-sm font-normal"
-            href={item?.article_url}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {item?.website?.url}
-          </a>
+          {item?.source_property !== 'close_caption' && (
+            <a
+              className="text-sm font-normal"
+              href={item?.article_url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {item?.website?.url}
+            </a>
+          )}
         </div>
 
         <div
@@ -493,7 +529,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
 
           {/* Show buttons when hovering or dropdown open */}
           {((isHover && !noteId) || isDropdownOpen) && (
-            <div className="flex gap-3 items-center">
+            <div className="flex items-center gap-3">
               {/* <TooltipWrapper side="bottom" content="Tags">
                 <div
                   className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
@@ -516,7 +552,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                 <>
                   <TooltipWrapper side="bottom" content="Edit">
                     <div
-                      className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
+                      className="cursor-pointer rounded-md p-[2px] hover:bg-hover-main"
                       onClick={() => {
                         if (!isDeletingNote) {
                           if (makewithairoute || documentroute) {
@@ -528,13 +564,13 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                         }
                       }}
                     >
-                      <PencilOutlined className="w-4 h-4 text-icon-main" />
+                      <PencilOutlined className="h-4 w-4 text-icon-main" />
                     </div>
                   </TooltipWrapper>
 
                   <TooltipWrapper side="bottom" content="Move to Folder">
                     <div
-                      className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
+                      className="cursor-pointer rounded-md p-[2px] hover:bg-hover-main"
                       onClick={(e) => {
                         e.stopPropagation();
                         if (!isDeletingNote) {
@@ -553,7 +589,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                         }
                       }}
                     >
-                      <Move className="w-4 h-4 text-icon-main" />
+                      <Move className="h-4 w-4 text-icon-main" />
                     </div>
                   </TooltipWrapper>
 
@@ -563,7 +599,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                       id="delete-button-singlenote"
                       disabled={isDeletingNote}
                       onClick={openDeleteConfirmation}
-                      className="cursor-pointer hover:bg-hover-main rounded-md p-[2px] h-fit"
+                      className="h-fit cursor-pointer rounded-md p-[2px] hover:bg-hover-main"
                     >
                       {isDeletingNote ? (
                         <motion.div
@@ -575,10 +611,10 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                             repeat: Infinity,
                           }}
                         >
-                          <AiOutlineLoading3Quarters className="w-4 h-4 text-icon-main" />
+                          <AiOutlineLoading3Quarters className="h-4 w-4 text-icon-main" />
                         </motion.div>
                       ) : (
-                        <DeleteOutlined className="w-4 h-4 text-icon-main" />
+                        <DeleteOutlined className="h-4 w-4 text-icon-main" />
                       )}
                     </Button>
                   </TooltipWrapper>
@@ -589,7 +625,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                 <>
                   <TooltipWrapper side="bottom" content="Edit">
                     <div
-                      className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
+                      className="cursor-pointer rounded-md p-[2px] hover:bg-hover-main"
                       onClick={() => {
                         if (!isDeletingNote) {
                           if (makewithairoute || documentroute) {
@@ -601,13 +637,13 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                         }
                       }}
                     >
-                      <PencilOutlined className="w-4 h-4 text-icon-main" />
+                      <PencilOutlined className="h-4 w-4 text-icon-main" />
                     </div>
                   </TooltipWrapper>
 
                   <TooltipWrapper side="bottom" content="Move to Folder">
                     <div
-                      className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
+                      className="cursor-pointer rounded-md p-[2px] hover:bg-hover-main"
                       onClick={(e) => {
                         e.stopPropagation();
                         if (!isDeletingNote) {
@@ -626,15 +662,15 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                         }
                       }}
                     >
-                      <Move className="w-4 h-4 text-icon-main" />
+                      <Move className="h-4 w-4 text-icon-main" />
                     </div>
                   </TooltipWrapper>
 
                   <DropdownMenu onOpenChange={setIsDropdownOpen}>
                     <DropdownMenuTrigger>
                       <TooltipWrapper side="bottom" content="More options">
-                        <div className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md">
-                          <MoreHorizontal className="w-4 h-4 text-icon-main" />
+                        <div className="cursor-pointer rounded-md p-[2px] hover:bg-hover-main">
+                          <MoreHorizontal className="h-4 w-4 text-icon-main" />
                         </div>
                       </TooltipWrapper>
                     </DropdownMenuTrigger>
@@ -746,7 +782,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </CardHoverWrapper>
   );
 };
 

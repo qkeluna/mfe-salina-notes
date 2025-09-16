@@ -23,6 +23,7 @@ import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
+import { useFolderStore } from '@/zustand/stores/folderStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { useEffect } from 'react';
 import { useInView } from 'react-intersection-observer';
@@ -33,6 +34,7 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router-dom';
+import ShuffleLoadAnimation from '../AnimatedLoader/ShuffleLoadAnimation';
 import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
 import SingleNoteChip from '../MakeWithAi/SingleNoteChip';
 import NotesCardSkeleton from '../Skeletons/NotesCardSkeleton';
@@ -52,6 +54,7 @@ const AllNotes = ({
   isTranslate,
 }: Props) => {
   const { createNote, getInfiniteNotes } = useNotes();
+
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const makewithairoute = pathname.includes('makewithai');
@@ -59,6 +62,7 @@ const AllNotes = ({
   const documentroute = pathname.includes('document');
   const { mutateAsync: createNoteMutation, isLoading: isCreatingNewNote } =
     useMutation(createNote);
+
   const { noteId } = useParams();
   const {
     setToggleView,
@@ -66,6 +70,8 @@ const AllNotes = ({
     notes: notesStore,
     setSelectedNote,
   } = useNotesStore();
+  const { folder } = useFolderStore();
+
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get('query');
@@ -106,8 +112,7 @@ const AllNotes = ({
   });
 
   const notes = infiniteNotesData?.pages.flatMap((page) => page.data) ?? [];
-  // console.log('sortTitle', sortTitle);
-  // console.log('infiniteNotesData', infiniteNotesData);
+
   /**
    * Creates a new note with default content.
    */
@@ -179,7 +184,7 @@ const AllNotes = ({
     return (
       <div className={cn('h-full', isPasteToNotes && 'h-[30rem]')}>
         {makewithairoute && isPasteToNotes && (
-          <div className="flex flex-col gap-2 w-full ">
+          <div className="flex w-full flex-col gap-2">
             {Array.from({ length: notes.length }, (_, index) => (
               <Skeleton
                 progressAnimate
@@ -192,14 +197,11 @@ const AllNotes = ({
 
         <div
           className={cn(
-            'grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4',
-            (chatroute || documentroute) &&
-              'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
+            'flex h-[calc(100vh-15rem)] w-full flex-col items-center justify-center space-y-6',
+            !folder.hasFolders && 'h-[calc(100vh-30rem)]',
           )}
         >
-          {Array.from({ length: 9 }, (_, index) => (
-            <NotesCardSkeleton key={`skeleton-${index}`} />
-          ))}
+          <ShuffleLoadAnimation />
         </div>
       </div>
     );
@@ -208,7 +210,7 @@ const AllNotes = ({
   return (
     <div
       className={cn(
-        'w-full h-full flex flex-col gap-4',
+        'flex h-full w-full flex-col gap-4',
         isPasteToNotes && 'h-[30rem]',
       )}
     >
@@ -222,11 +224,12 @@ const AllNotes = ({
         <>
           <div
             className={cn(
-              'grid gap-4 pb-8 ',
+              'grid gap-4', // pb-8
               noteId || makewithairoute || chatroute || documentroute
-                ? 'grid-cols-1 hover:overflow-y-auto'
-                : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 scrollbar',
+                ? 'grid-cols-1 overflow-hidden hover:overflow-y-auto'
+                : 'scrollbar grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4',
               isPasteToNotes && 'flex flex-col gap-1 pb-0',
+              !isFetchingNextPage && 'pb-8',
             )}
           >
             {/* @ts-ignore */}
@@ -262,13 +265,16 @@ const AllNotes = ({
               {isFetchingNextPage && (
                 <div
                   className={cn(
-                    'grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4',
+                    'grid grid-cols-[repeat(auto-fit,minmax(380px,1fr))] gap-4',
                     (chatroute || documentroute) &&
                       'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
                   )}
                 >
                   {Array.from({ length: 4 }, (_, index) => (
-                    <NotesCardSkeleton key={`skeleton-${index}`} />
+                    <NotesCardSkeleton
+                      key={`skeleton-${index}`}
+                      duration={Math.floor(Math.random() * 4) + 1}
+                    />
                   ))}
                 </div>
               )}

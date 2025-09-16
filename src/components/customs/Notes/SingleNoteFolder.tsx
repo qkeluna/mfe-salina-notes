@@ -34,7 +34,7 @@ const SingleNoteFolder = ({
   const { setNotes } = useNotesStore();
 
   return (
-    <div className="bg-single-folder hover:bg-hover-dropdown duration-300 pl-4 py-1 rounded-md flex justify-between items-center">
+    <div className="flex items-center justify-between rounded-md bg-single-folder py-1 pl-4 duration-300 hover:bg-hover-dropdown">
       <div
         onClick={() => {
           setFolder({ folderName: '' });
@@ -43,9 +43,9 @@ const SingleNoteFolder = ({
             `${pathname.split('/').length > 2 ? '/notes' : pathname}/folders/${_id}`,
           );
         }}
-        className="w-full h-full flex justify-between items-center cursor-pointer"
+        className="flex h-full w-full cursor-pointer items-center justify-between"
       >
-        <p className="truncate cursor-pointer" title={folder_name}>
+        <p className="cursor-pointer truncate" title={folder_name}>
           {folder_name}
         </p>
         <DropdownSort

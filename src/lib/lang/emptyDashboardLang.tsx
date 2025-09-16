@@ -6,7 +6,7 @@ export const emptyDashboardLang = {
   Page: {
     Chats: {
       icon: (
-        <ChatBubbleIcon className="size-6 text-[#050505] stroke-[#050505]" />
+        <ChatBubbleIcon className="size-6 stroke-[#050505] text-[#050505]" />
       ),
       heading: 'No chats created',
       label: 'You don’t have any chats yet, start a',
@@ -14,13 +14,13 @@ export const emptyDashboardLang = {
       link: MAIN_ROUTES.HOME,
     },
     Notes: {
-      icon: <Note className="size-6 text-[#050505] stroke-[#050505]" />,
+      icon: <Note className="size-6 stroke-[#050505] text-[#050505]" />,
       heading: 'No notes created',
       label: 'You don’t have any notes yet, start',
       cta: 'creating content.',
     },
     Files: {
-      icon: <Folder className="size-6 text-[#050505] stroke-[#050505]" />,
+      icon: <Folder className="size-6 stroke-[#050505] text-[#050505]" />,
       heading: 'No files uploaded',
       label: 'It looks like you don’t have any files yet, start',
       cta: 'uploading a file.',

@@ -28,7 +28,7 @@ const NotesPagination = ({ notesMeta }: any) => {
   }
 
   return (
-    <div className="flex w-full gap-1.5 items-center justify-center cursor-pointer ">
+    <div className="flex w-full cursor-pointer items-center justify-center gap-1.5">
       <button
         id="previous-button-notes"
         className="flex gap-1 disabled:text-gray-500"
@@ -47,7 +47,7 @@ const NotesPagination = ({ notesMeta }: any) => {
         {pageNumbers.map((page: any) => (
           <ul
             key={page}
-            className={`border rounded-md px-4 py-2 hover:bg-slate-100 ${
+            className={`rounded-md border px-4 py-2 hover:bg-slate-100 ${
               // @ts-ignore
               parseInt(pageQuery, 10) === page || !pageQuery
                 ? 'bg-slate-100'

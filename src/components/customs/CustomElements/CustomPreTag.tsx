@@ -35,7 +35,7 @@ const CustomPreTag = ({ customPre, children }: CustomPreTagProps) => {
   return (
     <div
       ref={preTagRef}
-      className={`${customPre || 'bg-[#E7EFF5] p-4 scrollbar mb-10'}`}
+      className={`${customPre || 'scrollbar mb-10 bg-[#E7EFF5] p-4'}`}
     >
       <Button
         id="copy-button-custompretag"

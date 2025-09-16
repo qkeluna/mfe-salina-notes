@@ -99,7 +99,7 @@ const App = () => {
         {modalConfig.modalOpen && (
           <Modal
             open={modalConfig.modalOpen}
-            className={modalConfig.modalClass || 'w-[46rem] pt-4 px-6 pb-8'}
+            className={modalConfig.modalClass || 'w-[46rem] px-6 pb-8 pt-4'}
             onClose={() => closeModal(modalConfig)}
             children={modalConfig.modalChildren}
             closeButtonClassName={modalConfig.modalButtonClassName}
@@ -115,7 +115,7 @@ const App = () => {
                   theme !== 'light' && 'text-text-paragraph',
                 )}
               >
-                <AiFillInfoCircle className="flex text-[#faad14] text-[50px] -mt-3.5" />
+                <AiFillInfoCircle className="-mt-3.5 flex text-[50px] text-[#faad14]" />
                 {chatLang.share}
               </AlertDialogDescription>
             </AlertDialogHeader>
@@ -130,14 +130,7 @@ const App = () => {
               <Button
                 id="share-button-alert"
                 onClick={() => {
-                  const param =
-                    window.location.pathname.includes('/agents') ||
-                    window.location.pathname.includes('/shared');
                   setShare({ ...share, shareModalOpen: false });
-                  // eslint-disable-next-line no-lone-blocks
-                  {
-                    /*  setPreviousButton(''); */
-                  }
                 }}
               >
                 Got it!

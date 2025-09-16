@@ -47,7 +47,7 @@ export const AutoResizeTextarea = React.forwardRef<
       className={cn(
         'flex w-full rounded-md bg-transparent text-sm',
         'placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
-        'focus-visible:outline-none resize-none break-words whitespace-normal',
+        'resize-none whitespace-normal break-words focus-visible:outline-none',
         className,
       )}
       style={style}

@@ -1,7 +1,7 @@
 import { File2, Tunein, Unknown } from '@/assets/icons';
 
-const audioFile = ['audio'];
-const videoFile = ['video'];
+// const audioFile = ['audio'];
+// const videoFile = ['video'];
 // const textFile = ['file'];
 const youtubeFile = ['youtube'];
 const facebookFile = ['facebook'];
@@ -29,13 +29,13 @@ export const getFileTypeIcon = (type: string) => {
   if (!videoFiles.includes(type)) return <File2 className="w-full" />;
 
   if (tuneinFile.includes(type))
-    return <Tunein className="w-full aspect-square fill-slate-800" />;
+    return <Tunein className="aspect-square w-full fill-slate-800" />;
 
-  return <Unknown className="w-full aspect-auto fill-slate-900" />;
+  return <Unknown className="aspect-auto w-full fill-slate-900" />;
 };
 
 export const getFileTypeIconForAttachment = (type: string) => {
   if (!videoFiles.includes(type)) return <File2 className="w-full" />;
 
-  return <Unknown className="w-full aspect-auto fill-slate-900" />;
+  return <Unknown className="aspect-auto w-full fill-slate-900" />;
 };

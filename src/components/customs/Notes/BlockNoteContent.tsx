@@ -576,7 +576,7 @@ const BlockNoteContent = ({
   }, [editor, authToken]);
 
   return (
-    <div className="w-full h-full relative" onMouseLeave={handleMouseLeave}>
+    <div className="relative h-full w-full" onMouseLeave={handleMouseLeave}>
       {/* {isUploading && (
         <div className="absolute top-0 left-0 right-0 z-50 bg-background-main bg-opacity-50 text-center py-2">
           Uploading image...
@@ -590,7 +590,7 @@ const BlockNoteContent = ({
         // onBlur={toggleOnBlur}
         // onChange handler is temporarily disabled
         // onChange={onChange}
-        className={cn('w-full h-full', isTagsModalOpen && 'hidden')}
+        className={cn('h-full w-full', isTagsModalOpen && 'hidden')}
         sideMenu={false}
         filePanel={false}
       >
@@ -632,7 +632,7 @@ const BlockNoteContent = ({
                 <div
                   ref={addButtonRef}
                   onMouseDown={handleAddButtonMouseDown}
-                  className="flex justify-center items-center"
+                  className="flex items-center justify-center"
                   {...props}
                 >
                   <AddBlockButton {...props} />
@@ -643,7 +643,7 @@ const BlockNoteContent = ({
                 <div
                   ref={dragHandleButtonRef}
                   onMouseDown={handleDragHandleButtonMouseDown}
-                  className="flex justify-center items-center"
+                  className="flex items-center justify-center"
                   {...props}
                 >
                   <DragHandleButton {...props} />
