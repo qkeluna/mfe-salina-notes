@@ -100,6 +100,7 @@ const AllNotes = ({
     fetchNextPage,
     isFetchingNextPage,
     refetch,
+    isRefetching,
   } = getInfiniteNotes({
     keyName: 'all_notes',
     payload: {
@@ -180,7 +181,7 @@ const AllNotes = ({
     return () => window.removeEventListener('refetchNotes', handleRefetch);
   }, [refetch]);
 
-  if (isLoading) {
+  if (isLoading || (isRefetching && !isFetchingNextPage)) {
     return (
       <div className={cn('h-full', isPasteToNotes && 'h-[30rem]')}>
         {makewithairoute && isPasteToNotes && (
