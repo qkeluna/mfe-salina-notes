@@ -657,7 +657,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                                 refetch={refetch}
                               />
                             ),
-                            modalClass: 'w-[40rem] pt-4 px-6 pb-8',
+                            modalClass: 'w-[40rem] py-4 pb-6',
                           });
                         }
                       }}
