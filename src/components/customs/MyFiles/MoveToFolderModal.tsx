@@ -200,42 +200,28 @@ const MoveToFolderModal = ({
 
   return (
     <div>
-      <h2 className="mb-3 text-[1.2rem] font-semibold">Move to Folder</h2>
-      <div className="flex w-full gap-2 bg-red-500/0 pr-1.5">
-        <div className="w-full flex-1">
-          <Input
-            id="search-input-movefolder"
-            onChange={debounceHandler}
-            type="text"
-            placeholder="Search"
+      <div className="flex flex-col gap-3 px-6">
+        <h2 className="text-[1.2rem] font-semibold">Move to Folder</h2>
+        <div className="mb-4 flex w-full gap-2 bg-red-500/0">
+          <div className="w-full flex-1">
+            <Input
+              id="search-input-movefolder"
+              onChange={debounceHandler}
+              type="text"
+              placeholder="Search"
+            />
+          </div>
+
+          <SortData
+            selectTriggerClassName="w-[5.8rem] border-stroke-card"
+            setSort={setSort}
+            sortItems={SortFolder}
+            // refetch={refetchFolders}
           />
         </div>
-
-        <SortData
-          selectTriggerClassName="w-[5.8rem] border-stroke-card"
-          setSort={setSort}
-          sortItems={SortFolder}
-          // refetch={refetchFolders}
-        />
-
-        {/* <Select onValueChange={(value: FoldersSort) => setSort(value)}>
-          <SelectTrigger className="w-auto m-0 gap-2 p-2 text-xs">
-            <SelectValue
-              placeholder={
-                <div className="flex items-center gap-2">
-                  <SortAsc height={14} width={14} /> Sort
-                </div>
-              }
-            />
-          </SelectTrigger>
-          <SelectContent className="z-[999]">
-            <SelectItem value="date-created-desc">Latest</SelectItem>
-            <SelectItem value="date-created-asc">Oldest</SelectItem>
-          </SelectContent>
-        </Select> */}
       </div>
 
-      <div className="scrollbar mb-3 mt-5 h-[20rem] space-y-[.5rem] px-2">
+      <div className="scrollbar mb-3 h-[20rem] space-y-[.5rem] px-4 py-1">
         {isLoadingFolders && (
           <div className="flex h-[8rem] items-center justify-center bg-red-500/0">
             <AnimatedLoader className="!me-0 text-text-paragraph" />
@@ -269,7 +255,7 @@ const MoveToFolderModal = ({
         })}
       </div>
 
-      <div className="mt-5 flex items-end justify-end gap-2">
+      <div className="mt-5 flex items-end justify-end gap-2 px-6">
         {getFolderData.length === 0 && !isLoadingFolders && (
           <Button
             id="create-folder-modal"

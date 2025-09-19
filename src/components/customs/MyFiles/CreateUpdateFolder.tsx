@@ -147,7 +147,7 @@ const CreateUpdateFolder = ({ folderType }: Props) => {
         />
       </label>
 
-      <div className="mt-5 flex justify-end gap-1">
+      <div className="mt-5 flex justify-end gap-2">
         <Button
           id="cancel-create-button-folder"
           variant="outline"

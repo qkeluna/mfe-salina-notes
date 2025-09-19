@@ -136,8 +136,6 @@ const AllFolders = ({ folderType, isModal }: AllFoldersType) => {
           350: 1,
           750: 3,
           1080: 4,
-          1500: 5,
-          1980: 6,
         }}
       >
         <Masonry gutter="1rem" className="">
@@ -163,27 +161,16 @@ const AllFolders = ({ folderType, isModal }: AllFoldersType) => {
 
   return (
     <>
-      {/* {folder.hasFolders && <p className="mb-4 text-xl font-medium">Folders</p>} */}
       <div className="">
-        {/* {getFolderData.map((folderItem) => {
-          return (
-            <div key={folderItem._id} className="w-[15rem] inline-block">
-              <SingleFolder {...folderItem} />
-            </div>
-          );
-        })} */}
-
         <ResponsiveMasonry
           className="w-full"
           columnsCountBreakPoints={{
             350: 1,
             750: 3,
             1080: 4,
-            1500: 4,
-            1980: 4,
           }}
         >
-          <Masonry gutter="" className="gap-6">
+          <Masonry gutter="1rem" className="gap-6">
             {getFolderData
               .slice(
                 0,

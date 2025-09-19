@@ -5,9 +5,9 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable react/no-unstable-nested-components */
-import NotificationBanner from '@/components/customs/Banner/NotificationBanner';
 import SalinaLogoWIthName from '@/assets/icons/SalinaLogoWIthName';
 import SidebarToggle from '@/assets/icons/SidebarToggle';
+import NotificationBanner from '@/components/customs/Banner/NotificationBanner';
 import Sidebar from '@/components/customs/Sidebar/Sidebar';
 import Timer from '@/components/customs/Timer/Timer';
 import { Button } from '@/components/ui';
@@ -73,15 +73,10 @@ const MainpageLayout = ({ className, children }: ILayout) => {
 
   return (
     <>
-      {/* <ReactQueryDevtools initialIsOpen={false} /> */}
       {isInEmbedAgentRoute && (
         <div className="h-screen">
           {children}
           <Toaster />
-          {/* 
-          <div className="sticky bottom-6 w-[90%] mx-auto">
-            {share.isShareMode ? <ShareButton /> : <ChatBar />}
-          </div> */}
         </div>
       )}
 
@@ -94,29 +89,12 @@ const MainpageLayout = ({ className, children }: ILayout) => {
           )}
         >
           {/* Navigation section */}
-
           <div>
             <NotificationBanner />
           </div>
 
-          {/* {isSidebarOpen && (
-            <div
-              className="w-screen h-full fixed inset-0 bg-gray-900 opacity-25 z-[55]"
-              onClick={() => setSidebarOpen(!isSidebarOpen)}
-            />
-          )} */}
-
           <div className={cn('flex h-screen items-start justify-start')}>
             <div className="hidden h-full cursor-pointer select-none flex-col items-center bg-nav-main pb-6 min-[850px]:flex">
-              {/* <a href={MAIN_ROUTES.HOME}>
-                <img
-                  id="unified-salina-logo"
-                  src={Logo}
-                  alt="unified-salina-logo"
-                  className="mt-3 mb-1 size-8"
-                />
-              </a> */}
-
               <div
                 className={cn(
                   'mb-1 mt-3 flex items-center gap-3',
@@ -149,35 +127,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
             </div>
 
             <div className="flex w-full flex-col">
-              {/* Header */}
-              {/* {!isTranscription && !isDocumentChatView && (
-                <NavigationBar
-                  isSidebarOpen={isSidebarOpen}
-                  setSidebarOpen={setSidebarOpen}
-                />
-              )} */}
-
-              {/* Contents */}
-
-              <div
-                // className={cn(
-                //   `${handleClassName()}`,
-                //   isTranscription &&
-                //     'bg-transparent rounded-none overflow-hidden h-[calc(100svh)]',
-                //   isLearn && 'bg-red-500/0 rounded-none h-[calc(100vh-78px)]',
-                //   isFilesRoute && 'rounded-none h-[calc(100vh)] m-0 w-full',
-                //   isInEmbedChatRoute && 'bg-transparent rounded-none',
-                //   isNotes && ' rounded-noneh-screen m-0 w-full',
-                //   isInVideoShare &&
-                //     'bg-input-and-foreground-main mx-0 mt-0 w-[100%]',
-                //   isInEmbedAgentCustomizePage &&
-                //     'bg-background-100 mx-0 mt-0 w-[100%] h-[calc(100svh-3.5rem)]',
-                //   isDocumentChatView &&
-                //     'h-[calc(100svh)] overflow-hidden w-full',
-                //   isSidebarOpen && 'w-[calc(100vw-200px)]',
-                // )}
-                className="main-container h-[calc(100vh-16px)] overflow-hidden"
-              >
+              <div className="main-container h-[calc(100vh-16px)] overflow-hidden">
                 {children}
                 <Toaster />
               </div>

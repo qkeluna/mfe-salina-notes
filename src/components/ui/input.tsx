@@ -9,6 +9,7 @@ export interface InputProps
   iconPosition?: string;
   inputs?: number;
   isAgent?: boolean;
+  parentClassName?: string;
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -22,12 +23,13 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       maxLength,
       inputs,
       isAgent,
+      parentClassName,
       ...props
     },
     ref,
   ) => {
     return (
-      <div className="relative bg-red-500/0">
+      <div className={cn('relative bg-red-500/0', parentClassName)}>
         <input
           type={type}
           className={cn(
