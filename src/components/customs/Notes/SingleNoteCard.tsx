@@ -145,7 +145,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   return (
     <CardHoverWrapper
       className={cn(
-        'group/parent background-main rounded-lg bg-card-main hover:cursor-pointer',
+        'group/parent rounded-lg bg-card-main hover:cursor-pointer',
         selectedNote?._id === item._id &&
           !makewithairoute &&
           !documentroute &&
@@ -584,7 +584,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                                 refetch={refetch}
                               />
                             ),
-                            modalClass: 'w-[40rem] pt-4 px-6 pb-8',
+                            modalClass: 'w-[40rem] py-4 pb-6',
                           });
                         }
                       }}
@@ -755,9 +755,8 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-text-paragraph">
-              {/* Delete Note ({title}) */}
-              Delete Note
+            <AlertDialogTitle className="w-[28rem] truncate text-text-paragraph">
+              Delete Note {`(${title})`}
             </AlertDialogTitle>
             <AlertDialogDescription className="text-placeholder-main">
               Are you sure you want to delete this note? This action cannot be

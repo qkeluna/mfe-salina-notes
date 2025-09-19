@@ -5,13 +5,13 @@
  * @component
  * @returns {JSX.Element} The rendered component.
  */
+import AllNotes from '@/components/customs/Notes/AllNotes';
+import NotesDashboard from '@/components/customs/Notes/NotesDashboard';
+import WithActiveNote from '@/components/customs/Notes/WithActiveNote';
 import MainpageLayout from '@/layouts/MainpageLayout';
+import Notes from '@/pages/Notes';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import NotesDashboard from '@/components/customs/Notes/NotesDashboard';
-import NotesFileView from '@/components/customs/Notes/NotesFileView';
-import WithActiveNote from '@/components/customs/Notes/WithActiveNote';
-import Notes from '@/pages/Notes';
 
 const PrivateRoutes = () => {
   return (
@@ -26,7 +26,7 @@ const PrivateRoutes = () => {
           <Route index element={<NotesDashboard />} />
           <Route path=":noteId" element={<WithActiveNote />} />
           <Route path="folders">
-            <Route path=":folderIdPath" element={<NotesFileView />}>
+            <Route path=":folderIdPath" element={<AllNotes />}>
               <Route path=":noteId" element={<WithActiveNote />} />
             </Route>
           </Route>

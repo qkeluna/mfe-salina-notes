@@ -25,7 +25,7 @@ import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
-import { motion, useElementScroll } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { IoMdAdd, IoMdClose } from 'react-icons/io';
 import { useMutation, useQueryClient } from 'react-query';
@@ -185,30 +185,6 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
 
   // For Scroll?
   const ref = useRef(null);
-  const { scrollY } = useElementScroll(ref);
-
-  const handlePan = (e, pointInfo) => {
-    if (
-      Math.abs(ref.current.getBoundingClientRect().y - pointInfo.point.y) > 270
-    ) {
-      ref.current.scroll({ top: scrollY.get() + 9, left: 0 });
-    } else if (
-      Math.abs(ref.current.getBoundingClientRect().y - pointInfo.point.y) < 30
-    ) {
-      ref.current.scroll({ top: scrollY.get() - 9, left: 0 });
-    }
-  };
-
-  // useEffect(() => {
-  //   if (textareaRef) {
-  //     if (textareaRef.current) {
-  //       textareaRef.current.style.height = '0px';
-  //       const { scrollHeight } = textareaRef.current;
-  //       textareaRef.current.style.height = `${scrollHeight}px`;
-  //       textareaRef.current.style.resize = 'none';
-  //     }
-  //   }
-  // }, [NewTitle]);
 
   // replace your selectedNote effect with this:
   useEffect(() => {
@@ -224,192 +200,200 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     }
   }, [selectedNote?._id]); // << key off the id; don't depend on the whole object
 
-  // console.log('selectedNote', selectedNote);
-
   return (
-    <motion.div
-      ref={ref}
-      layoutScroll
-      onPan={handlePan}
-      className={cn(
-        'scrollbar flex h-[calc(100vh-16px)] w-full flex-col overflow-y-scroll rounded-lg px-4 py-4',
-        (makewithairoute || isInDocument) && 'bg-background-main py-2 pr-2',
-        chatroute && 'bg-background-main',
-      )}
-    >
-      {selectedNote.content ? (
-        isNotesLoading && !isSaving ? (
-          <ActiveNoteCardSkeleton />
-        ) : (
-          <>
-            {/* Close button */}
-            <div className="flex flex-col items-end">
+    <AnimatePresence mode="popLayout">
+      <motion.div
+        ref={ref}
+        layoutScroll
+        initial={{ opacity: 0, x: '100%' }}
+        animate={{ opacity: 1, x: '0%' }}
+        exit={{ opacity: 0, x: '100%' }}
+        transition={{
+          duration: 0.45,
+          type: 'spring',
+          ease: 'easeOut',
+          delay: 0,
+        }}
+        className={cn(
+          'scrollbar flex h-[calc(100vh-16px)] w-full flex-col overflow-y-scroll rounded-lg px-4 py-4',
+          (makewithairoute || isInDocument) && 'bg-background-main py-2 pr-2',
+          chatroute && 'bg-background-main',
+        )}
+      >
+        {selectedNote.content ? (
+          isNotesLoading && !isSaving ? (
+            <ActiveNoteCardSkeleton />
+          ) : (
+            <>
+              {/* Close button */}
+              <div className="flex flex-col items-end">
+                <div
+                  className={cn(
+                    'hover:cursor-pointer hover:bg-hover-main',
+                    (makewithairoute ||
+                      isInDocument ||
+                      chatroute ||
+                      isInSentenceRoute) &&
+                      'hidden',
+                  )}
+                  onClick={() => close()}
+                >
+                  <IoMdClose />
+                </div>
+              </div>
+              {/* Note title and tags */}
               <div
                 className={cn(
-                  'hover:cursor-pointer hover:bg-hover-main',
-                  (makewithairoute ||
-                    isInDocument ||
-                    chatroute ||
-                    isInSentenceRoute) &&
-                    'hidden',
+                  'flex flex-col items-center gap-4 pl-[10px] pr-[10px] text-[32px] font-semibold',
+                  makewithairoute && 'p-0',
                 )}
-                onClick={() => close()}
+                onMouseLeave={() => {
+                  if (isEdit) {
+                    const title =
+                      NewTitle.trim().length !== 0
+                        ? NewTitle.trim()
+                        : 'Untitled Note';
+                    if (title !== lastSavedTitleRef.current) {
+                      handleSave(title, currentContent || '');
+                      lastSavedTitleRef.current = title;
+                    }
+                    setIsEdit(false);
+                  }
+                }}
               >
-                <IoMdClose />
-              </div>
-            </div>
-            {/* Note title and tags */}
-            <div
-              className={cn(
-                'flex flex-col items-center gap-4 pl-[10px] pr-[10px] text-[32px] font-semibold',
-                makewithairoute && 'p-0',
-              )}
-              onMouseLeave={() => {
-                if (isEdit) {
-                  const title =
-                    NewTitle.trim().length !== 0
-                      ? NewTitle.trim()
-                      : 'Untitled Note';
-                  if (title !== lastSavedTitleRef.current) {
-                    handleSave(title, currentContent || '');
-                    lastSavedTitleRef.current = title;
-                  }
-                  setIsEdit(false);
-                }
-              }}
-            >
-              <AutoResizeTextarea
-                id="query-area-note-card"
-                value={NewTitle === 'Untitled Note' ? '' : NewTitle}
-                // ref={textareaRef}
-                className="scrollbar h-full w-full max-w-[600px] cursor-text resize-none break-words bg-transparent text-[24px] outline-none placeholder:text-text-placeholder"
-                placeholder="Untitled Note"
-                onClick={() => setIsEdit(true)}
-                onChange={(e) => {
-                  setNewTitle(e.target.value);
-                }}
-                onBlur={(e) => {
-                  const title =
-                    e.target.value.trim().length !== 0
-                      ? e.target.value.trim()
-                      : 'Untitled Note';
-                  if (title !== lastSavedTitleRef.current) {
-                    handleSave(title, currentContent || '');
-                    lastSavedTitleRef.current = title;
-                  }
-                  setIsEdit(false);
-                }}
-                // maxLength={100}
-              />
+                <AutoResizeTextarea
+                  id="query-area-note-card"
+                  value={NewTitle === 'Untitled Note' ? '' : NewTitle}
+                  // ref={textareaRef}
+                  className="scrollbar h-full w-full max-w-[600px] cursor-text resize-none break-words bg-transparent text-[24px] outline-none placeholder:text-text-placeholder"
+                  placeholder="Untitled Note"
+                  onClick={() => setIsEdit(true)}
+                  onChange={(e) => {
+                    setNewTitle(e.target.value);
+                  }}
+                  onBlur={(e) => {
+                    const title =
+                      e.target.value.trim().length !== 0
+                        ? e.target.value.trim()
+                        : 'Untitled Note';
+                    if (title !== lastSavedTitleRef.current) {
+                      handleSave(title, currentContent || '');
+                      lastSavedTitleRef.current = title;
+                    }
+                    setIsEdit(false);
+                  }}
+                  // maxLength={100}
+                />
 
-              {(isInNotesRoute || chatroute) && (
-                <div
-                  className={
-                    chatroute
-                      ? 'items-left flex w-full max-w-[600px]'
-                      : 'w-[600px]'
-                  }
-                >
-                  <ChatwithNotesModal notedIdProp={noteid} />
-                </div>
-              )}
+                {(isInNotesRoute || chatroute) && (
+                  <div
+                    className={
+                      chatroute
+                        ? 'items-left flex w-full max-w-[600px]'
+                        : 'w-[600px]'
+                    }
+                  >
+                    <ChatwithNotesModal notedIdProp={noteid} />
+                  </div>
+                )}
 
-              {/* Note tags */}
-              {/* <ActiveNoteTags
+                {/* Note tags */}
+                {/* <ActiveNoteTags
               newTitle={NewTitle}
               currentContent={currentContent}
             /> */}
-            </div>
+              </div>
 
-            {/* Note content and image */}
-            <div className="mb-2 mt-2 flex items-center justify-center">
-              {/* {console.log('@@@Selected Note Data:', {
+              {/* Note content and image */}
+              <div className="mb-2 mt-2 flex items-center justify-center">
+                {/* {console.log('@@@Selected Note Data:', {
                 video: selectedNote?.video,
                 images: selectedNote?.images,
                 articleUrl: selectedNote?.article_url,
               })} */}
-              {/* Handle media display logic */}
-              {(() => {
-                // Check if it's a YouTube note
-                const isYoutubeVideo =
-                  selectedNote?.video?.platform === 'youtube' ||
-                  selectedNote?.article_url?.includes('youtube.com/watch?v=');
+                {/* Handle media display logic */}
+                {(() => {
+                  // Check if it's a YouTube note
+                  const isYoutubeVideo =
+                    selectedNote?.video?.platform === 'youtube' ||
+                    selectedNote?.article_url?.includes('youtube.com/watch?v=');
 
-                if (isYoutubeVideo) {
-                  // Show only YouTube video
-                  const videoId =
-                    selectedNote.video?.videoId ||
-                    selectedNote.article_url?.split('v=')[1]?.split('&')[0];
+                  if (isYoutubeVideo) {
+                    // Show only YouTube video
+                    const videoId =
+                      selectedNote.video?.videoId ||
+                      selectedNote.article_url?.split('v=')[1]?.split('&')[0];
 
-                  return (
-                    <div className="mb-4 mt-4 flex w-full justify-center rounded-md">
-                      <iframe
-                        width="600"
-                        height="338"
-                        src={`https://www.youtube.com/embed/${videoId}`}
-                        title="YouTube video"
-                        frameBorder="0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                        className="w-full max-w-[600px] rounded-md"
-                      />
-                    </div>
-                  );
-                }
-                if (selectedNote?.images?.length > 0) {
-                  // Show image only if not a YouTube note
-                  return (
-                    <div className="mb-4 mt-4 flex w-full justify-center rounded-md">
-                      <img
-                        src={selectedNote.images[0]}
-                        alt="img"
-                        className="w-full max-w-[600px] rounded-md object-contain"
-                      />
-                    </div>
-                  );
-                }
+                    return (
+                      <div className="mb-4 mt-4 flex w-full justify-center rounded-md">
+                        <iframe
+                          width="600"
+                          height="338"
+                          src={`https://www.youtube.com/embed/${videoId}`}
+                          title="YouTube video"
+                          frameBorder="0"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                          className="w-full max-w-[600px] rounded-md"
+                        />
+                      </div>
+                    );
+                  }
+                  if (selectedNote?.images?.length > 0) {
+                    // Show image only if not a YouTube note
+                    return (
+                      <div className="mb-4 mt-4 flex w-full justify-center rounded-md">
+                        <img
+                          src={selectedNote.images[0]}
+                          alt="img"
+                          className="w-full max-w-[600px] rounded-md object-contain"
+                        />
+                      </div>
+                    );
+                  }
 
-                return null; // Return nothing if no media to display
-              })()}
+                  return null; // Return nothing if no media to display
+                })()}
 
-              {/* All text functionality for content is handled by BlockNoteContent */}
-            </div>
-            <div className="flex w-full justify-center">
-              <div className="w-full max-w-[700px] font-[500]">
-                {contentArray !== null && (
-                  <BlockNoteContent
-                    key={selectedNote?.content}
-                    contentArray={contentArray}
-                    selectedNoteContent={`${selectedNote?.content} ${makewithairoute || isInSentenceRoute ? content || '' : ''}`}
-                    setEditedContentArray={setEditedContentArray}
-                    editedContentArray={editedContentArray}
-                    handleSave={handleSave}
-                    pathname={pathname}
-                    noteId={noteid}
-                    authToken={salinaToken.access_token}
-                    handleContentChange={handleContentChange}
-                    selectedNoteTitle={NewTitle}
-                  />
-                )}
-                {!contentArray && (
-                  <div
-                    className="flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-md border-2 p-2 text-[14px]"
-                    onClick={() => handleCreateNewContent(1)}
-                  >
-                    <IoMdAdd />
-                    <p> Create New Content</p>
-                  </div>
-                )}
+                {/* All text functionality for content is handled by BlockNoteContent */}
               </div>
-            </div>
-          </>
-        )
-      ) : (
-        <div className="flex h-full w-full items-center justify-center">
-          <span>Loading...</span>
-        </div>
-      )}
-    </motion.div>
+              <div className="flex w-full justify-center">
+                <div className="w-full max-w-[700px] font-[500]">
+                  {contentArray !== null && (
+                    <BlockNoteContent
+                      key={selectedNote?.content}
+                      contentArray={contentArray}
+                      selectedNoteContent={`${selectedNote?.content} ${makewithairoute || isInSentenceRoute ? content || '' : ''}`}
+                      setEditedContentArray={setEditedContentArray}
+                      editedContentArray={editedContentArray}
+                      handleSave={handleSave}
+                      pathname={pathname}
+                      noteId={noteid}
+                      authToken={salinaToken.access_token}
+                      handleContentChange={handleContentChange}
+                      selectedNoteTitle={NewTitle}
+                    />
+                  )}
+                  {!contentArray && (
+                    <div
+                      className="flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-md border-2 p-2 text-[14px]"
+                      onClick={() => handleCreateNewContent(1)}
+                    >
+                      <IoMdAdd />
+                      <p> Create New Content</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </>
+          )
+        ) : (
+          <div className="flex h-full w-full items-center justify-center">
+            <span>Loading...</span>
+          </div>
+        )}
+      </motion.div>
+    </AnimatePresence>
   );
 };
 

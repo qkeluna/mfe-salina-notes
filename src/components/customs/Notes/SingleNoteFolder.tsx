@@ -14,8 +14,8 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 import { ThreeVerticalDots } from '@/assets/icons';
 import { IFolder } from '@/lib/typings/IBebotFolder';
-import { useNavigate, useLocation } from 'react-router-dom';
 import { useFolderStore } from '@/zustand/stores/folderStore';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import DropdownSort from '../Agents/DropdownSort/DropdownSort';

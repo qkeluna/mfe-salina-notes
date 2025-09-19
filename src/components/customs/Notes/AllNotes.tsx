@@ -20,14 +20,18 @@
 /* eslint-disable no-underscore-dangle */
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/use-toast';
+import { useFolderService } from '@/dataServices/bebot/folder';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
 import { useFolderStore } from '@/zustand/stores/folderStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { useEffect } from 'react';
+import { CgFileDocument } from 'react-icons/cg';
 import { useInView } from 'react-intersection-observer';
 import { useMutation, useQueryClient } from 'react-query';
+import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import {
   useLocation,
   useNavigate,
@@ -54,6 +58,8 @@ const AllNotes = ({
   isTranslate,
 }: Props) => {
   const { createNote, getInfiniteNotes } = useNotes();
+  const { getFolders } = useFolderService();
+  const { modalConfig } = useMainStore(['modalConfig']);
 
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -63,20 +69,30 @@ const AllNotes = ({
   const { mutateAsync: createNoteMutation, isLoading: isCreatingNewNote } =
     useMutation(createNote);
 
-  const { noteId } = useParams();
+  const { noteId, folderIdPath } = useParams();
   const {
     setToggleView,
     setNotes,
     notes: notesStore,
     setSelectedNote,
   } = useNotesStore();
-  const { folder } = useFolderStore();
+  const { folder, setFolder } = useFolderStore();
 
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get('query');
 
   const { ref, inView } = useInView();
+
+  // Fetch folder data when folderIdPath is present
+  const { data: foldersData, refetch: singleFolderRefetch } = getFolders(
+    {
+      _id: folderIdPath,
+      limit: 20,
+      folder_type: 'notes',
+    },
+    !!folderIdPath,
+  );
 
   /**
    * Retrieves the sort title from session storage.
@@ -102,10 +118,11 @@ const AllNotes = ({
     refetch,
     isRefetching,
   } = getInfiniteNotes({
-    keyName: 'all_notes',
+    keyName: folderIdPath ? 'folder_notes' : 'all_notes',
     payload: {
       ...(searchQuery && { search: searchQuery }),
       ...(sortTitle && { sort: sortTitle }),
+      ...(folderIdPath && { folder_id: folderIdPath }),
       sort: sortTitle || 'date-updated-desc',
       limit: 12,
     },
@@ -114,9 +131,7 @@ const AllNotes = ({
 
   const notes = infiniteNotesData?.pages.flatMap((page) => page.data) ?? [];
 
-  /**
-   * Creates a new note with default content.
-   */
+  // Creates a new note with default content
   const handleCreateNewNote = () => {
     const payload = {
       title: '',
@@ -129,7 +144,12 @@ const AllNotes = ({
       onSuccess: (res) => {
         setSelectedNote(res.data);
         queryClient.invalidateQueries('all_notes');
-        navigate(`/notes/${res.data._id}`);
+        queryClient.invalidateQueries('folder_notes');
+        if (folderIdPath) {
+          navigate(`/notes/folders/${folderIdPath}/${res.data._id}`);
+        } else {
+          navigate(`/notes/${res.data._id}`);
+        }
         toast({
           variant: 'success',
           title: toastLang.success,
@@ -146,6 +166,26 @@ const AllNotes = ({
     });
   };
 
+  // Handle folder data when in folder view
+  useEffect(() => {
+    if (folderIdPath && foldersData?.data?.length) {
+      try {
+        const currentFolder = foldersData.data.find(
+          (folderItem) => folderItem._id === folderIdPath,
+        );
+
+        if (currentFolder) {
+          setFolder({
+            folderName: currentFolder.folder_name!,
+            refetch: singleFolderRefetch,
+          });
+        }
+      } catch (ex) {
+        navigate('/notes');
+      }
+    }
+  }, [foldersData, folderIdPath, setFolder, singleFolderRefetch, navigate]);
+
   useEffect(() => {
     if (searchQuery || sortTitle) {
       refetch();
@@ -157,14 +197,9 @@ const AllNotes = ({
 
   useEffect(() => {
     if (inView && hasNextPage && !isFetchingNextPage && !isLoading) {
-      // console.log('fetch');
       fetchNextPage();
     }
   }, [inView, hasNextPage, isFetchingNextPage, isLoading]);
-
-  // useEffect(() => {
-  //   refetch();
-  // }, [refetch]);
 
   useEffect(() => {
     if (notes.length > 0 && notesStore.length === 0) {
@@ -183,7 +218,12 @@ const AllNotes = ({
 
   if (isLoading || (isRefetching && !isFetchingNextPage)) {
     return (
-      <div className={cn('h-full', isPasteToNotes && 'h-[30rem]')}>
+      <div
+        className={cn(
+          'flex h-full flex-col items-center justify-center',
+          isPasteToNotes && 'h-[30rem]',
+        )}
+      >
         {makewithairoute && isPasteToNotes && (
           <div className="flex w-full flex-col gap-2">
             {Array.from({ length: notes.length }, (_, index) => (
@@ -196,14 +236,7 @@ const AllNotes = ({
           </div>
         )}
 
-        <div
-          className={cn(
-            'flex h-[calc(100vh-15rem)] w-full flex-col items-center justify-center space-y-6',
-            !folder.hasFolders && 'h-[calc(100vh-30rem)]',
-          )}
-        >
-          <ShuffleLoadAnimation />
-        </div>
+        <ShuffleLoadAnimation />
       </div>
     );
   }
@@ -213,49 +246,65 @@ const AllNotes = ({
       className={cn(
         'flex h-full w-full flex-col gap-4',
         isPasteToNotes && 'h-[30rem]',
+        noteId && 'px-4',
       )}
     >
-      {/* <p className="font-semibold text-lg ">Notes</p> */}
       {notes?.length === 0 && !isLoading ? (
-        <EmptyDashboard
-          create={handleCreateNewNote}
-          isLoading={isCreatingNewNote}
-        />
-      ) : (
-        <>
-          <div
-            className={cn(
-              'grid gap-4', // pb-8
-              noteId || makewithairoute || chatroute || documentroute
-                ? 'grid-cols-1 overflow-hidden hover:overflow-y-auto'
-                : 'scrollbar grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4',
-              isPasteToNotes && 'flex flex-col gap-1 pb-0',
-              !isFetchingNextPage && 'pb-8',
-            )}
-          >
-            {/* @ts-ignore */}
-            {true &&
-              notes.map((item, index) => (
-                <div key={`${item}-${index}`}>
-                  {isPasteToNotes ? (
-                    <SingleNoteChip
-                      item={item}
-                      key={item._id}
-                      contents={contents}
-                      isContextMenu={isContextMenu}
-                      isTranslate={isTranslate}
-                    />
-                  ) : (
-                    <SingleNoteCard
-                      item={item}
-                      toggle={setToggleView}
-                      refetch={() => refetch()}
-                      key={item._id}
-                    />
-                  )}
-                </div>
-              ))}
+        folderIdPath ? (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-4">
+            <div className="rounded-full bg-gray-500 p-6">
+              <CgFileDocument className="h-8 w-8 text-black" />
+            </div>
+            <div className="flex flex-col items-center gap-2">
+              <p className="font-semibold">No notes created</p>
+              <p>
+                You don't have any notes in this folder yet. Start creating
+                content.
+              </p>
+            </div>
           </div>
+        ) : (
+          <EmptyDashboard
+            create={handleCreateNewNote}
+            isLoading={isCreatingNewNote}
+          />
+        )
+      ) : (
+        <div>
+          <ResponsiveMasonry
+            className="w-full"
+            columnsCountBreakPoints={{
+              350: 1,
+              750: noteId ? 1 : 2,
+              1080: noteId ? 1 : 3,
+              1400: noteId ? 1 : 4,
+            }}
+          >
+            <Masonry gutter="1rem">
+              {/* @ts-ignore */}
+              {true &&
+                notes.map((item, index) => (
+                  <div key={`${item}-${index}`}>
+                    {isPasteToNotes ? (
+                      <SingleNoteChip
+                        item={item}
+                        key={item._id}
+                        contents={contents}
+                        isContextMenu={isContextMenu}
+                        isTranslate={isTranslate}
+                      />
+                    ) : (
+                      <SingleNoteCard
+                        item={item}
+                        toggle={setToggleView}
+                        refetch={() => refetch()}
+                        key={item._id}
+                      />
+                    )}
+                  </div>
+                ))}
+            </Masonry>
+          </ResponsiveMasonry>
 
           {hasNextPage && (
             <>
@@ -264,24 +313,28 @@ const AllNotes = ({
 
               {/* Loading indicator */}
               {isFetchingNextPage && (
-                <div
-                  className={cn(
-                    'grid grid-cols-[repeat(auto-fit,minmax(380px,1fr))] gap-4',
-                    (chatroute || documentroute) &&
-                      'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
-                  )}
+                <ResponsiveMasonry
+                  className="w-full"
+                  columnsCountBreakPoints={{
+                    350: 1,
+                    750: noteId ? 1 : 2,
+                    1080: noteId ? 1 : 3,
+                    1400: noteId ? 1 : 4,
+                  }}
                 >
-                  {Array.from({ length: 4 }, (_, index) => (
-                    <NotesCardSkeleton
-                      key={`skeleton-${index}`}
-                      duration={Math.floor(Math.random() * 4) + 1}
-                    />
-                  ))}
-                </div>
+                  <Masonry gutter="1rem" className="mt-4">
+                    {Array.from({ length: 4 }, (_, index) => (
+                      <NotesCardSkeleton
+                        key={`skeleton-${index}`}
+                        duration={Math.floor(Math.random() * 4) + 1}
+                      />
+                    ))}
+                  </Masonry>
+                </ResponsiveMasonry>
               )}
             </>
           )}
-        </>
+        </div>
       )}
     </div>
   );

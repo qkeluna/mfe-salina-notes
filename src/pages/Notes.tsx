@@ -40,7 +40,7 @@ import { useFolderStore } from '@/zustand/stores/folderStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { SlashIcon } from '@radix-ui/react-icons';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
 import { Outlet, useNavigate, useParams } from 'react-router-dom';
 
@@ -50,6 +50,8 @@ const Notes = () => {
   const queryClient = useQueryClient();
   const { folderIdPath, noteId } = useParams();
   const [shouldFetchNotes, setShouldFetchNotes] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const { setToggleView, notes, setSelectedNote } = useNotesStore();
   const navigate = useNavigate();
@@ -156,23 +158,42 @@ const Notes = () => {
     resetFolder();
   }, []);
 
+  // Handle scroll events to show/hide border
+  useEffect(() => {
+    const handleScroll = () => {
+      if (scrollContainerRef.current) {
+        const { scrollTop } = scrollContainerRef.current;
+        setIsScrolled(scrollTop > 0);
+      }
+    };
+
+    const scrollContainer = scrollContainerRef.current;
+    if (scrollContainer) {
+      scrollContainer.addEventListener('scroll', handleScroll);
+      return () => scrollContainer.removeEventListener('scroll', handleScroll);
+    }
+    return undefined;
+  }, []);
+
   return (
-    <div className="w-full rounded-lg p-0 text-text-paragraph">
-      <div className="flex flex-1 flex-row">
+    <div className="h-full w-full rounded-lg p-0 text-text-paragraph">
+      <div className="flex h-full flex-1 flex-row">
         <div
-          className={`${
-            noteId
-              ? 'w-[30%] rounded-md bg-input-and-foreground-main'
-              : 'w-full pt-1'
-          } flex flex-col`}
+          className={cn(
+            'flex h-full w-full flex-col',
+            noteId &&
+              'w-full max-w-[30%] rounded-md bg-input-and-foreground-main',
+          )}
         >
           <div
-            className={`flex h-[99vh] flex-col gap-[24px] rounded-lg bg-input-and-foreground-main ${
-              noteId ? '' : 'w-full pl-6'
-            }`}
+            className={cn(
+              'flex h-full w-full flex-col gap-2 space-y-[1rem] overflow-y-auto overflow-x-hidden rounded-lg bg-input-and-foreground-main py-4',
+              noteId && 'h-[calc(100vh-1rem)] overflow-hidden pb-0',
+              !noteId && 'scrollbar px-6',
+            )}
           >
-            <div className={`${noteId ? 'px-6 pt-6' : ''}`}>
-              <div className="mt-6 flex flex-col gap-4">
+            <div className={cn('', noteId && 'px-6')}>
+              <div className="flex flex-col gap-4">
                 <div className="flex h-[2.5rem] items-center justify-between gap-4 bg-red-500/0 max-[455px]:flex-wrap">
                   <Breadcrumb>
                     <BreadcrumbList
@@ -233,6 +254,7 @@ const Notes = () => {
                       </BreadcrumbItem>
                     </BreadcrumbList>
                   </Breadcrumb>
+
                   {noteId && (
                     <Button
                       id="new-note-button-notes"
@@ -247,37 +269,40 @@ const Notes = () => {
                     </Button>
                   )}
                 </div>
+
                 <div
-                  className={`flex items-center justify-between ${
+                  className={cn(
+                    'flex items-center justify-between',
                     noteId
                       ? 'w-full'
-                      : 'pr-4 max-[455px]:mt-[44px] max-[455px]:flex-wrap'
-                  }`}
+                      : 'max-[455px]:mt-[44px] max-[455px]:flex-wrap',
+                  )}
                 >
                   <div
-                    className={
-                      noteId ? 'w-[85%] pr-2' : 'pr-2 max-[455px]:w-full'
-                    }
+                    className={cn(
+                      'flex items-center justify-between gap-2',
+                      noteId ? 'w-full' : 'max-[455px]:w-full',
+                    )}
                   >
                     <Searchbar
                       className={cn(
                         'bg-background-main text-text-paragraph',
                         noteId ? 'w-full' : 'max-[455px]:w-full',
                       )}
+                      parentClassName="w-full"
+                    />
+                    <DropdownSort
+                      buttonClassName={cn(
+                        'bg-background-main rounded-lg hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-main w-fit focus-visible:ring-0 focus-visible:outline-none focus-visible:ring-invisible',
+                      )}
+                      buttonChildClass="justify-start"
+                      name={paramsTitle(sortTitle) || 'Sort'}
+                      sortChildren={<NoteSortComponent />}
                     />
                   </div>
 
-                  <DropdownSort
-                    buttonClassName={cn(
-                      'bg-background-main rounded-lg hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-main w-fit',
-                    )}
-                    buttonChildClass="justify-start"
-                    name={paramsTitle(sortTitle) || 'Sort'}
-                    sortChildren={<NoteSortComponent />}
-                  />
-
-                  <div className="ml-auto flex h-full items-center gap-2">
-                    {!noteId && (
+                  {!noteId && !folderIdPath && (
+                    <div className="ml-auto flex h-full items-center gap-2">
                       <Button
                         id="create-folder-button-notes"
                         variant="outline"
@@ -296,8 +321,7 @@ const Notes = () => {
                       >
                         Create Folder
                       </Button>
-                    )}
-                    {!noteId && (
+
                       <Button
                         id="new-note-button-notes"
                         disabled={isCreatingNewNote}
@@ -309,20 +333,29 @@ const Notes = () => {
                       >
                         New Note
                       </Button>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               </div>
+
               <DeleteModal />
             </div>
 
-            <div className={`${noteId ? 'px-5' : ''} scrollbar mt-3`}>
+            <div
+              ref={scrollContainerRef}
+              className={cn(
+                'mt-6',
+                noteId && 'scrollbar overflow-y-auto pb-4',
+                isScrolled && noteId && 'border-t border-stroke-main',
+              )}
+            >
               <Outlet />
             </div>
           </div>
         </div>
+
         {noteId && (
-          <div className="scrollbar flex w-[80%] flex-col overflow-y-auto border-l border-home-card">
+          <div className="scrollbar flex w-full flex-col overflow-y-auto border-l border-home-card">
             {/* ActiveNoteCard component or content */}
             <ActiveNoteCard
               noteid={noteId}
