@@ -27,7 +27,6 @@ const DeleteModal = () => {
   const navigate = useNavigate();
   const { folder, resetFolder } = useFolderStore();
   const { singleFile, resetSingleFile } = useFileStore();
-  // const { agentId, botName } = useAgentListStore(['agentId', 'botName']);
 
   const { folderIdPath } = useParams();
   const { pathname } = useLocation();

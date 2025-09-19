@@ -1,16 +1,17 @@
 import { Input } from '@/components/ui';
 import { useLocation, useSearchParams } from 'react-router-dom';
 
-import _ from 'lodash';
 import { cn } from '@/lib/utils';
-import { useCallback, useEffect } from 'react';
+import _ from 'lodash';
 import { SearchIcon } from 'lucide-react';
+import { useCallback, useEffect } from 'react';
 
 interface SearchbarProps {
   className?: string;
+  parentClassName?: string;
 }
 
-const Searchbar = ({ className }: SearchbarProps) => {
+const Searchbar = ({ className, parentClassName }: SearchbarProps) => {
   const [, setSearchParams] = useSearchParams();
   // const queryValue = searchParams.get('query');
   const { pathname } = useLocation();
@@ -57,18 +58,16 @@ const Searchbar = ({ className }: SearchbarProps) => {
     <Input
       id="search-input-searchbar"
       icon={
-        <SearchIcon
-          size={20}
-          className="aspect-square h-4 w-4 text-placeholder-main"
-        />
+        <SearchIcon size={20} className="aspect-square text-placeholder-main" />
       }
-      searchTextOffset="pl-[2.0rem]"
+      searchTextOffset="pl-[2.5rem]"
       // defaultValue={queryValue!}
       placeholder={`${myAgents ? 'Search' : 'Search'}`}
       className={cn(
-        'bg-input-field w-[320px] truncate text-text-paragraph placeholder:h-[14px]',
+        'bg-input-field w-[320px] truncate text-text-paragraph',
         className,
       )}
+      parentClassName={parentClassName}
       onChange={debounceHandler}
     />
   );

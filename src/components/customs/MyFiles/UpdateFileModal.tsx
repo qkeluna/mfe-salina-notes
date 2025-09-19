@@ -119,7 +119,7 @@ const UpdateFileModal = ({ folderIdPath }: UpdateFileModalProps) => {
         />
       </label>
 
-      <div className="mt-5 flex justify-end gap-1">
+      <div className="mt-5 flex justify-end gap-2">
         <Button
           id="reset-update-button"
           variant="outline"
