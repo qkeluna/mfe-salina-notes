@@ -29,6 +29,10 @@ import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import '@/styles/scrollbar.css';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { useNotesStore } from '@/zustand/stores/notesStore';
+// import { Icon } from '@iconify/react/dist/iconify.js';
+// import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+// import { AnimatePresence, motion } from 'framer-motion';
 import { useRef } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
 
@@ -52,6 +56,10 @@ const MainpageLayout = ({ className, children }: ILayout) => {
     'isSidebarOpen',
     'setIsSidebarOpen',
   ]);
+
+  const { isExplainPopoverOpen } = useNotesStore();
+  // const { showPip } = videoPlayerStore(['showPip']);
+  // const [isSidebarOpen, setSidebarOpen] = useState(false);
   const { theme } = useTheme();
 
   const minutes = 30;
@@ -93,8 +101,29 @@ const MainpageLayout = ({ className, children }: ILayout) => {
             <NotificationBanner />
           </div>
 
+          {/* {isSidebarOpen && (
+            <div
+              className="w-screen h-full fixed inset-0 bg-gray-900 opacity-25 z-[55]"
+              onClick={() => setSidebarOpen(!isSidebarOpen)}
+            />
+          )} */}
+
           <div className={cn('flex h-screen items-start justify-start')}>
-            <div className="hidden h-full cursor-pointer select-none flex-col items-center bg-nav-main pb-6 min-[850px]:flex">
+            <div
+              className={cn(
+                'h-full cursor-pointer select-none flex-col items-center bg-nav-main pb-6 min-[850px]:flex',
+                isExplainPopoverOpen ? 'hidden' : 'hidden min-[850px]:flex',
+              )}
+            >
+              {/* <a href={MAIN_ROUTES.HOME}>
+                <img
+                  id="unified-salina-logo"
+                  src={Logo}
+                  alt="unified-salina-logo"
+                  className="mt-3 mb-1 size-8"
+                />
+              </a> */}
+
               <div
                 className={cn(
                   'mb-1 mt-3 flex items-center gap-3',

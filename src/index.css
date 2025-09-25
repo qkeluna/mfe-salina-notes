@@ -58,6 +58,7 @@
     --color-dark-gray: 113 113 122;
     --color-neutral-tooltip: 250 249 246;
     --color-neutral-gray: 251 250 249;
+    --color-placeholder: 113 113 122;
 
     /* Accent Colors */
     --color-purple-light: 241 230 252;
@@ -89,6 +90,7 @@
     --color-note-card: var(--color-neutral-card);
     --color-tooltip-main: var(--color-neutral-tooltip);
     --color-note-card-bottom: var(--color-neutral-gray);
+    --color-note-explain-card: 247 247 247;
 
     /* icon */
     --color-icon-main: 1 1 11;
@@ -122,6 +124,7 @@
     --color-hover-suggested-replies: 15 23 43;
     --color-hover-card: var(--color-neutral-white);
     --color-hover-collection-modal: 246 248 252;
+    --color-hover-action-button: 237 236 236;
 
     /* shadow */
     --color-shadow-main: 0 0 0;
@@ -153,6 +156,8 @@
     --color-skeleton-main: 50 50 48;
     --color-note-card-bottom: var(--color-background-main);
     --color-home-card: 32 32 32; /* 57 57 55 */
+    --color-note-explain-card: 51 51 51;
+    --color-placeholder: 113 113 122;
 
     /* icon */
     --color-icon-main: 255 255 255;
@@ -181,6 +186,7 @@
     --color-hover-suggested-replies: 108 106 96;
     --color-hover-card: 44 44 43;
     --color-hover-collection-modal: 45 45 45;
+    --color-hover-action-button: 44 44 43;
 
     /* shadow */
     --color-shadow-main: 0 0 0;

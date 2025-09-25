@@ -74,6 +74,7 @@ export const BEBOT = {
     MAKE_WITH_AI: `${CONFIG.BEBOT_LLM_API_URL}/agents/make-with-ai`,
     CHAT_BOT: `${CONFIG.BEBOT_LLM_API_URL}/agents/chatbot`,
     CHAT_BOT_SUMMARY: `${CONFIG.BEBOT_LLM_API_URL}/agents/chatbot/summary`,
+    CHAT_EXTENSION: `${CONFIG.BEBOT_LLM_API_URL}/v1/extension/chat`,
   },
   UTILS: {
     SUGGESTED_REPLIES: `${CONFIG.BEBOT_LLM_API_URL}/utils/suggest-reply`,
@@ -123,6 +124,7 @@ export const SALINA = {
     UPDATE_NOTE: `${CONFIG.BEBOT_API_URL_V2}/note/update`,
     DELETE_NOTE: (noteId: string) =>
       `${CONFIG.BEBOT_API_URL_V2}/note/delete/${noteId}`,
+    EXPLAIN: `${CONFIG.BEBOT_LLM_API_URL}/utils/note-explain`,
   },
 
   WEBSOCKET: {
