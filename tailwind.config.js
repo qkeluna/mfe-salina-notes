@@ -125,6 +125,8 @@ module.exports = {
         'folder-main': 'rgb(var(--color-folder-main) / <alpha-value>)',
         'note-card-bottom':
           'rgb(var(--color-note-card-bottom) / <alpha-value>)',
+        'note-explain-card':
+          'rgb(var(--color-note-explain-card) / <alpha-value>)',
 
         // icon
         'icon-main': 'rgb(var(--color-icon-main) / <alpha-value>)',
@@ -155,6 +157,7 @@ module.exports = {
         'text-placeholder':
           'rgb(var(--color-text-placeholder) / <alpha-value>)',
         'text-disabled': 'rgb(var(--color-text-disabled) / <alpha-value>)',
+        'placeholder-dark': 'rgb(var(--color-placeholder) / <alpha-value>)',
 
         // hover
         'hover-main': 'rgb(var(--color-hover-main) / <alpha-value>)',
@@ -165,6 +168,8 @@ module.exports = {
         'hover-card': 'rgb(var(--color-hover-card) / <alpha-value>)',
         'hover-collection-modal':
           'rgb(var(--color-hover-collection-modal) / <alpha-value>)',
+        'hover-action-button':
+          'rgb(var(--color-hover-action-button) / <alpha-value>)',
 
         // shadow
         'shadow-main': 'rgb(var(--color-shadow-main) / <alpha-value>)',
