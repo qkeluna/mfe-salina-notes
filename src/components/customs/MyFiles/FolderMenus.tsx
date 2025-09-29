@@ -40,7 +40,7 @@ const FolderMenus = ({
     <DropdownMenuContent
       onCloseAutoFocus={(e) => e.preventDefault()}
       onClick={(e) => e.stopPropagation()}
-      className="w-auto"
+      className="w-auto border-none bg-popup-menu p-2 shadow-inputFieldFocused"
     >
       <DropdownMenuGroup>
         {!insideFolder && (
@@ -48,7 +48,7 @@ const FolderMenus = ({
             id="view-folder-button-foldermenu"
             key="view-folder"
             textValue="view-folder"
-            className="cursor-pointer"
+            className="cursor-pointer hover:bg-card-hover hover:text-text-paragraph focus:bg-card-hover"
             onClick={() => {
               setFolder({ folderName: '' });
               if (folderType === 'notes') {
@@ -71,13 +71,13 @@ const FolderMenus = ({
           id="rename-folder-button-foldermenu"
           key="rename-folder"
           textValue="rename-folder"
-          className="cursor-pointer"
+          className="cursor-pointer hover:bg-card-hover hover:text-text-paragraph focus:bg-card-hover"
           onClick={() => {
             setFolder({ folderId, method: 'update', folderName });
             setModalConfig({
               modalOpen: true,
               modalChildren: <CreateUpdateFolder folderType={folderType} />,
-              modalClass: 'w-[40rem] pt-4 px-6 pb-8',
+              modalClass: 'w-[35dvw] !p-0',
             });
           }}
         >
@@ -88,7 +88,7 @@ const FolderMenus = ({
           id="delete-folder-button-foldermenu"
           key="delete-folder"
           textValue="delete-folder"
-          className="cursor-pointer"
+          className="cursor-pointer hover:bg-card-hover hover:text-text-paragraph focus:bg-card-hover"
           onClick={() => {
             const commonSetFolder: Partial<FolderStoreProps> = {
               isOpenModal: true,

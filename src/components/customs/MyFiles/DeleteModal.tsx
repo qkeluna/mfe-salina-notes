@@ -16,6 +16,8 @@ import { useFolderStore } from '@/zustand/stores/folderStore';
 import { useFileServices } from '@/dataServices/bebot/getFiles';
 import { IUpdateFolderRequestPayload } from '@/lib/typings/IBebotFolder';
 // import { useAgentListStore } from '@/zustand/stores/agentStore';
+import { useTheme } from '@/components/ui/theme-provider';
+import { cn } from '@/lib/utils';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useEffect, useRef } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
@@ -25,6 +27,8 @@ const DeleteModal = () => {
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const { theme } = useTheme();
+
   const { folder, resetFolder } = useFolderStore();
   const { singleFile, resetSingleFile } = useFileStore();
 
@@ -187,7 +191,7 @@ const DeleteModal = () => {
   return (
     <AlertDialog open={folder.isOpenModal || singleFile.isOpenModal}>
       {/* <AlertDialogTrigger>Open</AlertDialogTrigger> */}
-      <AlertDialogContent>
+      <AlertDialogContent className="border-none">
         <AlertDialogHeader>
           <AlertDialogTitle
             title={render().title}
@@ -195,10 +199,15 @@ const DeleteModal = () => {
           >
             {render().action}
           </AlertDialogTitle>
-          <AlertDialogDescription className="text-placeholder-main">
+          <AlertDialogDescription
+            className={cn(
+              'text-text-paragraph',
+              theme !== 'light' && 'text-text-paragraph',
+            )}
+          >
             {folder.method === 'remove'
-              ? 'This action will remove the file from inside the folder'
-              : `This action cannot be reversed. It will permanently delete this file.`}
+              ? 'This action cannot be undone. It will permanently remove this item from the folder.'
+              : `This action cannot be undone. This will permanently delete this item from our servers.`}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -206,6 +215,7 @@ const DeleteModal = () => {
             // onKeyDown={onKeyDown}
             id="delete-file-modal"
             variant="outline"
+            className="!border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
             onClick={() => {
               resetFolder();
               resetSingleFile();
@@ -217,6 +227,7 @@ const DeleteModal = () => {
           <Button
             id="confirm-file-modal"
             ref={buttonRef}
+            className="border-none"
             loading={isDeletingFolder || isDeletingFile || isUpdatingFolder}
             disabled={isDeletingFolder || isDeletingFile || isUpdatingFolder}
             onClick={handleSubmit}

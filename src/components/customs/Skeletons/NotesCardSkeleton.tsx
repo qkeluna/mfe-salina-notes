@@ -15,7 +15,7 @@ const NotesCardSkeleton = ({ duration = 1 }: { duration: number }) => {
 
   return (
     <SkeletonThemeProvider>
-      <div className="flex min-h-[108px] w-auto flex-col items-start justify-between gap-3 rounded-md border border-stroke-card">
+      <div className="flex min-h-[108px] w-auto flex-col items-start justify-between gap-3 rounded-md bg-single-file">
         <div className="w-full space-y-2 p-4 pb-0">
           <Skeleton height={16} width="40%" enableAnimation={enableAnimation} />
           <Skeleton
@@ -30,7 +30,7 @@ const NotesCardSkeleton = ({ duration = 1 }: { duration: number }) => {
           />
         </div>
 
-        <div className="flex w-full items-center gap-2 border-t border-stroke-card p-2 px-4">
+        <div className="flex w-full items-center gap-2 p-2 px-4">
           <Skeleton
             circle
             width={24}

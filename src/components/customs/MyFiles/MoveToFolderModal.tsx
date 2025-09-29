@@ -200,8 +200,10 @@ const MoveToFolderModal = ({
 
   return (
     <div>
-      <div className="flex flex-col gap-3 px-6">
-        <h2 className="text-[1.2rem] font-semibold">Move to Folder</h2>
+      <div className="flex flex-col gap-4 px-6">
+        <h2 className="text-[20px] font-semibold leading-[32px]">
+          Move to Folder
+        </h2>
         <div className="mb-4 flex w-full gap-2 bg-red-500/0">
           <div className="w-full flex-1">
             <Input
@@ -209,11 +211,12 @@ const MoveToFolderModal = ({
               onChange={debounceHandler}
               type="text"
               placeholder="Search"
+              className="bg-message-bar-main text-sm focus:shadow-inputFieldFocused"
             />
           </div>
 
           <SortData
-            selectTriggerClassName="w-[5.8rem] border-stroke-card"
+            selectTriggerClassName="w-[5.8rem] font-medium bg-card-button text-text-paragraph border-none hover:bg-hover-collection-card hover:text-text-paragraph"
             setSort={setSort}
             sortItems={SortFolder}
             // refetch={refetchFolders}
@@ -249,7 +252,10 @@ const MoveToFolderModal = ({
               )}
               onClick={() => setSelectedFolder(folderItem._id)}
             >
-              <SingleFolderForModal {...folderItem} />
+              <SingleFolderForModal
+                {...folderItem}
+                selectedFolder={selectedFolder}
+              />
             </CardHoverWrapper>
           );
         })}
@@ -267,7 +273,7 @@ const MoveToFolderModal = ({
                 setModalConfig({
                   modalOpen: true,
                   modalChildren: <CreateUpdateFolder folderType={folderType} />,
-                  modalClass: 'w-[40rem] pt-4 px-6 pb-8',
+                  modalClass: 'w-[35dvw] !p-0',
                 });
               }, 100);
             }}
@@ -275,10 +281,12 @@ const MoveToFolderModal = ({
             Create new folder
           </Button>
         )}
-        <div className="mt-5 flex justify-end gap-2">
+
+        <div className="flex justify-end gap-2">
           <Button
             id="cancel-move-folder-modal"
-            className="border-stroke-card"
+            size="sm"
+            className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
             variant="outline"
             onClick={() => closeModal()}
           >
@@ -286,6 +294,8 @@ const MoveToFolderModal = ({
           </Button>
           <Button
             id="move-folder-modal"
+            size="sm"
+            className="border-none"
             disabled={isUpdatingFolder || !selectedFolder}
             loading={isUpdatingFolder}
             onClick={handleMoveToFolder}

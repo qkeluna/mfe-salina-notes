@@ -36,6 +36,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import { useFolderService } from '@/dataServices/bebot/folder';
 import { useNotes } from '@/dataServices/salina/getNotes';
@@ -54,8 +55,11 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MoveToFolderModal from '../MyFiles/MoveToFolderModal';
 import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
+
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 const SingleNoteCard = ({ item, toggle, refetch }: any) => {
+  const { theme } = useTheme();
+
   const { setIsNotesClicked, setActiveNoteId } = transcribeStore([
     'setIsNotesClicked',
     'setActiveNoteId',
@@ -145,19 +149,19 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   return (
     <CardHoverWrapper
       className={cn(
-        'group/parent rounded-lg bg-card-main hover:cursor-pointer',
+        'group/parent rounded-lg hover:cursor-pointer',
         selectedNote?._id === item._id &&
           !makewithairoute &&
           !documentroute &&
           noteId &&
-          'bg-hover-card hover:shadow-shadowSubtle',
+          'hover:shadow-shadowSubtle',
       )}
       key={item._id}
       onMouseEnter={() => setIsHover(true)}
       onMouseLeave={() => setIsHover(false)}
     >
       <div
-        className="flex h-[104px] w-full min-w-[315px] justify-between gap-[10px] overflow-hidden rounded-t-lg bg-note-card-bottom p-4"
+        className="flex h-[104px] w-full min-w-[315px] justify-between gap-[10px] overflow-hidden rounded-t-lg bg-single-file p-4"
         onClick={() => {
           if (makewithairoute || documentroute || isInSentenceRoute) {
             setIsNotesClicked(true);
@@ -450,7 +454,8 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           </div>
         )}
       </div>
-      <div className="flex min-h-[36px] items-center justify-between rounded-b-lg bg-note-card-bottom p-4 px-4">
+
+      <div className="flex min-h-[36px] items-center justify-between rounded-b-lg bg-single-file p-4 px-4">
         <div className="flex items-center gap-2">
           {/* <SalinaFavicon className="w-5 h-5 rounded-full text-[#C4C4C4] group-hover/parent:text-accent-main" /> */}
           {(() => {
@@ -552,7 +557,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                 <>
                   <TooltipWrapper side="bottom" content="Edit">
                     <div
-                      className="cursor-pointer rounded-md p-[2px] hover:bg-hover-main"
+                      className="cursor-pointer rounded-full p-[2px] hover:bg-hover-main"
                       onClick={() => {
                         if (!isDeletingNote) {
                           if (makewithairoute || documentroute) {
@@ -570,7 +575,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
 
                   <TooltipWrapper side="bottom" content="Move to Folder">
                     <div
-                      className="cursor-pointer rounded-md p-[2px] hover:bg-hover-main"
+                      className="cursor-pointer rounded-full p-[2px] hover:bg-hover-main"
                       onClick={(e) => {
                         e.stopPropagation();
                         if (!isDeletingNote) {
@@ -599,7 +604,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                       id="delete-button-singlenote"
                       disabled={isDeletingNote}
                       onClick={openDeleteConfirmation}
-                      className="h-fit cursor-pointer rounded-md p-[2px] hover:bg-hover-main"
+                      className="h-fit cursor-pointer rounded-full p-[2px] hover:bg-hover-main"
                     >
                       {isDeletingNote ? (
                         <motion.div
@@ -625,7 +630,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                 <>
                   <TooltipWrapper side="bottom" content="Edit">
                     <div
-                      className="cursor-pointer rounded-md p-[2px] hover:bg-hover-main"
+                      className="cursor-pointer rounded-full p-[2px] hover:bg-hover-main"
                       onClick={() => {
                         if (!isDeletingNote) {
                           if (makewithairoute || documentroute) {
@@ -643,7 +648,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
 
                   <TooltipWrapper side="bottom" content="Move to Folder">
                     <div
-                      className="cursor-pointer rounded-md p-[2px] hover:bg-hover-main"
+                      className="cursor-pointer rounded-full p-[2px] hover:bg-hover-main"
                       onClick={(e) => {
                         e.stopPropagation();
                         if (!isDeletingNote) {
@@ -669,17 +674,17 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                   <DropdownMenu onOpenChange={setIsDropdownOpen}>
                     <DropdownMenuTrigger>
                       <TooltipWrapper side="bottom" content="More options">
-                        <div className="cursor-pointer rounded-md p-[2px] hover:bg-hover-main">
+                        <div className="cursor-pointer rounded-full p-[2px] hover:bg-hover-main">
                           <MoreHorizontal className="h-4 w-4 text-icon-main" />
                         </div>
                       </TooltipWrapper>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
-                      className={cn('w-auto')}
+                      className="w-auto border-none bg-popup-menu p-2 shadow-inputFieldFocused"
                       onCloseAutoFocus={(e) => e.preventDefault()}
                     >
                       <DropdownMenuItem
-                        className="cursor-pointer"
+                        className="cursor-pointer hover:bg-card-hover hover:text-text-paragraph focus:bg-card-hover"
                         onClick={(e) => {
                           e.stopPropagation();
                           if (!isDeletingNote) {
@@ -719,6 +724,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                         Remove from folder
                       </DropdownMenuItem>
                       <DropdownMenuItem
+                        className="cursor-pointer hover:bg-card-hover hover:text-text-paragraph focus:bg-card-hover"
                         onClick={openDeleteConfirmation}
                         disabled={isDeletingNote}
                         // className="text-red-600 focus:text-red-600"
@@ -753,12 +759,17 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
         open={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
       >
-        <AlertDialogContent>
+        <AlertDialogContent className="border-none">
           <AlertDialogHeader>
             <AlertDialogTitle className="w-[28rem] truncate text-text-paragraph">
               Delete Note {`(${title})`}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-placeholder-main">
+            <AlertDialogDescription
+              className={cn(
+                'text-text-paragraph',
+                theme !== 'light' && 'text-text-paragraph',
+              )}
+            >
               Are you sure you want to delete this note? This action cannot be
               undone.
             </AlertDialogDescription>
@@ -766,12 +777,14 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           <AlertDialogFooter>
             <Button
               variant="outline"
+              className="!border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
               onClick={() => setIsDeleteDialogOpen(false)}
               disabled={isDeletingNote}
             >
               Cancel
             </Button>
             <Button
+              className="border-none"
               loading={isDeletingNote}
               disabled={isDeletingNote}
               onClick={() => handleDeleteNote(item?._id)}

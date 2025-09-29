@@ -249,7 +249,7 @@ const FileMenus = (props: IFiles) => {
               setModalConfig({
                 modalOpen: true,
                 modalChildren: <UpdateFileModal folderIdPath={folderIdPath} />,
-                modalClass: 'w-[40rem] pt-4 px-6 pb-8',
+                modalClass: 'w-[35dvw] !p-0',
               });
             }}
           >

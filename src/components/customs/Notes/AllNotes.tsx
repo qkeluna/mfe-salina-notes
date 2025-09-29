@@ -284,7 +284,13 @@ const AllNotes = ({
               {/* @ts-ignore */}
               {true &&
                 notes.map((item, index) => (
-                  <div key={`${item}-${index}`}>
+                  <div
+                    className={cn(
+                      '',
+                      index === notes.length - 1 && noteId && 'mb-2',
+                    )}
+                    key={`${item}-${index}`}
+                  >
                     {isPasteToNotes ? (
                       <SingleNoteChip
                         item={item}
