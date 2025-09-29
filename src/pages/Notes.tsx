@@ -181,13 +181,12 @@ const Notes = () => {
         <div
           className={cn(
             'flex h-full w-full flex-col',
-            noteId &&
-              'w-full max-w-[30%] rounded-md bg-input-and-foreground-main',
+            noteId && 'w-full max-w-[30%] rounded-md bg-background-main',
           )}
         >
           <div
             className={cn(
-              'flex h-full w-full flex-col gap-2 space-y-[1rem] overflow-y-auto overflow-x-hidden rounded-lg bg-input-and-foreground-main py-4',
+              'flex h-full w-full flex-col gap-2 space-y-[1rem] overflow-y-auto overflow-x-hidden rounded-lg bg-background-main py-4',
               noteId && 'h-[calc(100vh-1rem)] overflow-hidden pb-0',
               !noteId && 'scrollbar px-6',
             )}
@@ -286,14 +285,14 @@ const Notes = () => {
                   >
                     <Searchbar
                       className={cn(
-                        'bg-background-main text-text-paragraph',
+                        '',
                         noteId ? 'w-full' : 'max-[455px]:w-full',
                       )}
                       parentClassName="w-full"
                     />
                     <DropdownSort
                       buttonClassName={cn(
-                        'bg-background-main rounded-lg hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-main w-fit focus-visible:ring-0 focus-visible:outline-none focus-visible:ring-invisible',
+                        'font-medium w-fit bg-card-button text-text-paragraph border-none hover:bg-hover-collection-card hover:text-text-paragraph',
                       )}
                       buttonChildClass="justify-start"
                       name={paramsTitle(sortTitle) || 'Sort'}
@@ -306,7 +305,7 @@ const Notes = () => {
                       <Button
                         id="create-folder-button-notes"
                         variant="outline"
-                        className="rounded-lg border-stroke-main bg-background-main px-3 py-1.5 text-sm font-medium text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
+                        className="items-center border-none bg-card-button px-3 py-1.5 text-sm font-medium text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
                         icon={<Folder2 className="h-4 w-4" />}
                         size="sm"
                         onClick={() =>
@@ -315,7 +314,7 @@ const Notes = () => {
                             modalChildren: (
                               <CreateUpdateFolder folderType="notes" />
                             ),
-                            modalClass: 'w-[40rem] pt-4 px-6 pb-8',
+                            modalClass: 'w-[35dvw] !p-0',
                           })
                         }
                       >
@@ -346,7 +345,7 @@ const Notes = () => {
               className={cn(
                 'mt-6',
                 noteId && 'scrollbar overflow-y-auto pb-4',
-                isScrolled && noteId && 'border-t border-stroke-main',
+                isScrolled && noteId && 'border-t border-card-button',
               )}
             >
               <Outlet />
@@ -355,7 +354,7 @@ const Notes = () => {
         </div>
 
         {noteId && (
-          <div className="scrollbar flex w-full flex-col overflow-y-auto border-l border-home-card">
+          <div className="scrollbar flex w-full flex-col overflow-y-auto border-l border-stroke-main">
             {/* ActiveNoteCard component or content */}
             <ActiveNoteCard
               noteid={noteId}

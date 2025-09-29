@@ -68,7 +68,7 @@
 
 .bn-container[data-color-scheme='dark'] {
   --bn-colors-side-menu: #fbfaf9 !important;
-  --bn-colors-hovered-background: #202020 !important;
+  --bn-colors-hovered-background: #262626 !important;
 }
 
 .bn-block-content code,

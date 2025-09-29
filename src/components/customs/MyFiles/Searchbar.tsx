@@ -64,7 +64,7 @@ const Searchbar = ({ className, parentClassName }: SearchbarProps) => {
       // defaultValue={queryValue!}
       placeholder={`${myAgents ? 'Search' : 'Search'}`}
       className={cn(
-        'bg-input-field w-[320px] truncate text-text-paragraph',
+        'w-[320px] truncate bg-message-bar-main text-text-paragraph focus:shadow-inputFieldFocused',
         className,
       )}
       parentClassName={parentClassName}

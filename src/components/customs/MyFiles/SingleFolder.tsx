@@ -3,13 +3,13 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 import { ThreeVerticalDots } from '@/assets/icons';
 import { IFolder } from '@/lib/typings/IBebotFolder';
-import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
-import { useFolderStore } from '@/zustand/stores/folderStore';
-import { useNotesStore } from '@/zustand/stores/notesStore';
-import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { cn } from '@/lib/utils';
-import FolderMenus from './FolderMenus';
+import { useFolderStore } from '@/zustand/stores/folderStore';
+import useMyFilesStore from '@/zustand/stores/myFilesStore';
+import { useNotesStore } from '@/zustand/stores/notesStore';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import DropdownSort from '../Agents/DropdownSort/DropdownSort';
+import FolderMenus from './FolderMenus';
 
 const SingleFolder = ({
   folder_name,
@@ -56,7 +56,7 @@ const SingleFolder = ({
       }}
     >
       <p
-        className="cursor-pointer truncate text-sm text-text-paragraph"
+        className="cursor-pointer truncate text-sm font-medium text-text-paragraph"
         title={folder_name}
       >
         {folder_name}

@@ -8,8 +8,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
 } from '@/components/ui/alert-dialog';
-import { ReactPlugin } from '@stagewise-plugins/react';
-import { StagewiseToolbar } from '@stagewise/toolbar-react';
+// import { ReactPlugin } from '@stagewise-plugins/react';
+// import { StagewiseToolbar } from '@stagewise/toolbar-react';
 import axios from 'axios';
 import { useCallback, useEffect } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
@@ -91,7 +91,7 @@ const App = () => {
   return (
     <Provider>
       <BrowserRouter>
-        <StagewiseToolbar config={{ plugins: [ReactPlugin] }} />
+        {/* <StagewiseToolbar config={{ plugins: [ReactPlugin] }} /> */}
         <Routes>
           <Route path="*" element={renderRoutes()} />
         </Routes>

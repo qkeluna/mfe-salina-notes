@@ -67,7 +67,7 @@ module.exports = {
         },
         trans: {
           100: 'rgba(0, 0, 0, 0.3)',
-          200: 'rgba(0, 0, 0, 0.7)',
+          200: 'rgba(0, 0, 0, 0.5)',
           300: 'rgba(113, 113, 113, 0.6)',
         },
         gray: {
@@ -117,6 +117,8 @@ module.exports = {
         'home-card': 'rgb(var(--color-home-card) / <alpha-value>)',
         'message-bar-files':
           'rgb(var(--color-message-bar-files) / <alpha-value>)',
+        'message-bar-main':
+          'rgb(var(--color-message-bar-main) / <alpha-value>)',
         'language-dropdown-nav':
           'rgb(var(--color-language-dropdown-nav) / <alpha-value>)',
         'single-folder': 'rgb(var(--color-single-folder) / <alpha-value>)',
@@ -127,6 +129,19 @@ module.exports = {
           'rgb(var(--color-note-card-bottom) / <alpha-value>)',
         'note-explain-card':
           'rgb(var(--color-note-explain-card) / <alpha-value>)',
+        'tooltip-main': 'rgb(var(--color-tooltip-main) / <alpha-value>)',
+
+        'popup-menu': 'rgb(var(--color-popup-menu) / <alpha-value>)',
+        'collection-card': 'rgb(var(--color-collection-card) / <alpha-value>)',
+        'card-button': 'rgb(var(--color-card-button) / <alpha-value>)',
+        'card-hover': 'rgb(var(--color-card-hover) / <alpha-value>)',
+        'disabled-main':
+          'rgb(var(--color-disabled-main) / var(--opacity-disabled-main))',
+        'textarea-main': 'rgb(var(--color-textarea-main) / <alpha-value>)',
+        'header-card': 'rgb(var(--color-header-card) / <alpha-value>)',
+        'header-button': 'rgb(var(--color-header-button) / <alpha-value>)',
+        'header-search': 'rgb(var(--color-header-search) / <alpha-value>)',
+        'single-file': 'rgb(var(--color-single-file) / <alpha-value>)',
 
         // icon
         'icon-main': 'rgb(var(--color-icon-main) / <alpha-value>)',
@@ -170,6 +185,8 @@ module.exports = {
           'rgb(var(--color-hover-collection-modal) / <alpha-value>)',
         'hover-action-button':
           'rgb(var(--color-hover-action-button) / <alpha-value>)',
+        'hover-collection-card':
+          'rgb(var(--color-hover-collection-card) / <alpha-value>)',
 
         // shadow
         'shadow-main': 'rgb(var(--color-shadow-main) / <alpha-value>)',
@@ -188,6 +205,14 @@ module.exports = {
         -0.2px 36.7px 29.7px -4.6px hsl(var(--shadow-color) / 0.15)`,
         shadowSubtle:
           '0 17px 5px 0 rgba(0, 0, 0, 0.00), 0 11px 4px 0 rgba(0, 0, 0, 0.01), 0 6px 4px 0 rgba(0, 0, 0, 0.03), 0 3px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 1px 0 rgba(0, 0, 0, 0.06)',
+        inputFocused: `0px 12px 24px 0px rgb(var(--color-shadow-main) / 0.02),
+          0px 0px 6px 0px rgb(var(--color-shadow-main) / 0.04),
+          0px 2px 4px 0px rgb(var(--color-shadow-main) / 0.06)`,
+        messageBar: `var(--shadow-message-bar-default)`,
+        messageBarFocused: `var(--shadow-message-bar-focused)`,
+        inputFieldFocused: `var(--shadow-inputfield-focused)`,
+        shareChat: `0px 4px 8px 0px rgba(0, 0, 0, 0.04), 0px 12px 24px 0px rgba(0, 0, 0, 0.03), 0px 20px 40px 0px rgba(0, 0, 0, 0.01)`,
+        popupMenu: `0px 4px 20px 0px rgba(0, 0, 0, 0.05), 0px -1px 20px 0px rgba(0, 0, 0, 0.05)`,
       },
       screens: {
         md: '770px',

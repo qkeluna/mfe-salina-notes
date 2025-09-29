@@ -7,6 +7,7 @@ import { useFolderStore } from '@/zustand/stores/folderStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import _ from 'lodash';
 import { useRef, useState } from 'react';
+import Heading from '../Typography/Heading';
 
 interface Props {
   folderType?: 'chat_room' | 'agent' | 'notes' | 'file';
@@ -126,11 +127,11 @@ const CreateUpdateFolder = ({ folderType }: Props) => {
   // }, []);
 
   return (
-    <div>
+    <div className="flex flex-col gap-2 p-5">
       <label htmlFor="createNewFolder-myfiles">
-        <p className="mb-2 text-[1.3rem] font-bold">
+        <Heading level={4} className="mb-2 font-semibold">
           {`${folder.method === 'create' ? 'Create New' : 'Rename'} Folder`}
-        </p>
+        </Heading>
         <Input
           onKeyDown={handleKeyDown}
           ref={inputRef}
@@ -144,13 +145,16 @@ const CreateUpdateFolder = ({ folderType }: Props) => {
             folder.method === 'create' ? 'Create New' : 'Rename'
           } Folder`}
           onChange={debounceHandler}
+          className="bg-message-bar-main text-sm focus:shadow-inputFieldFocused"
         />
       </label>
 
-      <div className="mt-5 flex justify-end gap-2">
+      <div className="mt-2 flex justify-end gap-2">
         <Button
           id="cancel-create-button-folder"
           variant="outline"
+          size="sm"
+          className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
           onClick={() => {
             closeModal();
             resetFolder();
@@ -160,6 +164,8 @@ const CreateUpdateFolder = ({ folderType }: Props) => {
         </Button>
         <Button
           id="submit-create-button-folder"
+          size="sm"
+          className="border-none"
           disabled={isCreatingFolder || !validate.folderName}
           loading={isCreatingFolder}
           onClick={handleSubmit}
