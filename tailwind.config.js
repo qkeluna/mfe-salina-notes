@@ -178,6 +178,8 @@ module.exports = {
         'hover-main': 'rgb(var(--color-hover-main) / <alpha-value>)',
         'hover-icon': 'rgb(var(--color-hover-icon) / <alpha-value>)',
         'hover-dropdown': 'rgb(var(--color-hover-dropdown) / <alpha-value>)',
+        'hover-home-dropdown':
+          'rgb(var(--color-hover-home-dropdown) / <alpha-value>)',
         'hover-suggested-replies':
           'rgb(var(--color-hover-suggested-replies) / <alpha-value>)',
         'hover-card': 'rgb(var(--color-hover-card) / <alpha-value>)',
