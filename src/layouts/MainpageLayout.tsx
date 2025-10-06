@@ -34,7 +34,7 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 // import { Icon } from '@iconify/react/dist/iconify.js';
 // import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 // import { AnimatePresence, motion } from 'framer-motion';
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
 
 import { CONFIG } from '@/config/config';
@@ -44,6 +44,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const parentRef = useRef<HTMLDivElement | null>(null);
   const { pathname } = useLocation();
   const isInEmbedAgentRoute = pathname.includes('/agent/embed');
+  const [isHeaderVisible, setIsHeaderVisible] = useState(true);
 
   const { removeUser, removeSalinaToken } = useAuthStore();
   const {
@@ -65,6 +66,13 @@ const MainpageLayout = ({ className, children }: ILayout) => {
 
   const minutes = 30;
   const milliseconds = minutes * 60 * 1000;
+
+  // Handle header visibility when sidebar state changes
+  useEffect(() => {
+    if (isSidebarOpen) {
+      setIsHeaderVisible(true);
+    }
+  }, [isSidebarOpen]);
 
   const handleOnLogout = () => {
     removeUser();
@@ -134,13 +142,13 @@ const MainpageLayout = ({ className, children }: ILayout) => {
 
               <div
                 className={cn(
-                  'mb-1 mt-3 flex items-center justify-start pl-[.9rem]',
-                  isSidebarOpen && 'w-[200px] gap-3',
+                  'mb-1 mt-3 flex items-center justify-start gap-3 pl-[.9rem]',
+                  isSidebarOpen && 'w-[200px]',
                 )}
               >
                 <Button
                   variant="ghost"
-                  className="w-fit p-0 hover:bg-transparent"
+                  className="z-10 w-fit p-0 hover:bg-transparent"
                   onClick={() => setIsSidebarOpen(!isSidebarOpen)}
                   icon={
                     <SidebarToggle className="size-[1.2rem] text-text-paragraph" />
@@ -150,27 +158,24 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                 <motion.div
                   className={cn(
                     'flex flex-shrink-0 items-center gap-2',
-                    !isSidebarOpen && 'hidden',
+                    !isHeaderVisible && 'hidden',
                   )}
-                  variants={{
-                    closed: {
-                      opacity: 0,
-                      x: -20,
-                      transition: {
-                        duration: 0.2,
-                        ease: 'easeInOut',
-                      },
-                    },
-                    open: {
-                      opacity: 1,
-                      x: 0,
-                      transition: {
-                        duration: 0.3,
-                        ease: 'easeOut',
-                      },
-                    },
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={
+                    isSidebarOpen
+                      ? { opacity: 1, x: 0 }
+                      : { opacity: 0, x: -20 }
+                  }
+                  transition={{
+                    delay: 0,
+                    duration: isSidebarOpen ? 0.3 : 0.2,
+                    ease: isSidebarOpen ? 'easeOut' : 'easeInOut',
                   }}
-                  animate={isSidebarOpen ? 'open' : 'closed'}
+                  onAnimationComplete={() => {
+                    if (!isSidebarOpen) {
+                      setIsHeaderVisible(false);
+                    }
+                  }}
                 >
                   <a
                     href={MAIN_ROUTES.HOME}

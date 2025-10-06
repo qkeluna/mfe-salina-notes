@@ -60,40 +60,6 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
 
   const navigate = useNavigate();
 
-  // Animation variants for staggered entry
-  const containerVariants = {
-    closed: {
-      transition: {
-        staggerChildren: 0,
-        staggerDirection: -1,
-      },
-    },
-    open: {
-      transition: {
-        staggerChildren: 0.08,
-      },
-    },
-  };
-
-  const itemVariants = {
-    closed: {
-      opacity: 0,
-      x: -20,
-      transition: {
-        duration: 0.2,
-        ease: 'easeInOut',
-      },
-    },
-    open: {
-      opacity: 1,
-      x: 0,
-      transition: {
-        duration: 0.3,
-        ease: 'easeOut',
-      },
-    },
-  };
-
   const sidebarItems = [
     {
       key: 'home',
@@ -203,18 +169,12 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
   };
 
   return (
-    <motion.div
+    <div
       className={cn(
         'mt-3 flex h-full w-full flex-1 cursor-default flex-col items-start justify-between gap-4 px-2',
       )}
-      variants={containerVariants}
-      animate={isSidebarOpen ? 'open' : 'closed'}
     >
-      <motion.div
-        className={cn('flex w-full flex-1 flex-col gap-2')}
-        variants={containerVariants}
-        animate={isSidebarOpen ? 'open' : 'closed'}
-      >
+      <div className={cn('flex w-full flex-1 flex-col gap-2')}>
         {sidebarItems.map((item, index) => {
           return (
             <TooltipWrapper
@@ -252,8 +212,17 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
                           {item.child.dropdownTrigger}
                           <motion.span
                             className="ml-1 truncate text-xs font-normal text-icon-main"
-                            variants={itemVariants}
-                            animate={isSidebarOpen ? 'open' : 'closed'}
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={
+                              isSidebarOpen
+                                ? { opacity: 1, x: 0 }
+                                : { opacity: 0, x: -20 }
+                            }
+                            transition={{
+                              delay: isSidebarOpen ? index * 0.08 : 0,
+                              duration: isSidebarOpen ? 0.3 : 0.2,
+                              ease: isSidebarOpen ? 'easeOut' : 'easeInOut',
+                            }}
                           >
                             {item.label}
                           </motion.span>
@@ -268,8 +237,17 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
 
                     <motion.span
                       className="truncate text-xs font-normal text-icon-main"
-                      variants={itemVariants}
-                      animate={isSidebarOpen ? 'open' : 'closed'}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={
+                        isSidebarOpen
+                          ? { opacity: 1, x: 0 }
+                          : { opacity: 0, x: -20 }
+                      }
+                      transition={{
+                        delay: isSidebarOpen ? index * 0.08 : 0,
+                        duration: isSidebarOpen ? 0.3 : 0.2,
+                        ease: isSidebarOpen ? 'easeOut' : 'easeInOut',
+                      }}
                     >
                       {item.label}
                     </motion.span>
@@ -279,7 +257,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
             </TooltipWrapper>
           );
         })}
-      </motion.div>
+      </div>
 
       <div className="hidden w-full">
         <div
@@ -297,7 +275,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
           </span>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 
