@@ -28,6 +28,12 @@ import { useFolderStore } from '@/zustand/stores/folderStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { useEffect } from 'react';
+import { motion } from 'framer-motion';
+import {
+  containerVariants,
+  slideUpVariants,
+  computeDelay,
+} from '@/lib/animations';
 import { CgFileDocument } from 'react-icons/cg';
 import { useInView } from 'react-intersection-observer';
 import { useMutation, useQueryClient } from 'react-query';
@@ -251,7 +257,10 @@ const AllNotes = ({
     >
       {notes?.length === 0 && !isLoading ? (
         folderIdPath ? (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-4">
+          <motion.div
+            className="flex h-full w-full flex-col items-center justify-center gap-4"
+            variants={slideUpVariants}
+          >
             <div className="rounded-full bg-gray-500 p-6">
               <CgFileDocument className="h-8 w-8 text-black" />
             </div>
@@ -262,12 +271,14 @@ const AllNotes = ({
                 content.
               </p>
             </div>
-          </div>
+          </motion.div>
         ) : (
-          <EmptyDashboard
-            create={handleCreateNewNote}
-            isLoading={isCreatingNewNote}
-          />
+          <motion.div variants={slideUpVariants}>
+            <EmptyDashboard
+              create={handleCreateNewNote}
+              isLoading={isCreatingNewNote}
+            />
+          </motion.div>
         )
       ) : (
         <div>
@@ -284,12 +295,19 @@ const AllNotes = ({
               {/* @ts-ignore */}
               {true &&
                 notes.map((item, index) => (
-                  <div
+                  <motion.div
                     className={cn(
                       '',
                       index === notes.length - 1 && noteId && 'mb-2',
                     )}
                     key={`${item}-${index}`}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.42,
+                      ease: 'easeOut',
+                      delay: computeDelay(index),
+                    }}
                   >
                     {isPasteToNotes ? (
                       <SingleNoteChip
@@ -307,7 +325,7 @@ const AllNotes = ({
                         key={item._id}
                       />
                     )}
-                  </div>
+                  </motion.div>
                 ))}
             </Masonry>
           </ResponsiveMasonry>
