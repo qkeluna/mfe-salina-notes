@@ -46,6 +46,7 @@ import {
 } from 'react-router-dom';
 import ShuffleLoadAnimation from '../AnimatedLoader/ShuffleLoadAnimation';
 import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
+import EmptySearch from '../EmptySearch/EmptySearch';
 import SingleNoteChip from '../MakeWithAi/SingleNoteChip';
 import NotesCardSkeleton from '../Skeletons/NotesCardSkeleton';
 import SingleNoteCard from './SingleNoteCard';
@@ -256,22 +257,40 @@ const AllNotes = ({
       )}
     >
       {notes?.length === 0 && !isLoading ? (
-        folderIdPath ? (
-          <motion.div
-            className="flex h-full w-full flex-col items-center justify-center gap-4"
-            variants={slideUpVariants}
-          >
-            <div className="rounded-full bg-gray-500 p-6">
-              <CgFileDocument className="h-8 w-8 text-black" />
-            </div>
-            <div className="flex flex-col items-center gap-2">
-              <p className="font-semibold">No notes created</p>
-              <p>
-                You don't have any notes in this folder yet. Start creating
-                content.
-              </p>
-            </div>
+        // If user has searched but no results found, show EmptySearch
+        searchQuery ? (
+          <motion.div variants={slideUpVariants}>
+            <EmptySearch
+              title="No notes found"
+              description={`We couldn't find any notes matching your search.\n Try searching by note title or content keywords, or clear your search to see all notes.`}
+            />
           </motion.div>
+        ) : folderIdPath ? (
+          // If user searched in folder but no results found, show EmptySearch
+          searchQuery ? (
+            <motion.div variants={slideUpVariants}>
+              <EmptySearch
+                title="No notes found"
+                description={`We couldn't find any notes matching your search in this folder.\nTry different keywords or clear your search to see all notes in this folder.`}
+              />
+            </motion.div>
+          ) : (
+            <motion.div
+              className="flex h-full w-full flex-col items-center justify-center gap-4"
+              variants={slideUpVariants}
+            >
+              <div className="rounded-full bg-gray-500 p-6">
+                <CgFileDocument className="h-8 w-8 text-black" />
+              </div>
+              <div className="flex flex-col items-center gap-2">
+                <p className="font-semibold">No notes created</p>
+                <p>
+                  You don't have any notes in this folder yet. Start creating
+                  content.
+                </p>
+              </div>
+            </motion.div>
+          )
         ) : (
           <motion.div variants={slideUpVariants}>
             <EmptyDashboard
