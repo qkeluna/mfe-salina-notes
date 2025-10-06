@@ -19,6 +19,7 @@ import {
   AlertDialogHeader,
 } from '@/components/ui/alert-dialog';
 import { useTheme } from '@/components/ui/theme-provider';
+import { motion } from 'framer-motion';
 import { Toaster } from '@/components/ui/toaster';
 import useIdleTimeout from '@/hooks/useIdleTimeout';
 import { mainLang } from '@/lib/lang/mainLang';
@@ -29,11 +30,11 @@ import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import '@/styles/scrollbar.css';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { useNotesStore } from '@/zustand/stores/notesStore';
+// import { useNotesStore } from '@/zustand/stores/notesStore';
 // import { Icon } from '@iconify/react/dist/iconify.js';
 // import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 // import { AnimatePresence, motion } from 'framer-motion';
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
 
 import { CONFIG } from '@/config/config';
@@ -43,6 +44,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const parentRef = useRef<HTMLDivElement | null>(null);
   const { pathname } = useLocation();
   const isInEmbedAgentRoute = pathname.includes('/agent/embed');
+  const [isHeaderVisible, setIsHeaderVisible] = useState(true);
 
   const { removeUser, removeSalinaToken } = useAuthStore();
   const {
@@ -57,13 +59,20 @@ const MainpageLayout = ({ className, children }: ILayout) => {
     'setIsSidebarOpen',
   ]);
 
-  const { isExplainPopoverOpen } = useNotesStore();
+  // const { isExplainPopoverOpen } = useNotesStore();
   // const { showPip } = videoPlayerStore(['showPip']);
   // const [isSidebarOpen, setSidebarOpen] = useState(false);
   const { theme } = useTheme();
 
   const minutes = 30;
   const milliseconds = minutes * 60 * 1000;
+
+  // Handle header visibility when sidebar state changes
+  useEffect(() => {
+    if (isSidebarOpen) {
+      setIsHeaderVisible(true);
+    }
+  }, [isSidebarOpen]);
 
   const handleOnLogout = () => {
     removeUser();
@@ -109,11 +118,18 @@ const MainpageLayout = ({ className, children }: ILayout) => {
           )} */}
 
           <div className={cn('flex h-screen items-start justify-start')}>
-            <div
+            <motion.div
               className={cn(
-                'h-full cursor-pointer select-none flex-col items-center bg-nav-main pb-6 min-[850px]:flex',
-                isExplainPopoverOpen ? 'hidden' : 'hidden min-[850px]:flex',
+                'hidden h-full cursor-pointer select-none flex-col bg-nav-main pb-6 min-[850px]:flex',
+                theme !== 'light' && 'border-stroke-card/50',
               )}
+              animate={{
+                width: isSidebarOpen ? 200 : 48,
+              }}
+              transition={{
+                duration: 0.3,
+                ease: [0.4, 0, 0.2, 1],
+              }}
             >
               {/* <a href={MAIN_ROUTES.HOME}>
                 <img
@@ -126,37 +142,59 @@ const MainpageLayout = ({ className, children }: ILayout) => {
 
               <div
                 className={cn(
-                  'mb-1 mt-3 flex items-center gap-3',
-                  isSidebarOpen && 'min-w-[200px] pl-[.9rem]',
+                  'mb-1 mt-3 flex items-center justify-start gap-3 pl-[.9rem]',
+                  isSidebarOpen && 'w-[200px]',
                 )}
               >
                 <Button
                   variant="ghost"
-                  className="w-fit p-0 hover:bg-transparent"
+                  className="z-10 w-fit p-0 hover:bg-transparent"
                   onClick={() => setIsSidebarOpen(!isSidebarOpen)}
                   icon={
-                    <SidebarToggle className="size-[1.2rem] text-text-paragraph transition-all duration-200 ease-in-out" />
+                    <SidebarToggle className="size-[1.2rem] text-text-paragraph" />
                   }
                 />
 
-                {isSidebarOpen && (
-                  <div className="flex flex-shrink-0 items-center gap-2">
-                    {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
-                    <a href={MAIN_ROUTES.HOME} className="flex-shrink-0">
-                      <SalinaLogoWIthName className="h-[1.5rem] flex-shrink-0" />
-                    </a>
-                    <p className="text-xxs text-text-paragraph opacity-50">
-                      {CONFIG.APP_VERSION.replace('-alpha', '')}
-                    </p>
-                  </div>
-                )}
+                <motion.div
+                  className={cn(
+                    'flex flex-shrink-0 items-center gap-2',
+                    !isHeaderVisible && 'hidden',
+                  )}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={
+                    isSidebarOpen
+                      ? { opacity: 1, x: 0 }
+                      : { opacity: 0, x: -20 }
+                  }
+                  transition={{
+                    delay: 0,
+                    duration: isSidebarOpen ? 0.3 : 0.2,
+                    ease: isSidebarOpen ? 'easeOut' : 'easeInOut',
+                  }}
+                  onAnimationComplete={() => {
+                    if (!isSidebarOpen) {
+                      setIsHeaderVisible(false);
+                    }
+                  }}
+                >
+                  <a
+                    href={MAIN_ROUTES.HOME}
+                    className="flex-shrink-0"
+                    aria-label="Salina Logo"
+                  >
+                    <SalinaLogoWIthName className="h-[1.5rem] flex-shrink-0" />
+                  </a>
+                  <p className="text-xxs text-text-paragraph opacity-50">
+                    {CONFIG.APP_VERSION.replace('-alpha', '')}
+                  </p>
+                </motion.div>
               </div>
 
               <Sidebar isSidebarOpen={isSidebarOpen} />
-            </div>
+            </motion.div>
 
             <div className="flex w-full flex-col">
-              <div className="main-container h-[calc(100vh-16px)] overflow-hidden">
+              <div className="main-container h-[calc(100vh-16px)]">
                 {children}
                 <Toaster />
               </div>
