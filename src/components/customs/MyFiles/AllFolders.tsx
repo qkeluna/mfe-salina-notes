@@ -56,7 +56,7 @@ const AllFolders = ({ folderType, isModal }: AllFoldersType) => {
     isRefetching: isRefechingFolders,
     fetchNextPage: fetchNextPageFolders,
     hasNextPage: hasNextPageFolders,
-    isLoading: isLoadingFolders,
+    // isLoading: isLoadingFolders,
     isFetchingNextPage,
     // hasPreviousPage,
     // fetchPreviousPage,
@@ -128,36 +128,36 @@ const AllFolders = ({ folderType, isModal }: AllFoldersType) => {
     setFolder({ refetch: refetchFolders });
   }, []);
 
-  if (isLoadingFolders || (isRefechingFolders && !isFetchingNextPage)) {
-    return (
-      <ResponsiveMasonry
-        className="w-full"
-        columnsCountBreakPoints={{
-          350: 1,
-          750: 3,
-          1080: 4,
-        }}
-      >
-        <Masonry gutter="1rem" className="">
-          {Array.from({
-            length: Math.min(
-              totalFolders || FOLDERS_LIMIT,
-              isModal ? 5 : FOLDERS_LIMIT,
-            ),
-          }).map((_, idx) => {
-            return (
-              <div
-                key={`myFiles-skeleton-key-${Math.random() + idx} `}
-                className="w-full"
-              >
-                <SkeletonComponent height={32} width="100%" />
-              </div>
-            );
-          })}
-        </Masonry>
-      </ResponsiveMasonry>
-    );
-  }
+  // if (isLoadingFolders || (isRefechingFolders && !isFetchingNextPage)) {
+  //   return (
+  //     <ResponsiveMasonry
+  //       className="w-full"
+  //       columnsCountBreakPoints={{
+  //         350: 1,
+  //         750: 3,
+  //         1080: 4,
+  //       }}
+  //     >
+  //       <Masonry gutter="1rem" className="">
+  //         {Array.from({
+  //           length: Math.min(
+  //             totalFolders || FOLDERS_LIMIT,
+  //             isModal ? 5 : FOLDERS_LIMIT,
+  //           ),
+  //         }).map((_, idx) => {
+  //           return (
+  //             <div
+  //               key={`myFiles-skeleton-key-${Math.random() + idx} `}
+  //               className="w-full"
+  //             >
+  //               <SkeletonComponent height={32} width="100%" />
+  //             </div>
+  //           );
+  //         })}
+  //       </Masonry>
+  //     </ResponsiveMasonry>
+  //   );
+  // }
 
   return (
     <>
