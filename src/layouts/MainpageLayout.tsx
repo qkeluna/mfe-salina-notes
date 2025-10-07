@@ -45,6 +45,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const { pathname } = useLocation();
   const isInEmbedAgentRoute = pathname.includes('/agent/embed');
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
 
   const { removeUser, removeSalinaToken } = useAuthStore();
   const {
@@ -66,6 +67,14 @@ const MainpageLayout = ({ className, children }: ILayout) => {
 
   const minutes = 30;
   const milliseconds = minutes * 60 * 1000;
+
+  // Handle initial load to prevent animation on mount
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsInitialLoad(false);
+    }, 100); // Small delay to ensure store is hydrated
+    return () => clearTimeout(timer);
+  }, []);
 
   // Handle header visibility when sidebar state changes
   useEffect(() => {
@@ -127,7 +136,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                 width: isSidebarOpen ? 200 : 48,
               }}
               transition={{
-                duration: 0.3,
+                duration: isInitialLoad ? 0 : 0.3,
                 ease: [0.4, 0, 0.2, 1],
               }}
             >
@@ -168,7 +177,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                   }
                   transition={{
                     delay: 0,
-                    duration: isSidebarOpen ? 0.3 : 0.2,
+                    duration: isInitialLoad ? 0 : isSidebarOpen ? 0.3 : 0.2,
                     ease: isSidebarOpen ? 'easeOut' : 'easeInOut',
                   }}
                   onAnimationComplete={() => {

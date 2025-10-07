@@ -18,7 +18,6 @@
 /* eslint-disable react/no-unescaped-entities */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-underscore-dangle */
-import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/use-toast';
 import { useFolderService } from '@/dataServices/bebot/folder';
 import { useNotes } from '@/dataServices/salina/getNotes';
@@ -27,7 +26,7 @@ import { cn } from '@/lib/utils';
 import { useFolderStore } from '@/zustand/stores/folderStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   containerVariants,
@@ -90,6 +89,8 @@ const AllNotes = ({
   const searchQuery = searchParams.get('query');
 
   const { ref, inView } = useInView();
+  const [isFirstPageAnimationsComplete, setIsFirstPageAnimationsComplete] =
+    useState(false);
 
   // Fetch folder data when folderIdPath is present
   const { data: foldersData, refetch: singleFolderRefetch } = getFolders(
@@ -137,6 +138,13 @@ const AllNotes = ({
   });
 
   const notes = infiniteNotesData?.pages.flatMap((page) => page.data) ?? [];
+
+  // Calculate stagger delay using modulo to restart per page
+  const calculatePageBasedDelay = (globalIndex: number) => {
+    const itemsPerPage = 12; // From the limit in getInfiniteNotes
+    const itemIndexInPage = globalIndex % itemsPerPage;
+    return computeDelay(itemIndexInPage);
+  };
 
   // Creates a new note with default content
   const handleCreateNewNote = () => {
@@ -214,6 +222,30 @@ const AllNotes = ({
     }
   }, [notes, setNotes]);
 
+  // Reset animation state when data changes (search, folder change, etc.)
+  useEffect(() => {
+    setIsFirstPageAnimationsComplete(false);
+  }, [searchQuery, folderIdPath, sortTitle]);
+
+  // Calculate when first page animations are complete
+  useEffect(() => {
+    if (notes.length > 0 && !isFirstPageAnimationsComplete) {
+      // Calculate total animation duration: max delay + animation duration
+      const itemsPerPage = 12;
+      const firstPageItemCount = Math.min(itemsPerPage, notes.length);
+      const maxDelay = computeDelay(firstPageItemCount - 1); // Last item's delay in first page
+      const animationDuration = 0.42; // Duration from motion.div
+      const totalDuration = (maxDelay + animationDuration) * 1000; // Convert to milliseconds
+
+      const timer = setTimeout(() => {
+        setIsFirstPageAnimationsComplete(true);
+      }, totalDuration);
+
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [notes.length, isFirstPageAnimationsComplete]);
+
   useEffect(() => {
     const handleRefetch = () => {
       refetch();
@@ -231,18 +263,6 @@ const AllNotes = ({
           isPasteToNotes && 'h-[30rem]',
         )}
       >
-        {makewithairoute && isPasteToNotes && (
-          <div className="flex w-full flex-col gap-2">
-            {Array.from({ length: notes.length }, (_, index) => (
-              <Skeleton
-                progressAnimate
-                className="h-10 w-full"
-                key={`skeleton-${index}`}
-              />
-            ))}
-          </div>
-        )}
-
         <ShuffleLoadAnimation />
       </div>
     );
@@ -325,7 +345,7 @@ const AllNotes = ({
                     transition={{
                       duration: 0.42,
                       ease: 'easeOut',
-                      delay: computeDelay(index),
+                      delay: calculatePageBasedDelay(index),
                     }}
                   >
                     {isPasteToNotes ? (
@@ -354,8 +374,8 @@ const AllNotes = ({
               {/* Intersection Observer trigger */}
               <div ref={ref} className="h-1" />
 
-              {/* Loading indicator */}
-              {isFetchingNextPage && (
+              {/* Loading indicator - only show after first page animations complete */}
+              {isFetchingNextPage && isFirstPageAnimationsComplete && (
                 <ResponsiveMasonry
                   className="w-full"
                   columnsCountBreakPoints={{

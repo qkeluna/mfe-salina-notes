@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils';
 import { useTheme } from '@/components/ui/theme-provider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import {
@@ -58,7 +58,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
   const { pathname } = location;
   const { theme } = useTheme();
 
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
 
   const sidebarItems = [
     {
@@ -93,7 +93,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       key: 'projects',
       label: 'Projects',
       onClick: () => {
-        navigate(MAIN_ROUTES.PROJECTS.DASHBOARD);
+        window.location.href = `${window.location.origin}/chats/projects`;
       },
       icon: (
         <FolderLibrary className="size-5 stroke-icon-main text-icon-main" />
