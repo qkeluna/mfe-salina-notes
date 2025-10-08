@@ -18,7 +18,6 @@
 /* eslint-disable react/no-unescaped-entities */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-underscore-dangle */
-import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/use-toast';
 import { useFolderService } from '@/dataServices/bebot/folder';
 import { useNotes } from '@/dataServices/salina/getNotes';
@@ -27,7 +26,13 @@ import { cn } from '@/lib/utils';
 import { useFolderStore } from '@/zustand/stores/folderStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+  containerVariants,
+  slideUpVariants,
+  computeDelay,
+} from '@/lib/animations';
 import { CgFileDocument } from 'react-icons/cg';
 import { useInView } from 'react-intersection-observer';
 import { useMutation, useQueryClient } from 'react-query';
@@ -40,6 +45,7 @@ import {
 } from 'react-router-dom';
 import ShuffleLoadAnimation from '../AnimatedLoader/ShuffleLoadAnimation';
 import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
+import EmptySearch from '../EmptySearch/EmptySearch';
 import SingleNoteChip from '../MakeWithAi/SingleNoteChip';
 import NotesCardSkeleton from '../Skeletons/NotesCardSkeleton';
 import SingleNoteCard from './SingleNoteCard';
@@ -83,6 +89,8 @@ const AllNotes = ({
   const searchQuery = searchParams.get('query');
 
   const { ref, inView } = useInView();
+  const [isFirstPageAnimationsComplete, setIsFirstPageAnimationsComplete] =
+    useState(false);
 
   // Fetch folder data when folderIdPath is present
   const { data: foldersData, refetch: singleFolderRefetch } = getFolders(
@@ -130,6 +138,13 @@ const AllNotes = ({
   });
 
   const notes = infiniteNotesData?.pages.flatMap((page) => page.data) ?? [];
+
+  // Calculate stagger delay using modulo to restart per page
+  const calculatePageBasedDelay = (globalIndex: number) => {
+    const itemsPerPage = 12; // From the limit in getInfiniteNotes
+    const itemIndexInPage = globalIndex % itemsPerPage;
+    return computeDelay(itemIndexInPage);
+  };
 
   // Creates a new note with default content
   const handleCreateNewNote = () => {
@@ -207,6 +222,30 @@ const AllNotes = ({
     }
   }, [notes, setNotes]);
 
+  // Reset animation state when data changes (search, folder change, etc.)
+  useEffect(() => {
+    setIsFirstPageAnimationsComplete(false);
+  }, [searchQuery, folderIdPath, sortTitle]);
+
+  // Calculate when first page animations are complete
+  useEffect(() => {
+    if (notes.length > 0 && !isFirstPageAnimationsComplete) {
+      // Calculate total animation duration: max delay + animation duration
+      const itemsPerPage = 12;
+      const firstPageItemCount = Math.min(itemsPerPage, notes.length);
+      const maxDelay = computeDelay(firstPageItemCount - 1); // Last item's delay in first page
+      const animationDuration = 0.42; // Duration from motion.div
+      const totalDuration = (maxDelay + animationDuration) * 1000; // Convert to milliseconds
+
+      const timer = setTimeout(() => {
+        setIsFirstPageAnimationsComplete(true);
+      }, totalDuration);
+
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [notes.length, isFirstPageAnimationsComplete]);
+
   useEffect(() => {
     const handleRefetch = () => {
       refetch();
@@ -224,18 +263,6 @@ const AllNotes = ({
           isPasteToNotes && 'h-[30rem]',
         )}
       >
-        {makewithairoute && isPasteToNotes && (
-          <div className="flex w-full flex-col gap-2">
-            {Array.from({ length: notes.length }, (_, index) => (
-              <Skeleton
-                progressAnimate
-                className="h-10 w-full"
-                key={`skeleton-${index}`}
-              />
-            ))}
-          </div>
-        )}
-
         <ShuffleLoadAnimation />
       </div>
     );
@@ -250,24 +277,47 @@ const AllNotes = ({
       )}
     >
       {notes?.length === 0 && !isLoading ? (
-        folderIdPath ? (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-4">
-            <div className="rounded-full bg-gray-500 p-6">
-              <CgFileDocument className="h-8 w-8 text-black" />
-            </div>
-            <div className="flex flex-col items-center gap-2">
-              <p className="font-semibold">No notes created</p>
-              <p>
-                You don't have any notes in this folder yet. Start creating
-                content.
-              </p>
-            </div>
-          </div>
+        // If user has searched but no results found, show EmptySearch
+        searchQuery ? (
+          <motion.div variants={slideUpVariants}>
+            <EmptySearch
+              title="No notes found"
+              description={`We couldn't find any notes matching your search.\n Try searching by note title or content keywords, or clear your search to see all notes.`}
+            />
+          </motion.div>
+        ) : folderIdPath ? (
+          // If user searched in folder but no results found, show EmptySearch
+          searchQuery ? (
+            <motion.div variants={slideUpVariants}>
+              <EmptySearch
+                title="No notes found"
+                description={`We couldn't find any notes matching your search in this folder.\nTry different keywords or clear your search to see all notes in this folder.`}
+              />
+            </motion.div>
+          ) : (
+            <motion.div
+              className="flex h-full w-full flex-col items-center justify-center gap-4"
+              variants={slideUpVariants}
+            >
+              <div className="rounded-full bg-gray-500 p-6">
+                <CgFileDocument className="h-8 w-8 text-black" />
+              </div>
+              <div className="flex flex-col items-center gap-2">
+                <p className="font-semibold">No notes created</p>
+                <p>
+                  You don't have any notes in this folder yet. Start creating
+                  content.
+                </p>
+              </div>
+            </motion.div>
+          )
         ) : (
-          <EmptyDashboard
-            create={handleCreateNewNote}
-            isLoading={isCreatingNewNote}
-          />
+          <motion.div variants={slideUpVariants}>
+            <EmptyDashboard
+              create={handleCreateNewNote}
+              isLoading={isCreatingNewNote}
+            />
+          </motion.div>
         )
       ) : (
         <div>
@@ -284,12 +334,19 @@ const AllNotes = ({
               {/* @ts-ignore */}
               {true &&
                 notes.map((item, index) => (
-                  <div
+                  <motion.div
                     className={cn(
                       '',
                       index === notes.length - 1 && noteId && 'mb-2',
                     )}
                     key={`${item}-${index}`}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.42,
+                      ease: 'easeOut',
+                      delay: calculatePageBasedDelay(index),
+                    }}
                   >
                     {isPasteToNotes ? (
                       <SingleNoteChip
@@ -307,7 +364,7 @@ const AllNotes = ({
                         key={item._id}
                       />
                     )}
-                  </div>
+                  </motion.div>
                 ))}
             </Masonry>
           </ResponsiveMasonry>
@@ -317,8 +374,8 @@ const AllNotes = ({
               {/* Intersection Observer trigger */}
               <div ref={ref} className="h-1" />
 
-              {/* Loading indicator */}
-              {isFetchingNextPage && (
+              {/* Loading indicator - only show after first page animations complete */}
+              {isFetchingNextPage && isFirstPageAnimationsComplete && (
                 <ResponsiveMasonry
                   className="w-full"
                   columnsCountBreakPoints={{

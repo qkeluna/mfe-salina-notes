@@ -11,12 +11,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ModeToggleIcon, ModeToggleItems } from '@/components/ui/mode-toggle';
-import { useTheme } from '@/components/ui/theme-provider';
 import { CONFIG } from '@/config/config';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/components/ui/theme-provider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useLocation } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import {
   ProfileSidebarItem,
@@ -43,7 +44,9 @@ const CustomDropDown = ({
       <DropdownMenuTrigger className="w-full focus-visible:outline-none focus-visible:ring-0">
         {dropdownTrigger}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">{dropdownContent}</DropdownMenuContent>
+      <DropdownMenuContent align="start" className="p-2">
+        {dropdownContent}
+      </DropdownMenuContent>
     </DropdownMenu>
   );
 };
@@ -51,9 +54,11 @@ const CustomDropDown = ({
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 const Sidebar = ({ isSidebarOpen }: Props) => {
   const { user } = useAuthStore();
-  const { theme } = useTheme();
   const location = useLocation();
   const { pathname } = location;
+  const { theme } = useTheme();
+
+  // const navigate = useNavigate();
 
   const sidebarItems = [
     {
@@ -88,7 +93,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       key: 'projects',
       label: 'Projects',
       onClick: () => {
-        window.location.href = `${window.location.origin}${MAIN_ROUTES.PROJECTS.DASHBOARD}`;
+        window.location.href = `${window.location.origin}/chats/projects`;
       },
       icon: (
         <FolderLibrary className="size-5 stroke-icon-main text-icon-main" />
@@ -150,21 +155,30 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
     },
   ];
 
+  const isRouteActive = (route: string): boolean => {
+    // Handle exact matches and specific nested routes
+    if (route === MAIN_ROUTES.CHAT_HOMEPAGE) {
+      return (
+        pathname === '/chats' ||
+        pathname.startsWith('/chats/chat') ||
+        pathname.startsWith('/chats/document')
+      );
+    }
+
+    return pathname === route || pathname.startsWith(`${route}/`);
+  };
+
   return (
     <div
       className={cn(
-        'mt-3 flex h-full w-full flex-1 cursor-default flex-col items-center justify-between gap-4 px-2',
+        'mt-3 flex h-full w-full flex-1 cursor-default flex-col items-start justify-between gap-4 px-2',
       )}
     >
-      <div
-        className={cn(
-          'flex w-full flex-1 flex-col gap-2',
-          !isSidebarOpen && 'items-center',
-        )}
-      >
+      <div className={cn('flex w-full flex-1 flex-col gap-2')}>
         {sidebarItems.map((item, index) => {
           return (
             <TooltipWrapper
+              key={`${item.key}-tooltip-wrapper`}
               content={item.tooltipContent || item.label}
               side="right"
               tooltipContentProps={{
@@ -175,9 +189,9 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
               <div
                 id={`${item.key}-button-sidebar`}
                 className={cn(
-                  'flex cursor-pointer items-center gap-2 whitespace-nowrap p-[.1rem]',
+                  'flex cursor-pointer items-center gap-2 p-[.1rem]',
                   item.disabled && 'pointer-events-none opacity-50',
-                  pathname.includes((item?.route as string) || '1111') &&
+                  isRouteActive(item.route as string) &&
                     'rounded-md bg-hover-icon',
                   index === getIndexFromEnd(sidebarItems, 3) && 'mt-auto',
                   isSidebarOpen && 'rounded-md hover:bg-hover-icon',
@@ -196,11 +210,22 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
                           )}
                         >
                           {item.child.dropdownTrigger}
-                          {isSidebarOpen && (
-                            <span className="ml-1 text-xs font-normal text-icon-main">
-                              {item.label}
-                            </span>
-                          )}
+                          <motion.span
+                            className="ml-1 truncate text-xs font-normal text-icon-main"
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={
+                              isSidebarOpen
+                                ? { opacity: 1, x: 0 }
+                                : { opacity: 0, x: -20 }
+                            }
+                            transition={{
+                              delay: isSidebarOpen ? index * 0.08 : 0,
+                              duration: isSidebarOpen ? 0.3 : 0.2,
+                              ease: isSidebarOpen ? 'easeOut' : 'easeInOut',
+                            }}
+                          >
+                            {item.label}
+                          </motion.span>
                         </p>
                       }
                       dropdownContent={item.child.dropdownContent}
@@ -208,18 +233,24 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
                   </div>
                 ) : (
                   <>
-                    <div className={cn('p-1', index === 0 && 'rounded-full')}>
-                      {item.icon}
-                    </div>
+                    <div className="p-1">{item.icon}</div>
 
-                    <span
-                      className={cn(
-                        'text-xs font-normal text-icon-main',
-                        !isSidebarOpen && 'hidden',
-                      )}
+                    <motion.span
+                      className="truncate text-xs font-normal text-icon-main"
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={
+                        isSidebarOpen
+                          ? { opacity: 1, x: 0 }
+                          : { opacity: 0, x: -20 }
+                      }
+                      transition={{
+                        delay: isSidebarOpen ? index * 0.08 : 0,
+                        duration: isSidebarOpen ? 0.3 : 0.2,
+                        ease: isSidebarOpen ? 'easeOut' : 'easeInOut',
+                      }}
                     >
                       {item.label}
-                    </span>
+                    </motion.span>
                   </>
                 )}
               </div>
@@ -236,13 +267,9 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
           )}
         >
           <span
-            className={`m-0 text-center text-xxs text-icon-main/40 ${
+            className={`m-0 truncate text-center text-xxs text-icon-main/40 ${
               isSidebarOpen ? 'mt-0 text-left' : ''
             }`}
-            // className={cn(
-            //   'text-xxs text-center text-black/40 m-0 mt-4',
-            //   isSidebarOpen && 'mt-2',
-            // )}
           >
             {CONFIG.APP_VERSION}
           </span>
