@@ -1,6 +1,7 @@
 export { default as Chevron } from './Chevron';
 export { default as Close } from './Close';
 export { default as File2 } from './File2';
+export { default as Folder2 } from './Folder2';
 export { default as Trash } from './Trash';
 export { default as PictureInPictureExit } from './PictureInPictureExit';
 export { default as DeleteOutlined } from './DeleteOutlined';

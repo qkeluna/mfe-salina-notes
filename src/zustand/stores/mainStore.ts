@@ -77,6 +77,8 @@ export interface MainStoreState {
   setShowMakeWithAiContent: (value: boolean) => void;
   activePdfID: any | undefined;
   setActivePdfID: (value: any | undefined) => void;
+  currentPage: number;
+  setCurrentPage: (value: number) => void;
   modalConfig: ModalConfig;
   setModalConfig: (modalConfig: ModalConfig) => void;
   closeModal: (modalConfig?: ModalConfig, stayInModal?: boolean) => void;
@@ -113,6 +115,9 @@ export interface MainStoreState {
 
   isSidebarOpen: boolean;
   setIsSidebarOpen: (value: boolean) => void;
+
+  activeIcon: string[];
+  setActiveIcon: (value: string[]) => void;
 }
 
 const middleWare: StateCreator<MainStoreState> = (set) => ({
@@ -168,6 +173,8 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
     set({ showMakeWithAiContent: value }),
   activePdfID: '',
   setActivePdfID: (value: any | undefined) => set({ activePdfID: value }),
+  currentPage: 1,
+  setCurrentPage: (value: number) => set({ currentPage: value }),
   useImageGenerator: false,
   setUseImageGenerator: (value: boolean) => set({ useImageGenerator: value }),
   resetMainStore: () => {
@@ -218,6 +225,9 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
 
   isSidebarOpen: false,
   setIsSidebarOpen: (value) => set({ isSidebarOpen: value }),
+
+  activeIcon: [],
+  setActiveIcon: (value: string[]) => set({ activeIcon: value }),
 });
 
 const mainStore = create<MainStoreState>()(
