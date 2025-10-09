@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable consistent-return */
 /* eslint-disable no-lonely-if */
-import { useTheme } from '@/providers/ThemeProvider';
+import { useTheme } from '@/components/ui/theme-provider';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useState } from 'react';
 

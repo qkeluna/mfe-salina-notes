@@ -3,7 +3,7 @@ import Icon from '@/assets/icons/Icon';
 import { Progress } from '@/components/ui/progress';
 import { truncatedFileName } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
-import { useTheme } from '@/providers/ThemeProvider';
+import { useTheme } from '@/components/ui/theme-provider';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useEffect, useRef, useState } from 'react';
 

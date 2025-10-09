@@ -30,7 +30,7 @@ import { IProject } from '@/lib/typings/IProject';
 import { ITranscribeSchema } from '@/lib/typings/ISalina';
 import { IPart, LinkProps, UploadedFileProps } from '@/lib/typings/IUpload';
 import { cn, getFileExtension } from '@/lib/utils';
-import { useTheme } from '@/providers/ThemeProvider';
+import { useTheme } from '@/components/ui/theme-provider';
 import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useLogStore } from '@/zustand/stores/logStore';

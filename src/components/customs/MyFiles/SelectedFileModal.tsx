@@ -9,7 +9,7 @@ import { bytesToMB } from '@/lib/helpers/numberFormat';
 import { IFolderFile } from '@/lib/typings/IBebotFolder';
 import { INoteObject } from '@/lib/typings/IProject';
 import { cn } from '@/lib/utils';
-import { useTheme } from '@/providers/ThemeProvider';
+import { useTheme } from '@/components/ui/theme-provider';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useEffect, useRef, useState } from 'react';
