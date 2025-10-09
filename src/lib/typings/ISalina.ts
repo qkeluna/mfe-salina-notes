@@ -106,6 +106,14 @@ export type ICreateUploadLinksResponsePayload = {
   is_multipart: boolean;
 };
 
+export type ICreateUploadLinksResponse = {
+  success: boolean;
+  server_response: string;
+  upload_id: string | null;
+  presigned_url: string[];
+  is_multipart: boolean;
+};
+
 export type IGetLinks = {
   process_id: string;
   file_type: string;

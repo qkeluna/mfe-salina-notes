@@ -82,6 +82,12 @@ export const getDateDistanceV1 = (
   return relativeDateUpdated;
 };
 
+// get File Extension
+export const getFileExtension = (fileName: string | undefined): string => {
+  if (!fileName) return '';
+  return fileName.split('.').pop() || '';
+};
+
 export const getDateComparisonResult = (dateCreated: string) => {
   // Convert date_created to Luxon DateTime object
   const createdDate = DateTime.fromFormat(
