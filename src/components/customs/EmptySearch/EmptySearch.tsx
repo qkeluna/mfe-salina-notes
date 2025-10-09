@@ -1,4 +1,4 @@
-import { SearchThinIcon } from '@/assets/icons';
+import Note from '@/assets/icons/Note';
 import { cn } from '@/lib/utils';
 
 /**
@@ -63,12 +63,12 @@ const EmptySearch = ({ className, title, description }: EmptySearchProps) => {
     >
       {/* Search icon in a circular background */}
       <div className="rounded-full bg-[#ECECEC] p-6">
-        <SearchThinIcon className="size-8 stroke-[#050505] text-[#050505]" />
+        <Note className="size-8 stroke-[#050505] text-[#050505]" />
       </div>
 
       {/* Empty search message */}
       <div className="flex flex-col items-center gap-2">
-        <p className="font-semibold">{title}</p>
+        <p className="font-semibold text-accent-main">{title}</p>
         <div className="text-center">
           {description.split('\n').map((line) => (
             <p key={line.slice(0, 20)}>{line}</p>

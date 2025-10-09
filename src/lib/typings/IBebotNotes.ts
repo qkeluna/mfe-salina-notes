@@ -8,3 +8,9 @@ export interface IGetNotesResponsePayload {
   data: z.infer<typeof noteSchema>[];
   metadata: z.infer<typeof ResponseMetaPaginationSchema>;
 }
+
+export interface IUpdateNoteFilesPayload {
+  id: string;
+  add_files: string[];
+  remove_file: string;
+}
