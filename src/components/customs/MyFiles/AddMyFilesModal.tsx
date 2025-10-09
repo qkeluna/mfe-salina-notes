@@ -387,7 +387,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
       </div>
 
       {selectedFiles.length > 0 && (
-        <div className="fixed bottom-0 flex w-full justify-between rounded border-t border-stroke-card bg-header-card px-8 py-4 text-text-paragraph">
+        <div className="fixed bottom-0 z-50 flex w-full justify-between rounded border-t border-stroke-card bg-header-card px-8 py-4 text-text-paragraph">
           <div className="flex items-center gap-2 font-semibold">
             <button onClick={() => setSelectedFiles([])}>
               <Icon.Close className="size-4" />

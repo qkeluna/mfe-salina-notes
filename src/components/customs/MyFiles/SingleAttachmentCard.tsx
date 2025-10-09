@@ -44,16 +44,7 @@ const SingleAttachmentCard = ({
   };
 
   if (!fileObjects || fileObjects.length === 0) {
-    return (
-      <div
-        className={cn(
-          'flex items-center justify-center rounded-lg border border-stroke-card bg-background-main p-6',
-          className,
-        )}
-      >
-        <p className="text-text-placeholder">No files attached</p>
-      </div>
-    );
+    return null;
   }
 
   return (
