@@ -11,6 +11,7 @@ export interface IGetNotesResponsePayload {
 
 export interface IUpdateNoteFilesPayload {
   id: string;
-  add_files: string[];
-  remove_file: string;
+  action: string;
+  file_ids?: string[];
+  worknote_ids?: string[];
 }

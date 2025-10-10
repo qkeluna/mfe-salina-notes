@@ -193,9 +193,9 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
     try {
       const payload = {
         id: noteId,
-        add_files: selectedFiles,
-        remove_file: '',
-      };
+        action: 'add',
+        file_ids: selectedFiles,
+      } as { id: string; action: string; file_ids: string[] };
 
       await updateNoteFilesMutation(payload);
 
