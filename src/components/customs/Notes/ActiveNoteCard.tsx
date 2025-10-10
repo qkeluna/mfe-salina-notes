@@ -31,6 +31,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useTheme } from '@/components/ui/theme-provider';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
@@ -82,6 +83,8 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
   );
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const { addMyFilesModalOpen, setAddMyFilesModalOpen } = useMyFilesStore();
+
+  const { theme } = useTheme();
 
   useEffect(() => {
     const handleDropdownClick = () => {
@@ -337,7 +340,11 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                           <Button
                             id="add-files-button-projects"
                             variant="secondary"
-                            className="mt-[5px] rounded-lg bg-button-new-chat py-1.5 text-sm font-medium text-white hover:text-white focus:outline-none focus:ring-0 focus-visible:ring-transparent"
+                            className={cn(
+                              `mt-[5px] rounded-lg bg-button-new-chat py-1.5 text-sm font-medium text-white hover:text-white focus:outline-none focus:ring-0 focus-visible:ring-transparent`,
+                              `${theme === 'dark' ? 'hover:bg-primary-500/80' : ''}`,
+                            )}
+
                             // icon={
                             //   <PlusIcon
                             //     width={16}
