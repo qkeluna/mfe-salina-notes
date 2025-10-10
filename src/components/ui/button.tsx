@@ -1,13 +1,13 @@
 /* eslint-disable react/button-has-type */
-import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
+import * as React from 'react';
 
 import { cn } from '@/lib/utils';
 import { AnimatedLoader } from '../customs/AnimatedLoader/AnimatedLoader';
 import { Flex } from '../customs/Wrappers';
 
 export const buttonVariants = cva(
-  ' whitespace-nowrap rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950 disabled:pointer-events-none disabled:opacity-50',
+  ' whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950 disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
@@ -100,7 +100,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
                 />
               )}
               {!loading && icon}
-              {children && <span className={innerChildClass}>{children}</span>}
+              {children && (
+                <span className={cn('pt-[0.5px]', innerChildClass)}>
+                  {children}
+                </span>
+              )}
             </Flex>
           ) : (
             <span className={innerChildClass}>{children}</span>

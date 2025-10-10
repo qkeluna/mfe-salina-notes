@@ -3,9 +3,9 @@
 /* eslint-disable react/no-unstable-nested-components */
 /* eslint-disable react/no-danger */
 import { useTheme } from '@/components/ui/theme-provider';
+import { chatExtensionService } from '@/dataServices/salina/chatExtension';
 import { cn } from '@/lib/utils';
 import { useNotesStore } from '@/zustand/stores/notesStore';
-import { chatExtensionService } from '@/dataServices/salina/chatExtension';
 // import { debounce } from 'lodash';
 import { toast } from '@/components/ui/use-toast';
 import { CONFIG } from '@/config/config';
@@ -1038,7 +1038,11 @@ const BlockNoteContent = ({
         // onBlur={toggleOnBlur}
         // onChange handler is temporarily disabled
         // onChange={onChange}
-        className={cn('h-full w-full', isTagsModalOpen && 'hidden')}
+        className={cn(
+          'h-full w-full selection:bg-[#B4D7FE]',
+          isTagsModalOpen && 'hidden',
+          theme !== 'light' && 'selection:text-[#333333]',
+        )}
         sideMenu={false}
         filePanel={false}
       >
