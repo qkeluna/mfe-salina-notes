@@ -66,18 +66,17 @@ const SortData = ({
       >
         <SelectValue className="font-normal" placeholder="Sort" />
       </SelectTrigger>
-      <SelectContent align="end">
-        {/* <SelectItem value="agent-name-asc">A - Z</SelectItem>
-        <SelectItem value="agent-name-desc">Z - A</SelectItem>
-        <SelectItem value="date-created-desc">Latest</SelectItem>
-        <SelectItem value="date-created-asc">Oldest</SelectItem> */}
-
+      <SelectContent
+        align="end"
+        className="border-none bg-popup-menu p-2 shadow-inputFieldFocused"
+      >
         {sortItems.map((sort) => {
           return (
             <SelectItem
               key={`${sort.value}`}
               value={sort.value}
               id={`${sort.value}-button`}
+              className="cursor-pointer hover:bg-card-hover hover:text-text-paragraph focus:bg-card-hover"
             >
               {sort.label}
             </SelectItem>

@@ -24,6 +24,70 @@ export const BUBOY = {
     PRESIGNED_URL: `${CONFIG.BUBOY_API_URL}/file/get_file_presigned_url`,
     ABORT_UPLOAD: `${CONFIG.BUBOY_API_URL}/file/abort_upload`,
   },
+
+  AGENTS: {
+    HOMEPAGE: `${CONFIG.BUBOY_API_URL}/agents/homepage`,
+    LEARN: `${CONFIG.BUBOY_API_URL}/agents/unified_agents`,
+    TAGS: `${CONFIG.BUBOY_API_URL}/agents/tags`,
+    TAG: `${CONFIG.BUBOY_API_URL}/agents/agent-tags`,
+    ALL: `${CONFIG.BUBOY_API_URL_V2}/buboy/agents`,
+    CREATE: `${CONFIG.BUBOY_API_URL}/agents/create`,
+    UPDATE: `${CONFIG.BUBOY_API_URL}/agents/update`,
+    DELETE: `${CONFIG.BUBOY_API_URL}/agents/delete`,
+    SHARE: `${CONFIG.BUBOY_API_URL}/agents/share`,
+    LIST: `${CONFIG.BUBOY_API_URL}/agents/check_agent`,
+    PERSONA: {
+      GET_ALL_PERSONA: `${CONFIG.BUBOY_API_URL}/agents/persona`,
+      CREATE_PERSONA: `${CONFIG.BUBOY_API_URL}/agents/persona/create`,
+      UPDATE_PERSONA: `${CONFIG.BUBOY_API_URL}/agents/persona/update`,
+      DELETE_PERSONA: `${CONFIG.BUBOY_API_URL}/agents/persona/delete`,
+    },
+    CATEGORY: {
+      GET_ALL_CATEGORY: `${CONFIG.BUBOY_API_URL}/agents/category`,
+      CREATE_CATEGORY: `${CONFIG.BUBOY_API_URL}/agents/category/create`,
+      UPDATE_CATEGORY: `${CONFIG.BUBOY_API_URL}/agents/category/update`,
+      DELETE_CATEGORY: `${CONFIG.BUBOY_API_URL}/agents/category/delete`,
+    },
+    STATS: {
+      VIEW: `${CONFIG.BUBOY_API_URL}/agents/stats/view`,
+      SHARE: `${CONFIG.BUBOY_API_URL}/agents/stats/share`,
+      PROMPT: `${CONFIG.BUBOY_API_URL}/agents/stats/prompt`,
+    },
+    LIKES: `${CONFIG.BUBOY_API_URL}/agents/likes/action`,
+    FEEDBACK: `${CONFIG.BUBOY_API_URL}/agents/likes`,
+    ALL_FOLDERS: `${CONFIG.BUBOY_API_URL}/agents/folder`,
+    CREATE_FOLDER: `${CONFIG.BUBOY_API_URL}/agents/folder/create`,
+    UPDATE_FOLDER: `${CONFIG.BUBOY_API_URL}/agents/folder/update`,
+    DELETE_FOLDER: `${CONFIG.BUBOY_API_URL}/agents/folder/delete`,
+    REMOVE_AGENT: `${CONFIG.BUBOY_API_URL}/agents/folder/remove_agent`,
+    CHAT_THREADS: {
+      ALL: `${CONFIG.BUBOY_API_URL}/chat_threads`,
+      CREATE: `${CONFIG.BUBOY_API_URL}/chat_threads/create`,
+      FILES: `${CONFIG.BUBOY_API_URL}/chat_threads/chat_thread`,
+      UPDATE: `${CONFIG.BUBOY_API_URL}/chat_threads/update`,
+    },
+    ALL_ICONS: `${CONFIG.BUBOY_API_URL}/agents/icons`,
+    MESSAGE: {
+      ALL: `${CONFIG.BUBOY_API_URL}/messages`,
+      ALL_LOGOUT: `${CONFIG.BUBOY_API_URL}/agents/guest/messages`,
+      SHARE_CREATE_CHAT: `${CONFIG.BUBOY_API_URL}/agents/guest/chat_thread/create`,
+      SHARE_CREATE: `${CONFIG.BUBOY_API_URL}/messages/share/create`,
+      DECRYPT_MESSAGE: `${CONFIG.BUBOY_API_URL}/messages/share/decrypt_url`,
+      SHARED_MESSAGE: `${CONFIG.BUBOY_API_URL}/messages/share`,
+      DELETE: `${CONFIG.BUBOY_API_URL}/messages/delete`,
+      UPDATE: `${CONFIG.BUBOY_API_URL}/messages/update`,
+      CONTINUE_CHAT: `${CONFIG.BUBOY_API_URL}/messages/share/chat`,
+    },
+    LLM: {
+      CHAT: `${CONFIG.BUBOY_LLM_API_URL}/agents/variable-chat-completion`,
+      SUGGESTED_REPLIES: `${CONFIG.BUBOY_LLM_API_URL}/message/suggest-reply`,
+      TEST_PROMPT: `${CONFIG.BUBOY_LLM_API_URL}/agents/testing/variable-chat-completion`,
+    },
+    AGENTFILES: `${CONFIG.BUBOY_API_URL}/agents/agent_file`,
+    FILES: `${CONFIG.BUBOY_API_URL}/agents/files`,
+    UPLOAD: `${CONFIG.BUBOY_API_URL}/agents/files/upload`,
+    FILE_DELETE: `${CONFIG.BUBOY_API_URL}/agents/files/delete`,
+  },
 };
 
 export const BEBOT = {
@@ -74,6 +138,7 @@ export const BEBOT = {
     MAKE_WITH_AI: `${CONFIG.BEBOT_LLM_API_URL}/agents/make-with-ai`,
     CHAT_BOT: `${CONFIG.BEBOT_LLM_API_URL}/agents/chatbot`,
     CHAT_BOT_SUMMARY: `${CONFIG.BEBOT_LLM_API_URL}/agents/chatbot/summary`,
+    CHAT_EXTENSION: `${CONFIG.BEBOT_LLM_API_URL}/v1/extension/chat`,
   },
   UTILS: {
     SUGGESTED_REPLIES: `${CONFIG.BEBOT_LLM_API_URL}/utils/suggest-reply`,
@@ -106,6 +171,17 @@ export const BEBOT = {
       UPDATE_DOCUMENT: `${CONFIG.BEBOT_API_URL_V2}/document-translate/document/update`,
     },
   },
+  PROJECTS: {
+    CREATE: `${CONFIG.BEBOT_API_URL_V2}/project/create`,
+    GET: `${CONFIG.BEBOT_API_URL_V2}/project/`,
+    GET_SINGLE_PROJECT: (projectId: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/project/${projectId}`,
+    DELETE: `${CONFIG.BEBOT_API_URL_V2}/project/delete`,
+    PUT: `${CONFIG.BEBOT_API_URL_V2}/project/update`,
+    UPDATE_FILES: `${CONFIG.BEBOT_API_URL_V2}/project/update/files`,
+    UPDATE_NOTES: `${CONFIG.BEBOT_API_URL_V2}/project/update/notes`,
+    UPDATE_ROOMS: `${CONFIG.BEBOT_API_URL_V2}/project/update/chat-rooms`,
+  },
 };
 
 export const SALINA = {
@@ -123,6 +199,8 @@ export const SALINA = {
     UPDATE_NOTE: `${CONFIG.BEBOT_API_URL_V2}/note/update`,
     DELETE_NOTE: (noteId: string) =>
       `${CONFIG.BEBOT_API_URL_V2}/note/delete/${noteId}`,
+    EXPLAIN: `${CONFIG.BEBOT_LLM_API_URL}/utils/note-explain`,
+    UPDATE_FILES_NOTE: `${CONFIG.BEBOT_API_URL_V2}/note/update/files`,
   },
 
   WEBSOCKET: {
@@ -145,14 +223,65 @@ export const SALINA = {
   },
 
   NEW_WORKFLOW: {
+    CREATE_PROCESS_ID: `${CONFIG.SALINA_API_URL_V1}/transcribe/process_id`,
+    UPLOAD_VIDEO: `${CONFIG.SALINA_API_URL_V1}/transcribe/upload_file`,
+    COMPLETE_UPLOAD: `${CONFIG.SALINA_API_URL_V1}/transcribe/complete_upload`,
+    PROCESS_VIDEO: `${CONFIG.API_URL}/transcribed/process_video`,
+    GET_FILE_URL: `${CONFIG.SALINA_API_URL_V1}/transcribe/get_file_url`,
+    ABORT_UPLOAD: `${CONFIG.API_URL}/transcribed/abort_upload`,
     GET_JSON_WAVEFORM: `${CONFIG.API_URL}/api-services/waveform/json`,
     WS_PROGRESSIVE_RESPONSE: `${CONFIG.API_URL}/ws`,
-    SIEVE: `${CONFIG.API_URL}/sieve/job/push`,
+    SIEVE: `${CONFIG.SALINA_API_URL_V1}/transcribe/sieve/job/push`,
+    PUSH: `${CONFIG.SALINA_API_URL_V1}/transcribe/sieve/job/push`,
     GENERATE_SUMMARY: `${CONFIG.BEBOT_LLM_API_URL}/utils/summarization`,
+    SYNC_TRANSCRIPTION: `${CONFIG.API_URL}/sync/transcript`,
+    VIDEO_SUBTITLE: `${CONFIG.SALINA_API_URL_V1}/transcribe/subtitle`,
+  },
+
+  TRANSCRIBE: {
+    UPLOAD_LINK: `${CONFIG.API_URL}/transcribed/upload_video_url`,
+    PROCESS_LINK: `${CONFIG.API_URL}/transcribed/process_video_url`,
+    REPROCESS_LINK: `${CONFIG.API_URL}/transcribed/reprocess_yt`,
+    GET_INFO: `${CONFIG.SALINA_API_URL_V1}/transcribe/`,
+    FILE_UPLOAD: `${CONFIG.API_URL}/transcribed/create`,
+    GET_FILE_URL: `${CONFIG.API_URL}/transcribed/video_stream`,
+    UPDATE_PROOFREAD: `${CONFIG.API_URL}/transcribed/update/proofread_timestamps`,
+    UPDATE_TIMESTAMPS: `${CONFIG.API_URL}/transcribed/update/update_timestamp`,
+    ADD_TIMESTAMPS: `${CONFIG.API_URL}/transcribed/update/add_timestamp`,
+    DELETE_TIMESTAMP: `${CONFIG.API_URL}/transcribed/update/delete_timestamp`,
+    TAGS: {
+      ADD: '/transcribed/tags/add',
+      REMOVE: '/transcribed/tags/remove',
+    },
+
+    TRANSLATE: {
+      CREATE: `${CONFIG.API_URL}/transcribed/translation/create`,
+      GET: `${CONFIG.API_URL}/transcribed/translation/show`,
+      TEXT: `${CONFIG.API_URL}/text_translate`,
+      UPDATE_TIMESTAMP: `${CONFIG.API_URL}/transcribed/translation/update/update_timestamp`,
+      ADD_TIMESTAMP: `${CONFIG.API_URL}/transcribed/translation/update/update_timestamp`,
+    },
+
+    AUDIO_STREAM: `${CONFIG.API_URL}/transcribed/audio_stream`,
+    EXPORT: `${CONFIG.API_URL}/transcribed/download_`,
+    EXPORT_TRANSLATION: `${CONFIG.API_URL}/transcribed/translation/download_`,
+    GENERATE_SHARE_LINK: `${CONFIG.API_URL}/transcribed/share/create`,
+    GET_SHARE_DETAILS: `${CONFIG.API_URL}/transcribed/share/details`,
+    GET_TRANSCRIBE_SHARE: `${CONFIG.API_URL}/transcribed/share`,
+    GET_SHARE_FILE_LINK: `${CONFIG.API_URL}/transcribed/share/video_stream`,
+    SHARE_AUDIO_STREAM: `${CONFIG.API_URL}/transcribed/share/audio_stream`,
+
+    SYNC: {
+      UPDATE: `${CONFIG.API_URL}/sync/transcript`,
+      TRANSLATION: {
+        UPDATE: `${CONFIG.API_URL}/sync/translation`,
+      },
+    },
   },
 };
 
 export const NEW_WORKFLOW = {
   push: `${CONFIG.SALINA_API_URL_V1}/sieve/job/push`,
   ABORT_UPLOAD: `${CONFIG.API_URL}/sieve/job/abort`,
+  PUSH_REPROCESS: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/reprocess_transcription`,
 };

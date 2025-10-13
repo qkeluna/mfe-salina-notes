@@ -58,6 +58,7 @@ const SingleFile = (props: Props) => {
     chat_rooms,
     foldered_by_user,
     is_default,
+    worknote_id,
   } = props;
 
   const { pathname } = useLocation();
@@ -287,6 +288,12 @@ const SingleFile = (props: Props) => {
     return '';
   };
 
+  const getDisplayFileType = () => {
+    if (worknote_id) return 'WORKNOTE';
+    if (videoFiles.includes(file_type!)) return file_type;
+    return 'PDF';
+  };
+
   type CardScoreType = {
     chats: number;
     max_chats: number;
@@ -503,7 +510,7 @@ const SingleFile = (props: Props) => {
                     'flex-1 truncate bg-red-500/0 text-[.9rem] font-medium capitalize',
                   )}
                 >
-                  {!videoFiles.includes(file_type!) ? 'PDF' : file_type}
+                  {getDisplayFileType()}
                 </p>
               </div>
 

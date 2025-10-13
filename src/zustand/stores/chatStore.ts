@@ -69,6 +69,15 @@ export interface ChatStore {
 
   isDoneGeneratingActivity: boolean;
   setIsDoneGeneratingActivity: (value: boolean) => void;
+
+  activityHeaderTitle: string;
+  setActivityHeader: (value: string) => void;
+
+  activityProgress: number;
+  setActivityProgress: (value: number) => void;
+
+  activityDuration: string;
+  setActivityDuration: (value: string) => void;
 }
 
 const chatStore = create<ChatStore>()((set) => {
@@ -149,6 +158,15 @@ const chatStore = create<ChatStore>()((set) => {
     isDoneGeneratingActivity: false,
     setIsDoneGeneratingActivity: (value: boolean) =>
       set({ isDoneGeneratingActivity: value }),
+
+    activityHeaderTitle: '',
+    setActivityHeader: (value: string) => set({ activityHeaderTitle: value }),
+
+    activityProgress: 0,
+    setActivityProgress: (value: number) => set({ activityProgress: value }),
+
+    activityDuration: '0.00',
+    setActivityDuration: (value: string) => set({ activityDuration: value }),
   };
 });
 

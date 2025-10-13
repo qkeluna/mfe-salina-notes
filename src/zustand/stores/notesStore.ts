@@ -21,6 +21,16 @@ type SummaryStoreType = {
   setIsTagsModalOpen: (value: boolean) => void; // Function to set the tags modal open state
   isLoading: boolean; // Boolean to indicate loading state
   setIsLoading: (value: boolean) => void; // Function to set the loading state
+  isExplainPopoverOpen: boolean; // Boolean to check if explain popover is open
+  setIsExplainPopoverOpen: (value: boolean) => void; // Function to set the explain popover open state
+  explainSelectedText: string; // Text selected for explanation
+  setExplainSelectedText: (value: string) => void; // Function to set the selected text for explanation
+  explainResponse: string; // AI explanation response
+  setExplainResponse: (value: string) => void; // Function to set the explanation response
+  isExplainLoading: boolean; // Boolean to indicate if explanation is loading
+  setIsExplainLoading: (value: boolean) => void; // Function to set explanation loading state
+  explainError: string; // Error message for explanation
+  setExplainError: (value: string) => void; // Function to set explanation error
 };
 
 /**
@@ -46,4 +56,16 @@ export const useNotesStore = create<SummaryStoreType>((set) => ({
   setIsTagsModalOpen: (value: boolean) => set({ isTagsModalOpen: value }),
   isLoading: true,
   setIsLoading: (value: boolean) => set({ isLoading: value }),
+  isExplainPopoverOpen: false,
+  setIsExplainPopoverOpen: (value: boolean) =>
+    set({ isExplainPopoverOpen: value }),
+  explainSelectedText: '',
+  setExplainSelectedText: (value: string) =>
+    set({ explainSelectedText: value }),
+  explainResponse: '',
+  setExplainResponse: (value: string) => set({ explainResponse: value }),
+  isExplainLoading: false,
+  setIsExplainLoading: (value: boolean) => set({ isExplainLoading: value }),
+  explainError: '',
+  setExplainError: (value: string) => set({ explainError: value }),
 }));

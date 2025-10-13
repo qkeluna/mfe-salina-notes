@@ -74,7 +74,7 @@ const Modal = ({
 
       <div
         className={cn(
-          'scale child scale-0 rounded-md bg-background-main p-2 text-text-paragraph',
+          'scale child scale-0 rounded-md bg-background-main text-text-paragraph',
           className,
         )}
 

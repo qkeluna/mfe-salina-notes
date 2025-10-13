@@ -3,6 +3,7 @@
 /* eslint-disable react/no-unstable-nested-components */
 /* eslint-disable react/no-danger */
 import { useTheme } from '@/components/ui/theme-provider';
+import { chatExtensionService } from '@/dataServices/salina/chatExtension';
 import { cn } from '@/lib/utils';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 // import { debounce } from 'lodash';
@@ -26,6 +27,7 @@ import {
 import '@blocknote/react/style.css';
 import { useEffect, useRef, useState } from 'react';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
+import NoteExplain from './NoteExplain';
 
 /**
  * BlockNoteContent component adds and updates new content for notes using the BlockNoteContent dependencies.
@@ -51,9 +53,24 @@ const BlockNoteContent = ({
   handleContentChange,
   selectedNoteTitle,
 }: any) => {
-  const { isTagsModalOpen, setCurrentNote } = useNotesStore();
+  const {
+    isTagsModalOpen,
+    setCurrentNote,
+    isExplainPopoverOpen,
+    setIsExplainPopoverOpen,
+    explainSelectedText,
+    setExplainSelectedText,
+    setExplainResponse,
+    setIsExplainLoading,
+    setExplainError,
+    isExplainLoading,
+  } = useNotesStore();
   const [isUploading, setIsUploading] = useState(false);
   const [isEmbedding, setIsEmbedding] = useState(false);
+  const [popoverPosition, setPopoverPosition] = useState<{
+    top: number;
+    left: number;
+  } | null>(null);
 
   const editor = useCreateBlockNote({
     uploadFile: async (file: File) => {
@@ -94,9 +111,6 @@ const BlockNoteContent = ({
 
         // Return the direct link so BlockNote embeds it in the document
         return link;
-      } catch (err) {
-        console.error('Error uploading file:', err);
-        throw err; // BlockNote will surface this
       } finally {
         setIsUploading(false);
         // keep isEmbedding true until the user finishes drop/insert
@@ -112,6 +126,317 @@ const BlockNoteContent = ({
   const clickedDragHandleButton = useRef(false);
   const debouncedSaveRef = useRef<any>(null);
   const { theme } = useTheme();
+
+  /**
+   * Generates a random ID for the chat room
+   */
+  const generateRandomId = () => {
+    return Math.random().toString(36).substring(2) + Date.now().toString(36);
+  };
+
+  /**
+   * Handles the Explain button functionality
+   * Gets selected text and triggers explain feature with streaming
+   */
+  const handleExplain = async () => {
+    try {
+      const selection = editor.getSelection();
+
+      if (!selection) {
+        toast({
+          title: 'No Selection',
+          description: 'Please select some text to explain.',
+          variant: 'destructive',
+          duration: 3000,
+        });
+        return;
+      }
+
+      // Get selected text content
+      const selectedBlocks = selection.blocks
+        .map((blockId) => editor.getBlock(blockId))
+        .filter(Boolean);
+
+      if (selectedBlocks.length === 0) {
+        toast({
+          title: 'No Content Selected',
+          description: 'Please select some text content to explain.',
+          variant: 'destructive',
+          duration: 3000,
+        });
+        return;
+      }
+
+      // Extract text from selected blocks
+      let selectedText = '';
+      selectedBlocks.forEach((block) => {
+        if (block && block.content && Array.isArray(block.content)) {
+          // Extract text from content
+          const contentText = block.content
+            .map((content: any) => content.text || '')
+            .join('')
+            .trim();
+          if (contentText) {
+            selectedText += `${contentText} `;
+          }
+        }
+      });
+
+      selectedText = selectedText.trim();
+
+      if (!selectedText) {
+        toast({
+          title: 'No Text Found',
+          description: 'Please select text content to explain.',
+          variant: 'destructive',
+          duration: 3000,
+        });
+        return;
+      }
+
+      // Calculate position for the popover - positioned below the toolbar
+      const calculatePopoverPosition = () => {
+        try {
+          // Get the container element to calculate relative positions
+          const container = document.querySelector(
+            '.w-full.h-full.relative',
+          ) as HTMLElement;
+          const containerRect = container?.getBoundingClientRect();
+
+          if (!containerRect) {
+            return {
+              top: 100,
+              left: 100,
+            };
+          }
+
+          // Find the formatting toolbar
+          const toolbar = document.querySelector('.bn-toolbar') as HTMLElement;
+
+          if (toolbar) {
+            const toolbarRect = toolbar.getBoundingClientRect();
+            return {
+              top: toolbarRect.bottom - containerRect.top + 8, // 8px gap below the toolbar, relative to container
+              left: toolbarRect.left - containerRect.left, // Align with toolbar left edge, relative to container
+            };
+          }
+
+          // Fallback: Try to get the actual selection range for positioning if toolbar not found
+          const domSelection = window.getSelection();
+          if (domSelection && domSelection.rangeCount > 0) {
+            const range = domSelection.getRangeAt(0);
+            const rect = range.getBoundingClientRect();
+
+            // If we have a valid selection rectangle, use it
+            if (rect.width > 0 && rect.height > 0) {
+              return {
+                top: rect.top - containerRect.top - 80, // Position above the selected text
+                left: rect.left - containerRect.left,
+              };
+            }
+          }
+
+          // Fallback to block-based positioning
+          const lastBlockId = selection.blocks[selection.blocks.length - 1];
+          const blockElement = document.querySelector(
+            `[data-id="${lastBlockId}"]`,
+          );
+
+          if (blockElement) {
+            const rect = blockElement.getBoundingClientRect();
+            return {
+              top: rect.top - containerRect.top - 80, // Position above the block
+              left: rect.left - containerRect.left + 20, // Slight offset from the left edge, relative to container
+            };
+          }
+        } catch (error) {
+          // Error calculating popover position - silently handle
+        }
+
+        // Fallback to center if position calculation fails
+        return {
+          top: 100,
+          left: 100,
+        };
+      };
+
+      const position = calculatePopoverPosition();
+
+      // Close the toolbar by clearing the selection
+      // This will cause BlockNote to hide the formatting toolbar automatically
+      try {
+        // Clear the browser selection first
+        const domSelection = window.getSelection();
+        if (domSelection) {
+          domSelection.removeAllRanges();
+        }
+
+        // Set editor focus to the end of the last selected block to clear selection
+        const lastBlockId = selection.blocks[selection.blocks.length - 1];
+        editor.setTextCursorPosition(lastBlockId, 'end');
+      } catch (error) {
+        // Error closing toolbar - silently handle
+      }
+
+      // Set the selected text, position, and show the popover
+      setExplainSelectedText(selectedText);
+      setPopoverPosition(position);
+      setIsExplainPopoverOpen(true);
+
+      // Clear any previous state
+      setExplainResponse('');
+      setExplainError('');
+      setIsExplainLoading(true);
+
+      // Call the new streaming API to get explanation
+      try {
+        const { explainWithStreaming } = chatExtensionService();
+
+        // Generate random chat room ID
+        const chatRoomId = generateRandomId();
+
+        // Prepare the message for explanation
+        const message = `Explain the following text: "${selectedText}"`;
+
+        let accumulatedResponse = '';
+        const fullResponse = await explainWithStreaming(
+          {
+            chat_room_id: chatRoomId,
+            message,
+            remaining_tokens: 100000,
+          },
+          authToken,
+          (chunk: string) => {
+            // Accumulate the response and update in batches
+            accumulatedResponse += chunk;
+            setExplainResponse(accumulatedResponse);
+          },
+        );
+
+        // Set the final response (in case chunks weren't captured properly)
+        // Use the fullResponse if available, otherwise use accumulated response
+        const finalContent = fullResponse || accumulatedResponse;
+
+        if (finalContent && finalContent.trim()) {
+          setExplainResponse(finalContent);
+        } else {
+          throw new Error('No explanation received from the server');
+        }
+      } catch (apiError: any) {
+        const errorMessage =
+          apiError?.response?.data?.message ||
+          apiError?.message ||
+          'Failed to generate explanation. Please try again.';
+        setExplainError(errorMessage);
+
+        toast({
+          title: 'Explanation Failed',
+          description: errorMessage,
+          variant: 'destructive',
+          duration: 5000,
+        });
+      } finally {
+        setIsExplainLoading(false);
+      }
+    } catch (error) {
+      setIsExplainLoading(false);
+      toast({
+        title: 'Error',
+        description: 'Failed to process explain request.',
+        variant: 'destructive',
+        duration: 3000,
+      });
+    }
+  };
+
+  /**
+   * Handles closing the explain popover
+   */
+  const handleCloseExplain = () => {
+    setIsExplainPopoverOpen(false);
+    setExplainSelectedText('');
+    setPopoverPosition(null);
+    // Clear explanation state when closing
+    setExplainResponse('');
+    setExplainError('');
+    setIsExplainLoading(false);
+  };
+
+  /**
+   * Handles the Try Again functionality in the explain popover
+   */
+  const handleTryAgain = async () => {
+    if (!explainSelectedText) {
+      toast({
+        title: 'Error',
+        description: 'No text selected for explanation.',
+        variant: 'destructive',
+        duration: 3000,
+      });
+      return;
+    }
+
+    // Clear previous state and start loading
+    setExplainResponse('');
+    setExplainError('');
+    setIsExplainLoading(true);
+
+    try {
+      const { explainWithStreaming } = chatExtensionService();
+
+      // Generate new random chat room ID
+      const chatRoomId = generateRandomId();
+
+      // Prepare the message for explanation
+      const message = `Explain the following text: "${explainSelectedText}"`;
+
+      let accumulatedResponse = '';
+      const fullResponse = await explainWithStreaming(
+        {
+          chat_room_id: chatRoomId,
+          message,
+          remaining_tokens: 100000,
+        },
+        authToken,
+        (chunk: string) => {
+          // Accumulate the response and update in batches
+          accumulatedResponse += chunk;
+          setExplainResponse(accumulatedResponse);
+        },
+      );
+
+      // Set the final response (in case chunks weren't captured properly)
+      // Use the fullResponse if available, otherwise use accumulated response
+      const finalContent = fullResponse || accumulatedResponse;
+
+      if (finalContent && finalContent.trim()) {
+        setExplainResponse(finalContent);
+        toast({
+          title: 'Success',
+          description: 'New explanation generated successfully.',
+          variant: 'default',
+          duration: 2000,
+        });
+      } else {
+        throw new Error('No explanation received from the server');
+      }
+    } catch (apiError: any) {
+      const errorMessage =
+        apiError?.response?.data?.message ||
+        apiError?.message ||
+        'Failed to generate explanation. Please try again.';
+      setExplainError(errorMessage);
+
+      toast({
+        title: 'Explanation Failed',
+        description: errorMessage,
+        variant: 'destructive',
+        duration: 5000,
+      });
+    } finally {
+      setIsExplainLoading(false);
+    }
+  };
 
   /**
    * Handles mouse down event on the add button.
@@ -254,11 +579,11 @@ const BlockNoteContent = ({
 
         editor.replaceBlocks(editor.document, blocksWithColors);
       } catch (error) {
-        console.error('Error in loadInitialContent:', error);
+        // Error in loadInitialContent
       }
     }
     loadInitialContent().catch((error) => {
-      console.error('Error loading initial content:', error);
+      // Error loading initial content
     });
   }, [editor, selectedNoteContent]);
 
@@ -280,7 +605,7 @@ const BlockNoteContent = ({
 
       return JSON.stringify(blocksWithColors);
     } catch (error) {
-      console.error('Error in serializeBlocks:', error);
+      // Error in serializeBlocks
       return JSON.stringify(document);
     }
   };
@@ -436,13 +761,20 @@ const BlockNoteContent = ({
     modalFloaterChecker();
   }, []);
 
+  // Close explain popover when noteId changes (user switches notes)
+  useEffect(() => {
+    if (isExplainPopoverOpen) {
+      handleCloseExplain();
+    }
+  }, [noteId]);
+
   useEffect(() => {
     const container = document.querySelector('.bn-container') as HTMLElement;
 
     if (container) {
       const backgroundColor =
         // eslint-disable-next-line no-nested-ternary
-        theme !== 'light' ? '#202020' : 'white';
+        theme !== 'light' ? '#262626' : 'white';
 
       container.style.setProperty(
         '--bn-colors-editor-background',
@@ -469,7 +801,7 @@ const BlockNoteContent = ({
           lastSavedContentRef.current = json;
         }
       } catch (error) {
-        console.error('Error in handleMouseLeave:', error);
+        // Error in handleMouseLeave
       }
     }
   };
@@ -575,8 +907,124 @@ const BlockNoteContent = ({
     };
   }, [editor, authToken]);
 
+  // Add Explain button to the existing FormattingToolbar via DOM manipulation
+  useEffect(() => {
+    const addExplainButtonToToolbar = () => {
+      // Find the formatting toolbar
+      const toolbar = document.querySelector('.bn-toolbar');
+      if (!toolbar) return;
+
+      // Check if explain button already exists
+      if (toolbar.querySelector('.explain-button')) return;
+
+      // Create the explain button
+      const explainButton = document.createElement('button');
+      explainButton.className = 'explain-button';
+      explainButton.innerHTML = `
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 4px;">
+          <path d="M9 21c0 .5.4 1 1 1h4c.6 0 1-.5 1-1v-1H9v1zm3-19C8.1 2 5 5.1 5 9c0 2.4 1.2 4.5 3 5.7V17c0 .5.4 1 1 1h6c.6 0 1-.5 1-1v-2.3c1.8-1.2 3-3.3 3-5.7 0-3.9-3.1-7-7-7z"/>
+        </svg>
+        Explain
+      `;
+      explainButton.style.cssText = `
+        background: var(--bn-colors-menu-background);
+        color: var(--bn-colors-menu-text);
+        border-radius: var(--bn-border-radius);
+        padding: 4px 8px;
+        margin-right: 2px;
+        cursor: pointer;
+        font-size: 12px;
+        height: 28px;
+        min-width: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.2s ease;
+        margin-top: 1px;
+        border: none;
+      `;
+
+      explainButton.addEventListener('click', handleExplain);
+
+      // Add hover effects
+      explainButton.addEventListener('mouseenter', () => {
+        explainButton.style.backgroundColor =
+          'var(--bn-colors-hovered-background)';
+      });
+
+      explainButton.addEventListener('mouseleave', () => {
+        explainButton.style.backgroundColor =
+          'var(--bn-colors-menu-background)';
+      });
+
+      // Insert at the beginning of the toolbar
+      toolbar.insertBefore(explainButton, toolbar.firstChild);
+    };
+
+    // Add the button when toolbar appears
+    const observer = new MutationObserver(() => {
+      addExplainButtonToToolbar();
+    });
+
+    // Watch for toolbar changes
+    const editorContainer = document.querySelector('.bn-container');
+    if (editorContainer) {
+      observer.observe(editorContainer, {
+        childList: true,
+        subtree: true,
+      });
+    }
+
+    // Try to add immediately in case toolbar is already present
+    addExplainButtonToToolbar();
+
+    return () => {
+      observer.disconnect();
+      // Clean up explain buttons
+      document
+        .querySelectorAll('.explain-button')
+        .forEach((btn) => btn.remove());
+    };
+  }, [handleExplain]);
+
   return (
     <div className="relative h-full w-full" onMouseLeave={handleMouseLeave}>
+      {/* Positioned rendering of NoteExplain below selected text */}
+      {isExplainPopoverOpen && popoverPosition && (
+        <div
+          className="absolute transition-all duration-300 ease-out animate-in fade-in-0 zoom-in-95"
+          style={{
+            top: popoverPosition.top,
+            left: popoverPosition.left,
+            zIndex: 1000,
+          }}
+        >
+          <NoteExplain
+            selectedText={explainSelectedText}
+            onClose={handleCloseExplain}
+            onTryAgain={handleTryAgain}
+          />
+        </div>
+      )}
+
+      {/* Fallback center positioning if position calculation fails */}
+      {isExplainPopoverOpen && !popoverPosition && (
+        <div
+          className="absolute transition-all duration-300 ease-out animate-in fade-in-0 zoom-in-95"
+          style={{
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            zIndex: 1000,
+          }}
+        >
+          <NoteExplain
+            selectedText={explainSelectedText}
+            onClose={handleCloseExplain}
+            onTryAgain={handleTryAgain}
+          />
+        </div>
+      )}
       {/* {isUploading && (
         <div className="absolute top-0 left-0 right-0 z-50 bg-background-main bg-opacity-50 text-center py-2">
           Uploading image...
@@ -590,7 +1038,11 @@ const BlockNoteContent = ({
         // onBlur={toggleOnBlur}
         // onChange handler is temporarily disabled
         // onChange={onChange}
-        className={cn('h-full w-full', isTagsModalOpen && 'hidden')}
+        className={cn(
+          'h-full w-full selection:bg-[#B4D7FE]',
+          isTagsModalOpen && 'hidden',
+          theme !== 'light' && 'selection:text-[#333333]',
+        )}
         sideMenu={false}
         filePanel={false}
       >

@@ -11,6 +11,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
 import { CheckIcon } from '@radix-ui/react-icons';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -83,14 +84,17 @@ const NoteSortComponent = ({ refetchFiles }: FilesSortComponentPrps) => {
   ];
 
   return (
-    <DropdownMenuContent className="w-auto">
+    <DropdownMenuContent className="w-auto border-none bg-popup-menu p-2 shadow-inputFieldFocused">
       <DropdownMenuGroup>
         {notesSortlang.map((item) => (
           <DropdownMenuItem
             id={`${item.value}-item-sort-notes`}
             key={item.value}
             textValue={item.value}
-            className={`flex cursor-pointer items-center justify-between ${activeSort === item.value ? 'bg-hover-dropdown' : ''}`}
+            className={cn(
+              'cursor-pointer hover:bg-card-hover hover:text-text-paragraph focus:bg-card-hover',
+              activeSort === item.value && 'bg-card-hover',
+            )}
             onClick={() => {
               if (refetchFiles) {
                 refetchFiles();

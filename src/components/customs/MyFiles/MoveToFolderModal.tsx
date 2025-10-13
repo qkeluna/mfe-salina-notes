@@ -11,6 +11,8 @@ import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import _ from 'lodash';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { computeDelay } from '@/lib/animations';
 import { useInView } from 'react-intersection-observer';
 import { useMutation, useQueryClient } from 'react-query';
 // import { useFolderStore } from '@/zustand/stores/folderStore';
@@ -200,8 +202,10 @@ const MoveToFolderModal = ({
 
   return (
     <div>
-      <div className="flex flex-col gap-3 px-6">
-        <h2 className="text-[1.2rem] font-semibold">Move to Folder</h2>
+      <div className="flex flex-col gap-4 px-6">
+        <h2 className="text-[20px] font-semibold leading-[32px]">
+          Move to Folder
+        </h2>
         <div className="mb-4 flex w-full gap-2 bg-red-500/0">
           <div className="w-full flex-1">
             <Input
@@ -209,11 +213,12 @@ const MoveToFolderModal = ({
               onChange={debounceHandler}
               type="text"
               placeholder="Search"
+              className="bg-message-bar-main text-sm focus:shadow-inputFieldFocused"
             />
           </div>
 
           <SortData
-            selectTriggerClassName="w-[5.8rem] border-stroke-card"
+            selectTriggerClassName="w-[5.8rem] font-medium bg-card-button text-text-paragraph border-none hover:bg-hover-collection-card hover:text-text-paragraph"
             setSort={setSort}
             sortItems={SortFolder}
             // refetch={refetchFolders}
@@ -221,7 +226,10 @@ const MoveToFolderModal = ({
         </div>
       </div>
 
-      <div className="scrollbar mb-3 h-[20rem] space-y-[.5rem] px-4 py-1">
+      <motion.div
+        layout
+        className="scrollbar mb-3 h-[20rem] space-y-[.5rem] px-4 py-1"
+      >
         {isLoadingFolders && (
           <div className="flex h-[8rem] items-center justify-center bg-red-500/0">
             <AnimatedLoader className="!me-0 text-text-paragraph" />
@@ -229,31 +237,57 @@ const MoveToFolderModal = ({
         )}
 
         {!getFolderData.length && !isLoadingFolders && (
-          <div className="flex h-[15rem] items-center justify-center whitespace-pre-wrap bg-red-500/0">
+          <motion.div
+            className="flex h-[15rem] items-center justify-center whitespace-pre-wrap bg-red-500/0"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: 0.42,
+              ease: 'easeOut',
+              delay: 0.1,
+            }}
+          >
             <p className="text-center font-medium text-slate-500">
               {`It looks like you don't have a folder. Start creating a\n new one to organize your chat.`}
             </p>
-          </div>
+          </motion.div>
         )}
 
-        {getFolderData?.map((folderItem, index) => {
-          return (
-            <CardHoverWrapper
-              ref={index === getFolderData.length - 1 ? bottomRef : null}
-              key={`single-folder-modal-key-${folderItem._id}`}
-              className={cn(
-                'cursor-pointer rounded-md',
-                selectedFolder === folderItem._id && 'bg-home-card',
-                (fromFolder || folderIdPath) === folderItem._id &&
-                  'pointer-events-none bg-home-card opacity-50',
-              )}
-              onClick={() => setSelectedFolder(folderItem._id)}
-            >
-              <SingleFolderForModal {...folderItem} />
-            </CardHoverWrapper>
-          );
-        })}
-      </div>
+        <AnimatePresence mode="popLayout">
+          {getFolderData?.map((folderItem, index) => {
+            return (
+              <motion.div
+                key={`single-folder-modal-key-${folderItem._id}`}
+                layout
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{
+                  duration: 0.42,
+                  ease: 'easeOut',
+                  delay: computeDelay(index),
+                }}
+              >
+                <CardHoverWrapper
+                  ref={index === getFolderData.length - 1 ? bottomRef : null}
+                  className={cn(
+                    'cursor-pointer rounded-md',
+                    selectedFolder === folderItem._id && 'bg-home-card',
+                    (fromFolder || folderIdPath) === folderItem._id &&
+                      'pointer-events-none bg-home-card opacity-50',
+                  )}
+                  onClick={() => setSelectedFolder(folderItem._id)}
+                >
+                  <SingleFolderForModal
+                    {...folderItem}
+                    selectedFolder={selectedFolder}
+                  />
+                </CardHoverWrapper>
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
+      </motion.div>
 
       <div className="mt-5 flex items-end justify-end gap-2 px-6">
         {getFolderData.length === 0 && !isLoadingFolders && (
@@ -267,7 +301,7 @@ const MoveToFolderModal = ({
                 setModalConfig({
                   modalOpen: true,
                   modalChildren: <CreateUpdateFolder folderType={folderType} />,
-                  modalClass: 'w-[40rem] pt-4 px-6 pb-8',
+                  modalClass: 'w-[35dvw] !p-0',
                 });
               }, 100);
             }}
@@ -275,10 +309,12 @@ const MoveToFolderModal = ({
             Create new folder
           </Button>
         )}
-        <div className="mt-5 flex justify-end gap-2">
+
+        <div className="flex justify-end gap-2">
           <Button
             id="cancel-move-folder-modal"
-            className="border-stroke-card"
+            size="sm"
+            className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
             variant="outline"
             onClick={() => closeModal()}
           >
@@ -286,6 +322,8 @@ const MoveToFolderModal = ({
           </Button>
           <Button
             id="move-folder-modal"
+            size="sm"
+            className="border-none"
             disabled={isUpdatingFolder || !selectedFolder}
             loading={isUpdatingFolder}
             onClick={handleMoveToFolder}
