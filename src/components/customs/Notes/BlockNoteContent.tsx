@@ -37,7 +37,6 @@ import NoteExplain from './NoteExplain';
  * @param {boolean} [props.selectedNoteContent] -
  * @param {string} [props.handleSave] -
  * @param {boolean} [props.pathname] -
- * @param {boolean} [props.handleContentChange] -
  * @param {boolean} [props.selectedNoteTitle] -
  */
 const BlockNoteContent = ({
@@ -50,8 +49,8 @@ const BlockNoteContent = ({
   pathname,
   noteId,
   authToken,
-  handleContentChange,
   selectedNoteTitle,
+  onContentChange,
 }: any) => {
   const {
     isTagsModalOpen,
@@ -117,6 +116,44 @@ const BlockNoteContent = ({
       }
     },
   });
+
+  const serializeBlocks = (document: any) => {
+    try {
+      // Ensure all blocks have their background colors in props
+      const blocksWithColors = document.map((block: any) => {
+        if (block.type === 'table' || block.type === 'paragraph') {
+          return {
+            ...block,
+            props: {
+              ...block.props,
+              backgroundColor: block.props?.backgroundColor || 'default',
+            },
+          };
+        }
+        return block;
+      });
+
+      return JSON.stringify(blocksWithColors);
+    } catch (error) {
+      return JSON.stringify(document);
+    }
+  };
+
+  // Function to get current content from editor
+  const getCurrentContent = () => {
+    try {
+      return serializeBlocks(editor.document);
+    } catch (error) {
+      return selectedNoteContent || '';
+    }
+  };
+
+  // Notify parent component about content changes
+  useEffect(() => {
+    if (onContentChange) {
+      onContentChange(getCurrentContent);
+    }
+  }, [onContentChange]);
 
   const [isFloaterInDOM, setisFloaterInDOM] = useState<boolean>(false);
   const lastSavedContentRef = useRef<string>('');
@@ -586,29 +623,6 @@ const BlockNoteContent = ({
       // Error loading initial content
     });
   }, [editor, selectedNoteContent]);
-
-  const serializeBlocks = (document: any) => {
-    try {
-      // Ensure all blocks have their background colors in props
-      const blocksWithColors = document.map((block: any) => {
-        if (block.type === 'table' || block.type === 'paragraph') {
-          return {
-            ...block,
-            props: {
-              ...block.props,
-              backgroundColor: block.props?.backgroundColor || 'default',
-            },
-          };
-        }
-        return block;
-      });
-
-      return JSON.stringify(blocksWithColors);
-    } catch (error) {
-      // Error in serializeBlocks
-      return JSON.stringify(document);
-    }
-  };
 
   // Add an effect to handle background color changes
   useEffect(() => {
