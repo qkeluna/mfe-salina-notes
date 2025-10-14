@@ -1,6 +1,7 @@
 /* eslint-disable import/no-cycle */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-underscore-dangle */
+import { useTheme } from '@/components/ui/theme-provider';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
 import { userVideoInfoService } from '@/dataServices/salina';
 import usePDFjsHandler from '@/hooks/usePDFjsHandler';
@@ -9,7 +10,6 @@ import { bytesToMB } from '@/lib/helpers/numberFormat';
 import { IFolderFile } from '@/lib/typings/IBebotFolder';
 import { INoteObject } from '@/lib/typings/IProject';
 import { cn } from '@/lib/utils';
-import { useTheme } from '@/components/ui/theme-provider';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useEffect, useRef, useState } from 'react';
@@ -19,6 +19,7 @@ import ActiveNoteCard from '../Notes/ActiveNoteCard';
 import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 // import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
 import Heading from '../Typography/Heading';
+import CustomPDFToolbar from '../PdfViewer/CustomPDFToolbar';
 // import WorknoteViewer from './WorknoteViewer';
 
 // Union type for selected item - can be either a file or note
@@ -109,15 +110,18 @@ const SelectedFileModal = ({ selectedItem }: Props) => {
 
     if (loadedFileId === selectedItem._id && activePdfID?.file?.url) {
       return (
-        <iframe
-          ref={pdfRef}
-          className="scrollbar h-[calc(100vh-220px)] w-full rounded-md !border-0 !bg-background-main !outline-0"
-          title="PDF Viewer"
-          src={`/notes/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(
-            activePdfID.file.url,
-          )}#page=${activePdfID.page}&pagemode=none`}
-          onLoad={() => handleIframeLoad(pdfRef)}
-        />
+        <div className="relative">
+          <iframe
+            ref={pdfRef}
+            className="scrollbar h-[calc(100vh-220px)] w-full rounded-md !border-0 !bg-background-main !outline-0"
+            title="PDF Viewer"
+            src={`/notes/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(
+              activePdfID.file.url,
+            )}#page=${activePdfID.page}&pagemode=none`}
+            onLoad={() => handleIframeLoad(pdfRef)}
+          />
+          <CustomPDFToolbar pdfRef={pdfRef} />
+        </div>
       );
     }
 
