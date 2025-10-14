@@ -28,6 +28,7 @@ interface FileObjectsCardProps {
     date_updated: string;
     uploaded_by: string;
     is_default: boolean;
+    worknote_id: string;
   }>;
   className?: string;
 }
@@ -126,7 +127,15 @@ const SingleAttachmentCard = ({
                     <div className="text-text-secondary mt-1 flex items-center gap-2 text-sm">
                       <span className="text-sm">Click to open</span>
                       <span>•</span>
-                      <span className="uppercase">{fileObj.file_type}</span>
+                      <span
+                        className={
+                          fileObj.worknote_id != null ? '' : 'uppercase'
+                        }
+                      >
+                        {fileObj.worknote_id != null
+                          ? 'Worknote'
+                          : fileObj.file_type}
+                      </span>
                     </div>
                   </div>
                 </div>
