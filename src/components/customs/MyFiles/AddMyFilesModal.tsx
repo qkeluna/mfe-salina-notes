@@ -401,7 +401,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
             <Button
               size="sm"
               variant="outline"
-              className="bg-card-button text-sm text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
+              className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
               onClick={() => setSelectedFiles([])}
             >
               Cancel

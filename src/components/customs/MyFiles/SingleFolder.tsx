@@ -38,7 +38,7 @@ const SingleFolder = ({
   return (
     <div
       className={cn(
-        'flex cursor-pointer items-center justify-between rounded-lg bg-folder-main py-1 pl-4 duration-300 hover:bg-hover-dropdown',
+        'flex cursor-pointer items-center justify-between rounded-lg bg-single-folder py-1 pl-4 duration-300 hover:bg-hover-dropdown',
         addMyFilesModalOpen && 'py-2.5',
       )}
       onClick={() => {

@@ -480,7 +480,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
           setAddMyFilesModalOpen(open);
         }}
       >
-        <DialogContent className="max-h-[90vh] max-w-6xl border-stroke-card px-0 pb-0">
+        <DialogContent className="max-h-[90vh] max-w-6xl border-none px-0 pb-0">
           <AddMyFilesModal />
         </DialogContent>
       </Dialog>
