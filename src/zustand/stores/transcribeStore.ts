@@ -6,17 +6,17 @@ import {
 // import { create } from 'zustand';
 
 import { SetState, create } from 'zustand';
-// import { IWordSegments } from './videoStore';
+import { IWordSegments } from './videoStore';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 
-// export type TranscriptWordProps = IWordSegments;
+export type TranscriptWordProps = IWordSegments;
 
 export type SegmentWordProps = {
   segment_idx: number;
   timestamp_end: string;
   timestamp_start: string;
   timestamp_text: string;
-  // words: TranscriptWordProps[];
+  words: TranscriptWordProps[];
 };
 
 export type TranscriptItem = {
@@ -30,7 +30,7 @@ export type TranscriptItem = {
   timestamp_text: string;
   timestamp_wpm: number;
   timestamp_wps: number;
-  // words: TranscriptWordProps[];
+  words: TranscriptWordProps[];
 };
 
 export type EditInfo = {
@@ -53,7 +53,7 @@ interface TranscribeState {
   closeCaptionDetails?: ITranscriptTimestamps[];
   chunkedCloseCaptionDetails?: ITranscriptTimestamps[];
   transcriptDetails: any[];
-  videoDetails: ITranscribeSchema;
+  videoDetails?: ITranscribeSchema;
   videoLink: string;
   processId: string | undefined;
 
@@ -67,12 +67,12 @@ interface TranscribeState {
     chunkedCloseCaptionDetails: ITranscriptTimestamps[],
   ) => void;
   setTranscriptDetails: (value: any) => void;
-  setVideoDetails: (value: ITranscribeSchema) => void;
+  setVideoDetails: (value?: ITranscribeSchema) => void;
   setVideoLink: (value: string) => void;
   setProcessId: (processId: string | undefined) => void;
 
-  // wordTranscriptDetails: TranscriptWordProps[];
-  // setWordTranscriptDetails: (response: TranscriptWordProps[]) => void;
+  wordTranscriptDetails: TranscriptWordProps[];
+  setWordTranscriptDetails: (response: TranscriptWordProps[]) => void;
 
   isHighlightedText: boolean;
   setIsHighlightedText: (response: boolean) => void;
@@ -118,7 +118,7 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   closeCaptionDetails: [],
   chunkedCloseCaptionDetails: [],
   transcriptDetails: [],
-  videoDetails: {} as ITranscribeSchema, // Ensure a proper type here
+  videoDetails: undefined,
   videoLink: '',
   processId: undefined,
 
@@ -151,6 +151,8 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   setProcessId: (processId: string | undefined) => set({ processId }),
 
   wordTranscriptDetails: [],
+  setWordTranscriptDetails: (response: TranscriptWordProps[]) =>
+    set({ wordTranscriptDetails: response }),
 
   isHighlightedText: false,
   setIsHighlightedText: (response: boolean) =>
@@ -179,9 +181,8 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   setCurrentCloseCaption: (value: string) =>
     set({ currentCloseCaption: value }),
 
-  selectedCCToShow: 'off' as CloseCaptionType,
-  setSelectedCCToShow: (value: CloseCaptionType) =>
-    set({ selectedCCToShow: value }),
+  selectedCCToShow: 'off',
+  setSelectedCCToShow: (value: any) => set({ selectedCCToShow: value }),
 
   showChatroom: false,
   setShowChatroom: (value: boolean) => set({ showChatroom: value }),
@@ -205,7 +206,7 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
   setEditInfo: (value: EditInfo) => set({ editInfo: value }),
 });
 
-export const usetranscribeStore = create<TranscribeState>()(
+export const usetranscribeStore = create<TranscribeState | any>()(
   zustandTranscribeStore,
 );
 

@@ -77,9 +77,7 @@ const FolderView = () => {
 
     const data = infiniteFiles.pages.flatMap((queryPage) => queryPage.data);
 
-    return data.filter(
-      (file) => file.file_type === 'pdf' && file.is_default === false,
-    );
+    return data.filter((file) => file.is_default === false);
   }, [infiniteFiles]);
 
   const getNextFiles = useMemo(() => {
