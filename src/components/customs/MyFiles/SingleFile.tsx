@@ -1,40 +1,47 @@
+/* eslint-disable react/destructuring-assignment */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable react/no-unstable-nested-components */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable @typescript-eslint/naming-convention */
-import { ChatBubbleIcon, ThreeVerticalDots } from '@/assets/icons';
+import ChatBubbleIcon from '@/assets/icons/ChatBubbleIcon';
+import Move from '@/assets/icons/Move';
+import ThreeVerticalDots from '@/assets/icons/ThreeVerticalDots';
+import AudioVisualizer3DIcon from '@/components/customs/Video/AudioVisualizer3DIcon';
+import { Button } from '@/components/ui';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useTheme } from '@/components/ui/theme-provider';
+import { toast } from '@/components/ui/use-toast';
+import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
+import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import { markDownElements } from '@/hooks/useMarkDown';
+import { getImageUrl } from '@/lib/helpers/renderAvatar';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
 import { getFileTypeIcon, videoFiles } from '@/lib/static/myFiles/fileType';
 import { IFiles } from '@/lib/typings/IFile';
 import { cn, getDateDistanceV1 } from '@/lib/utils';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
+import { useAuthStore } from '@/zustand/stores/authStore';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
+import useMyFilesStore from '@/zustand/stores/myFilesStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
 import { motion } from 'framer-motion';
 import { Clock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Img } from 'react-image';
 import ReactMarkdown from 'react-markdown';
 import { useMutation } from 'react-query';
+import { useParams } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
-// import { ellipseText } from '@/lib/helpers/ellipseText';
-import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
-// import { socket } from '@/socket';
-// import { getVideoThumnailIDB } from '@/lib/helpers/localforagehelper';
-import Move from '@/assets/icons/Move';
-import { Button } from '@/components/ui';
-import { useTheme } from '@/components/ui/theme-provider';
-import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { useMainStore } from '@/zustand/stores/mainStore';
-import useMyFilesStore from '@/zustand/stores/myFilesStore';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useNavigate } from 'react-router';
-import { useLocation, useParams } from 'react-router-dom';
-import DropdownSort from '../Agents/DropdownSort/DropdownSort';
+import DropdownSort from '../DropdownSort/DropdownSort';
 import { useWebSocket } from '../Wrappers/WebsocketProvider';
 import FileMenus from './FileMenus';
+import FileProgress from './FileProgress';
 import MoveToFolderModal from './MoveToFolderModal';
 import ViewChatsModal from './ViewChatsModal';
 
@@ -50,29 +57,26 @@ const SingleFile = (props: Props) => {
     _id,
     transcription_data,
     description,
-    thumbnail_sources,
+    thumbnail_urls,
     transcription_id,
-    platform,
-    filesLenght,
-    user_total_chat_count,
     chat_rooms,
     foldered_by_user,
     is_default,
+    status,
     worknote_id,
   } = props;
 
-  const { pathname } = useLocation();
+  // const { pathname } = useLocation();
   const { folderIdPath } = useParams();
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const { socket } = useWebSocket();
   const { isListLayout, setSingleFile, setCurrentFileId, multipleFileId } =
     useFileStore();
-
+  const { salinaToken } = useAuthStore();
   const { selectedFiles, setSelectedFiles, addMyFilesModalOpen } =
     useMyFilesStore();
-  // const { getURL } = bebotUploadService();
-  // const { mutateAsync: getUrlMutation, isLoading: isLoadingPdfUrl } =
-  //   useMutation(getURL);
+
+  const { getVideoLinksDao, useUploadVideoThumbnail } = useUploadVideo();
 
   const { setCurrentRoomId } = useChatroomStore();
   const {
@@ -93,6 +97,8 @@ const SingleFile = (props: Props) => {
   const { theme } = useTheme();
 
   const [fetchChatRoomData] = useState(false);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [displayCurrentStatus, setDisplayCurrentStatus] = useState(status);
 
   const isSelectedToAddFiles = selectedFiles.includes(_id!);
 
@@ -118,124 +124,43 @@ const SingleFile = (props: Props) => {
       setCurrentRoomId(roomId);
       setCurrentFileId(file_id!);
 
-      navigate(
-        `${MAIN_ROUTES.DOCUMENT.VIEW}/${MAIN_ROUTES.DOCUMENT.CHAT}?fileId=${_id}&rid=${roomId}`,
-        {
-          replace: true,
-          // state: { prevPath: pathname, prevPathName: pathname },
-        },
-      );
+      window.location.href = `${MAIN_ROUTES.DOCUMENT.VIEW}/${MAIN_ROUTES.DOCUMENT.CHAT}?fileId=${_id}&rid=${roomId}`;
       setVideoLink('');
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      toast({
+        title: toastLang.error,
+        description: error.response?.data.message || errorLang.tryAgain,
+        variant: 'destructive',
+        duration: 3000,
+      });
     }
   };
-  const [thumbnail] = useState<string>();
-  const [isFromLocalFile] = useState(false);
-
-  // const viewPdf = async () => {
-  //   if (videoFiles.includes(file_type!)) return;
-
-  //   try {
-  //     const response: any = await getUrlMutation({ file_id: [_id] });
-
-  //     setPdfViewerDetailes({
-  //       url: response?.data?.[0]?.url,
-  //       fileName: response?.data?.[0]?.file_name,
-  //       fileId: response?.data?.[0]?._id,
-  //     });
-
-  //     setIsListLayout(true);
-  //   } catch (error) {
-  //     const { message } = extractServerErrorMessage(error);
-
-  //     toast({
-  //       variant: 'destructive',
-  //       title: toastLang.error,
-  //       description: message || errorLang.tryAgain,
-  //     });
-  //   }
-  // };
 
   const clickFile = () => {
-    // console.log(file_type);
-    setVideoLink('');
-    if (videoFiles.includes(file_type!)) {
-      if (isFromLocalFile) {
-        navigate(
-          `${MAIN_ROUTES.VIDEO_UPLOAD}/transcription?processId=${transcription_id}&fileId=${_id}`,
-          {
-            replace: true,
-            state: { prevPath: pathname, prevPathName: pathname },
-          },
-        );
-
-        socket.emit('join_room', transcription_id);
-        return;
-      }
-
-      navigate(
-        `${MAIN_ROUTES.VIDEO_UPLOAD}/transcription?processId=${transcription_id}&fileId=${_id}`,
-        {
-          replace: true,
-          state: { prevPath: pathname, prevPathName: pathname },
-        },
-      );
+    if (videoFiles.includes(file_type?.toLowerCase()!)) {
+      window.location.href = `${MAIN_ROUTES.VIDEO_UPLOAD}/transcription?processId=${transcription_id}&fileId=${_id}`;
 
       socket.emit('join_room', transcription_id);
       return;
     }
-    // if (videoFiles.includes(file_type!) && file_type !== 'video') {
-    //   navigate(
-    //     `${MAIN_ROUTES.TRANSCRIPTION}/transcript?processId=${transcription_id}&fileId=${_id}`,
-    //     {
-    //       replace: true,
-    //       state: { prevPath: pathname, prevPathName: pathname },
-    //     },
-    //   );
 
-    //   socket.emit('join_room', transcription_id);
-    //   return;
-    // }
-    // if (pdfViewerDetailes.fileId !== _id && !isLoadingPdfUrl) {
-    //   //   // setFetchChatRoomData(true);
-
-    //   viewPdf();
     if (chat_rooms.length === 0) {
       createChatRoomFn({ file_id: _id! });
     }
     if (chat_rooms.length === 1) {
-      navigate(
-        `${MAIN_ROUTES.DOCUMENT.VIEW}/${MAIN_ROUTES.DOCUMENT.CHAT}?fileId=${_id}&rid=${chat_rooms[0]._id}`,
-        {
-          replace: true,
-          // state: { prevPath: pathname, prevPathName: pathname },
-        },
-      );
+      window.location.href = `${MAIN_ROUTES.DOCUMENT.VIEW}/${MAIN_ROUTES.DOCUMENT.CHAT}?fileId=${_id}&rid=${chat_rooms[0]._id}`;
       return;
     }
     if (chat_rooms.length > 1) {
-      navigate(
-        `${MAIN_ROUTES.DOCUMENT.VIEW}/${MAIN_ROUTES.DOCUMENT.CHAT}?fileId=${_id}`,
-        {
-          replace: true,
-          // state: { prevPath: pathname, prevPathName: pathname },
-        },
-      );
+      window.location.href = `${MAIN_ROUTES.DOCUMENT.VIEW}/${MAIN_ROUTES.DOCUMENT.CHAT}?fileId=${_id}`;
     }
-
-    // if (pdfViewerDetailes.fileId !== _id && !isLoadingPdfUrl) {
-    //   //   // setFetchChatRoomData(true);
-
-    //   viewPdf();
-    // }
   };
-  // const retrieveThumbnail = async () => {
-  //   const videoData = await getVideoData('files', _id);
-  //   return videoData.thumbnail || undefined;
-  // };
 
   const extractThumbnail = () => {
+    if (file_type?.toLowerCase() === 'audio') {
+      return null;
+    }
+
     if (file_type === 'youtube') {
       const url = transcription_data?.video_source;
       const regex = /(?:\?v=([^&]+)|\/shorts\/([^&]+))/;
@@ -254,34 +179,47 @@ const SingleFile = (props: Props) => {
       // return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
     }
 
-    if (thumbnail_sources && platform === 'bebot') {
-      return thumbnail_sources.large;
-    }
-
-    if (thumbnail_sources) {
-      return thumbnail_sources.small;
+    if (thumbnail_urls) {
+      return getImageUrl(thumbnail_urls.small, salinaToken.access_token);
     }
 
     return '';
     // return <Audio2 />;
   };
 
+  const uploadvideoThumbnail = async ({ processID }: { processID: string }) => {
+    try {
+      const responseLink = await getVideoLinksDao({
+        file_type: 'mp4',
+        process_id: processID,
+      });
+
+      const thumbnail = await getVideoCover(
+        responseLink.data.presigned_urls.raw,
+      );
+
+      // console.log('thumbnail', thumbnail);
+
+      useUploadVideoThumbnail({
+        extension: 'jpg',
+        thumbnail,
+        process_id: processID,
+      });
+
+      setImageUrl(thumbnail);
+    } catch (error) {
+      console.error('error uploading thumbnail', error);
+    }
+  };
+
   const extractDescription = () => {
+    if (!description) return '';
+
     if (description?.length !== 0) {
       const content = description?.[0]?.content!;
       const descriptionPattern = /\*\*Brief\*\*([\s\S]*)/g;
-      // const pattern = /\*\*Number of Pages\*\*\s+\d+\s+(.*)/s;
-      // const match1 = description?.[0].content.match(pattern);
       const match = content.match(descriptionPattern);
-      // const a = pattern.exec(description?.[0]?.content!);
-      // console.log(match1);
 
-      // console.log(content);
-
-      // const pattern = /\*\*Duration:?\*\*\s+\d+\s+(.*)/s;
-      // const match = content.match(pattern);
-
-      // console.log(match);
       return match?.[0].replace(/\n/g, ' ').replace(/\*\*Brief\*\*/, '') || '';
     }
 
@@ -294,59 +232,98 @@ const SingleFile = (props: Props) => {
     return 'PDF';
   };
 
-  type CardScoreType = {
-    chats: number;
-    max_chats: number;
-    max_desc_line: number;
-    min_desc_line: number;
-    height_step: Number;
-  };
-
-  const getCardScore = ({
-    chats,
-    max_chats,
-    max_desc_line,
-    min_desc_line,
-    height_step,
-  }: CardScoreType) => {
-    // # Ensure chats don't go below zero
-    const determineNumberOfChats = Math.max(chats, 0);
-
-    // # Calculate a score between 0 and 1 based on the number of chats relative to max
-    const numberOfLinesPercentage =
-      (determineNumberOfChats / max_chats) * max_desc_line;
-
-    // # Quantize the score using round and multiplication
-    const descriptionLines =
-      Math.round(numberOfLinesPercentage / Number(height_step)) *
-      Number(height_step);
-
-    // added line
-    if (descriptionLines > max_desc_line) {
-      return max_desc_line;
-    }
-
-    if (descriptionLines > min_desc_line) {
-      return descriptionLines;
-    }
-
-    return min_desc_line;
-  };
-
   const isFileInChatroom = multipleFileId?.includes(_id);
+
+  const fileState = () => {
+    if (displayCurrentStatus !== 'Done') {
+      let progress = 0;
+
+      if (videoFiles.includes(file_type?.toLowerCase()!)) {
+        progress = 100;
+      }
+
+      return (
+        <div className="flex h-[10rem] items-center justify-center bg-card-main px-5 text-text-paragraph">
+          <FileProgress
+            fileType={file_type!}
+            displayCurrentStatus={displayCurrentStatus}
+            setDisplayCurrentStatus={setDisplayCurrentStatus}
+            progress={progress}
+            processId={transcription_id}
+            fileId={_id}
+          />
+        </div>
+      );
+    }
+
+    if (file_type?.toLowerCase() === 'audio') {
+      return (
+        <div className="flex h-[10rem] items-center justify-center bg-background-main">
+          <AudioVisualizer3DIcon className="size-44" />
+        </div>
+      );
+    }
+
+    return (
+      <Img
+        src={imageUrl || ''}
+        decode={false}
+        loader={
+          <Skeleton className="h-[10rem] w-full rounded-none bg-slate-900/10" />
+        }
+        // isLoading={true}
+        // onLoad={() => setLoading(false)}
+        container={(children) => {
+          return (
+            <motion.div
+              className="w-full"
+              initial={{
+                height: '10rem',
+                opacity: 0,
+              }}
+              animate={{
+                // height: 'auto',
+                height: `${videoFiles.includes(file_type?.toLowerCase()!) ? 'auto' : '10rem'}`,
+                opacity: 1,
+              }}
+              transition={{
+                height: { delay: 0, duration: 0.4 },
+                opacity: { delay: 0.5, duration: 0.4 },
+              }}
+            >
+              {children}
+            </motion.div>
+          );
+        }}
+        loading="lazy"
+        unloader={<Skeleton className="h-[10rem] w-full rounded-none" />}
+        // className="w-full max-h-[20rem] h-auto object-cover border border-solid border-b-0"
+        className="h-auto max-h-[20rem] w-full object-cover"
+      />
+    );
+  };
+
+  useEffect(() => {
+    const thumbnail = extractThumbnail();
+
+    if (thumbnail) {
+      setImageUrl(thumbnail);
+      return;
+    }
+
+    if (transcription_id && file_type?.toLowerCase() === 'video') {
+      uploadvideoThumbnail({ processID: transcription_id });
+    }
+
+    setImageUrl(null);
+  }, []);
 
   useEffect(() => {
     if (fetchChatRoomData && !isChatroomsLoading) {
       const data = chatRoomData?.pages?.[0]?.data?.length ?? 0;
 
       if (data > 1) {
-        navigate(
-          `${MAIN_ROUTES.DOCUMENT.VIEW}/${MAIN_ROUTES.DOCUMENT.CHAT}?fileId=${_id}`,
-          {
-            replace: true,
-            state: { prevPath: pathname, prevPathName: pathname },
-          },
-        );
+        window.location.href = `${MAIN_ROUTES.DOCUMENT.VIEW}/${MAIN_ROUTES.DOCUMENT.CHAT}?fileId=${_id}`;
       } else {
         setShowDocumentChat(true);
         setShowPdfViewer(true);
@@ -355,12 +332,6 @@ const SingleFile = (props: Props) => {
       }
     }
   }, [fetchChatRoomData, isChatroomsLoading, chatRoomData]);
-
-  useEffect(() => {
-    if (transcription_id) {
-      // deleted hhm
-    }
-  }, []);
 
   return (
     <>
@@ -383,7 +354,6 @@ const SingleFile = (props: Props) => {
                 onClick={clickFile}
               >
                 {file_name}
-                {/* {ellipseText(file_name!, 48)} */}
               </p>
             </div>
           </div>
@@ -398,7 +368,7 @@ const SingleFile = (props: Props) => {
                 <ThreeVerticalDots className={cn('w-[1rem] text-black/90')} />
               }
               sortChildren={<FileMenus {...props} />}
-              buttonClassName="border-none shadow-none focus-visible:ring-slate-950/0 bg-transparent hover:bg-transparent p-0"
+              buttonClassName="border-none shadow-none focus-visible:ring-[#71717A]/0 bg-transparent hover:bg-transparent p-0"
             />
           </div>
         </div>
@@ -414,17 +384,20 @@ const SingleFile = (props: Props) => {
             addMyFilesModalOpen &&
               isFileInChatroom &&
               'cursor-not-allowed opacity-30 hover:shadow-none',
+            displayCurrentStatus !== 'Done' && 'cursor-default',
           )}
           onClick={() => {
-            if (!isSelectedToAddFiles && addMyFilesModalOpen) {
-              setSelectedFiles([...selectedFiles, _id!]);
-            } else if (isSelectedToAddFiles && addMyFilesModalOpen) {
-              const filteredArray = selectedFiles.filter(
-                (item) => item !== _id,
-              );
-              setSelectedFiles(filteredArray);
-            } else {
-              clickFile();
+            if (displayCurrentStatus === 'Done') {
+              if (!isSelectedToAddFiles && addMyFilesModalOpen) {
+                setSelectedFiles([...selectedFiles, _id!]);
+              } else if (isSelectedToAddFiles && addMyFilesModalOpen) {
+                const filteredArray = selectedFiles.filter(
+                  (item) => item !== _id,
+                );
+                setSelectedFiles(filteredArray);
+              } else {
+                clickFile();
+              }
             }
           }}
         >
@@ -440,47 +413,7 @@ const SingleFile = (props: Props) => {
             }}
             className="bg-slate-900/10 dark:bg-slate-50/10"
           >
-            {file_type === 'audio' ? (
-              <div className="flex h-[10rem] items-center justify-center bg-background-main" />
-            ) : (
-              <Img
-                src={thumbnail ?? extractThumbnail()}
-                decode={false}
-                loader={
-                  <Skeleton className="h-[10rem] w-full rounded-none bg-slate-900/10" />
-                }
-                // isLoading={true}
-                // onLoad={() => setLoading(false)}
-                container={(children) => {
-                  return (
-                    <motion.div
-                      className="w-full"
-                      initial={{
-                        height: '10rem',
-                        opacity: 0,
-                      }}
-                      animate={{
-                        // height: 'auto',
-                        height: `${videoFiles.includes(file_type!) ? 'auto' : '10rem'}`,
-                        opacity: 1,
-                      }}
-                      transition={{
-                        height: { delay: 0, duration: 0.4 },
-                        opacity: { delay: 0.5, duration: 0.4 },
-                      }}
-                    >
-                      {children}
-                    </motion.div>
-                  );
-                }}
-                loading="lazy"
-                unloader={
-                  <Skeleton className="h-[10rem] w-full rounded-none" />
-                }
-                // className="w-full max-h-[20rem] h-auto object-cover border border-solid border-b-0"
-                className="h-auto max-h-[20rem] w-full object-cover"
-              />
-            )}
+            {fileState()}
           </motion.div>
 
           <div
@@ -531,22 +464,11 @@ const SingleFile = (props: Props) => {
                   {file_name}
                 </p>
                 {description?.length !== 0 && (
-                  // <p className="break-words line-clamp-2 text-[.8rem]">
-                  //   {description?.[0]?.content}
-                  // </p>
-
                   <div
                     style={{
                       overflow: 'hidden',
                       display: '-webkit-box',
                       WebkitBoxOrient: 'vertical',
-                      WebkitLineClamp: getCardScore({
-                        chats: user_total_chat_count,
-                        height_step: 1,
-                        max_chats: filesLenght || 0,
-                        max_desc_line: 4,
-                        min_desc_line: 1,
-                      }),
                     }}
                     title={extractDescription()}
                   >
@@ -577,8 +499,6 @@ const SingleFile = (props: Props) => {
                   <Clock className="aspect-square w-[.7rem] translate-y-[.05rem]" />
                   {getDateDistanceV1(date_created!, { h: 8 }, true, true)}
                 </p>
-                {/* getDateDistanceV1(chat.date_created, { h: 8 }) */}
-                {/* <div className="aspect-square w-[.3rem] bg-[#606060] rounded-full" /> */}
                 {addMyFilesModalOpen ? (
                   <p className="text-nowrap text-[.7rem] font-medium text-[#606060]">
                     Last Opened{' '}
@@ -644,7 +564,7 @@ const SingleFile = (props: Props) => {
                         }
                         sortChildren={<FileMenus {...props} />}
                         variant="ghost"
-                        buttonClassName="border-none shadow-none focus-visible:ring-slate-950/0 bg-transparent p-1 rounded-full h-fit hover:bg-hover-main hover:text-text-paragraph"
+                        buttonClassName="border-none shadow-none focus-visible:ring-[#71717A]/0 bg-transparent p-1 rounded-full h-fit hover:bg-hover-main hover:text-text-paragraph"
                       />
                     )}
                   </div>

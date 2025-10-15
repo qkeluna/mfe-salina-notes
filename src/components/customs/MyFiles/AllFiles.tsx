@@ -60,9 +60,7 @@ const AllFiles = () => {
 
     const data = infiniteFiles.pages.flatMap((queryPage) => queryPage.data);
 
-    return data.filter(
-      (file) => file.file_type === 'pdf' && file.is_default === false,
-    );
+    return data.filter((file) => file.is_default === false);
   }, [infiniteFiles]);
 
   const { ref: bottomRef, inView: bottomInview } = useInView({

@@ -22,11 +22,9 @@ import Icon from '@/assets/icons/Icon';
 // import { projectHistoryService } from '@/dataServices/bebot/project';
 // import { chatThreadService } from '@/dataServices/buboy/chatThread';
 // import { useProjectStore } from '@/zustand/stores/projectsStore';
-import { projectHistoryService } from '@/dataServices/bebot/project';
 import { chatThreadService } from '@/dataServices/buboy/chatThread';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { useNotesStore } from '@/zustand/stores/notesStore';
-import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import DropdownSort from '../DropdownSort/DropdownSort';
@@ -48,7 +46,6 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
   // ];
 
   const { pathname } = useLocation();
-  const isInProjectRoute = pathname.includes(MAIN_ROUTES.PROJECTS.DASHBOARD);
   const isInNotesRoute = pathname.includes(MAIN_ROUTES.NOTES);
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -77,19 +74,9 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
   const { singleFile } = useFileStore();
   const { folder } = useFolderStore();
   const { chatBotFile } = useChatBotResponseStore();
-  const { selectedProject, setRefetchSingleProject } = useProjectStore([
-    'selectedProject',
-    'setRefetchSingleProject',
-  ]);
 
   const { updateChatRoom } = bebotChatroomService();
   const { updateChatThreadFile } = chatThreadService();
-  const { updateProjectFiles } = projectHistoryService();
-
-  const {
-    mutateAsync: updateProjectMutation,
-    isLoading: isUpdateProjectLoading,
-  } = useMutation(updateProjectFiles);
 
   const { mutateAsync: updateChatroomMutation, isLoading: isLoadingChatroom } =
     useMutation(updateChatRoom);
@@ -128,47 +115,6 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
         });
       },
     });
-  };
-
-  // Insert selected files and update the project
-  const handleInsertFilesInProject = async () => {
-    if (!selectedProject) return;
-
-    updateProjectMutation(
-      {
-        id: selectedProject.id!,
-        add_files: selectedFiles,
-      },
-      {
-        onSuccess: async () => {
-          setRefetchSingleProject(true);
-          queryClient.invalidateQueries('infinite_projects');
-
-          const description =
-            selectedFiles.length > 1 ? 'Files have been' : 'File has been';
-
-          toast({
-            variant: 'success',
-            title: toastLang.success,
-            description: `${description} added to the project`,
-            duration: 3000,
-          });
-        },
-        onError: (error: any) => {
-          toast({
-            variant: 'destructive',
-            title: toastLang.error,
-            description: error.response?.data.message || errorLang.tryAgain,
-            duration: 3000,
-          });
-        },
-        onSettled: () => {
-          setRefetchSingleProject(false);
-          setSelectedFiles([]);
-          setAddMyFilesModalOpen(false);
-        },
-      },
-    );
   };
 
   const { noteId } = useParams();
@@ -422,7 +368,6 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
               disabled={
                 isLoadingChatroom ||
                 isLoadingChatThreadFile ||
-                isUpdateProjectLoading ||
                 isUpdatingNoteFiles
               }
               onClick={() => {
@@ -433,8 +378,6 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
                     chat_thread_id: chatBotFile.chatThreadId!, // The ID of the current chat thread
                     file_id: selectedFiles, // Array of selected file IDs
                   });
-                } else if (isInProjectRoute && selectedProject) {
-                  handleInsertFilesInProject();
                 } else if (isInNotesRoute) {
                   handleInsertFilesInNotes();
                 } else {

@@ -93,10 +93,10 @@ export type ICreateProcessIdResponsePayload = {
 };
 
 export type ICreateUploadLinksRequestPayload = {
-  chunk_size: number;
+  chunk_size?: number;
   process_id: string;
   extension: string;
-  file_size: number;
+  file_size?: number;
 };
 
 export type ICreateUploadLinksResponsePayload = {
@@ -121,7 +121,7 @@ export type IGetLinks = {
 
 export type IGetLinksResponse = {
   data: {
-    presigned_url: {
+    presigned_urls: {
       converted: string;
       raw: string;
     };
@@ -129,6 +129,7 @@ export type IGetLinksResponse = {
   };
   success: boolean;
 };
+
 export type ITranscribedIdiomsResponse = z.infer<
   typeof TranscribeTimestampIdiomResponseSchema
 >;
