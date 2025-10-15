@@ -221,7 +221,7 @@ const AllFolders = ({ folderType, isModal }: AllFoldersType) => {
               setIsShowless(!isShowless);
             }}
             variant="ghost"
-            className="mt-4 px-1.5 transition-all duration-500"
+            className="mt-4 px-1.5 text-text-paragraph transition-all duration-500 hover:bg-hover-collection-card hover:text-text-paragraph"
           >
             <span className="flex items-center gap-1">
               {isShowless ? 'Show less' : 'Show more'}

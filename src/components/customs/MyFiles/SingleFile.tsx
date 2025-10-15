@@ -289,7 +289,7 @@ const SingleFile = (props: Props) => {
   };
 
   const getDisplayFileType = () => {
-    if (worknote_id) return 'WORKNOTE';
+    if (worknote_id) return 'Worknote';
     if (videoFiles.includes(file_type!)) return file_type;
     return 'PDF';
   };
@@ -407,8 +407,10 @@ const SingleFile = (props: Props) => {
       {!isListLayout && (
         <motion.div
           className={cn(
-            'stom-shadow isolate cursor-pointer overflow-hidden rounded-md border border-stroke-card bg-card-main shadow-sm transition duration-500 hover:shadow-xl',
-            isSelectedToAddFiles && addMyFilesModalOpen && 'border-primary-500',
+            'stom-shadow isolate cursor-pointer overflow-hidden rounded-md bg-card-main shadow-sm transition duration-500 hover:shadow-xl',
+            isSelectedToAddFiles &&
+              addMyFilesModalOpen &&
+              'border border-primary-500',
             addMyFilesModalOpen &&
               isFileInChatroom &&
               'cursor-not-allowed opacity-30 hover:shadow-none',
@@ -483,10 +485,10 @@ const SingleFile = (props: Props) => {
 
           <div
             className={cn(
-              'relative z-10 border-t-2 border-stroke-card bg-background-main p-3 pt-1 text-text-paragraph hover:bg-hover-card',
+              'relative z-10 border-t-2 border-stroke-card bg-card-main p-3 pt-1 text-text-paragraph hover:bg-hover-collection-card',
               isSelectedToAddFiles &&
                 addMyFilesModalOpen &&
-                `${theme === 'light' ? 'bg-[#FFF6F5]' : 'bg-hover-main'}`,
+                `${theme === 'light' ? 'bg-hover-collection-card' : 'bg-hover-collection-card'}`,
             )}
           >
             <div className="my-1 flex w-full items-center gap-[.5rem] bg-red-500/0">

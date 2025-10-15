@@ -16,8 +16,8 @@ import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useSearchParams } from 'react-router-dom';
 import FilesLoader from '../AnimatedLoader/FilesLoader';
 import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
-import SingleFile from './SingleFile';
 import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
+import SingleFile from './SingleFile';
 
 const AllFiles = () => {
   const [searchParams] = useSearchParams();
@@ -60,7 +60,9 @@ const AllFiles = () => {
 
     const data = infiniteFiles.pages.flatMap((queryPage) => queryPage.data);
 
-    return data;
+    return data.filter(
+      (file) => file.file_type === 'pdf' && file.is_default === false,
+    );
   }, [infiniteFiles]);
 
   const { ref: bottomRef, inView: bottomInview } = useInView({

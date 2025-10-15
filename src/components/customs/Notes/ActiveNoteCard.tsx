@@ -72,17 +72,17 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
   const hasInitialized = useRef(false);
 
   const [NewTitle, setNewTitle] = useState(selectedNote?.title);
-  const [, setNewContent] = useState(selectedNote?.content);
   const parts = selectedNote?.content?.match(regex);
   const [contentArray, setContentArray] = useState(parts);
   const [isProcessing, setIsProcessing] = useState(false);
   const [editedContentArray, setEditedContentArray] = useState();
   const [isSaving, setIsSaving] = useState(false);
-  const [currentContent, setCurrentContent] = useState(
-    selectedNote?.content || '',
-  );
+
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const { addMyFilesModalOpen, setAddMyFilesModalOpen } = useMyFilesStore();
+
+  // track current blocknote content
+  const currentContentRef = useRef<(() => string) | null>(null);
 
   const { theme } = useTheme();
 
@@ -111,7 +111,6 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
           setIsSaving(true);
           // Reset states when fetching new note
           setNewTitle('');
-          setCurrentContent('');
           setContentArray(null);
           setEditedContentArray(undefined);
 
@@ -134,10 +133,6 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     // Reset initialization flag when noteid changes
     hasInitialized.current = false;
   }, [noteid]);
-
-  const handleContentChange = (newContent: string) => {
-    setCurrentContent(newContent);
-  };
 
   /**
    * Creates new content in the note at a specified index.
@@ -168,19 +163,12 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
    * @param {string} currentContent - The current content of the note.
    */
   const handleSave = (newTitle: string, currentContent: string) => {
-    // console.log('handleSave called with:', { newTitle, currentContent });
-    // console.log('Current note state:', selectedNote);
-
     // Always save when content is different (including style changes)
     const contentChanged = currentContent !== selectedNote?.content;
     const titleChanged = newTitle !== selectedNote?.title;
 
-    if (!contentChanged && !titleChanged) {
-      // console.log('No changes detected, skipping save');
-      return;
-    }
+    if (!contentChanged && !titleChanged) return;
 
-    // console.log('Changes detected:', { contentChanged, titleChanged });
     setIsSaving(true);
     setIsProcessing(true);
 
@@ -199,7 +187,6 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
           content: currentContent,
         });
         setNewTitle(payload.title);
-        setNewContent(payload.content);
         setIsProcessing(false);
 
         window.dispatchEvent(new Event('refetchNotes'));
@@ -229,7 +216,6 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     // Only resync when the active note changes and we're NOT editing
     if (!isEdit) {
       setNewTitle(selectedNote.title ?? '');
-      setCurrentContent(selectedNote.content ?? '');
       setContentArray(selectedNote.content?.match(regex) ?? []);
       lastSavedTitleRef.current = selectedNote.title || 'Untitled Note';
       setIsProcessing(false);
@@ -291,7 +277,10 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                         ? NewTitle.trim()
                         : 'Untitled Note';
                     if (title !== lastSavedTitleRef.current) {
-                      handleSave(title, currentContent || '');
+                      const currentContent = currentContentRef.current
+                        ? currentContentRef.current()
+                        : selectedNote?.content || '';
+                      handleSave(title, currentContent);
                       lastSavedTitleRef.current = title;
                     }
                     setIsEdit(false);
@@ -314,7 +303,10 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                         ? e.target.value.trim()
                         : 'Untitled Note';
                     if (title !== lastSavedTitleRef.current) {
-                      handleSave(title, currentContent || '');
+                      const currentContent = currentContentRef.current
+                        ? currentContentRef.current()
+                        : selectedNote?.content || '';
+                      handleSave(title, currentContent);
                       lastSavedTitleRef.current = title;
                     }
                     setIsEdit(false);
@@ -450,8 +442,10 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                       pathname={pathname}
                       noteId={noteid}
                       authToken={salinaToken.access_token}
-                      handleContentChange={handleContentChange}
                       selectedNoteTitle={NewTitle}
+                      onContentChange={(getCurrentContentFn) => {
+                        currentContentRef.current = getCurrentContentFn;
+                      }}
                     />
                   )}
                   {!contentArray && (
@@ -486,7 +480,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
           setAddMyFilesModalOpen(open);
         }}
       >
-        <DialogContent className="max-h-[90vh] max-w-6xl border-stroke-card px-0 pb-0">
+        <DialogContent className="max-h-[90vh] max-w-6xl border-none px-0 pb-0">
           <AddMyFilesModal />
         </DialogContent>
       </Dialog>

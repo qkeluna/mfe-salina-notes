@@ -307,7 +307,16 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
               variant="ghost"
               size="sm"
               className="flex h-8 w-8 items-center justify-center p-0 hover:bg-transparent hover:text-text-paragraph"
-              onClick={() => setAddMyFilesModalOpen(false)}
+              onClick={() => {
+                setAddMyFilesModalOpen(false);
+                setSearchParams(
+                  (prevParams) => {
+                    prevParams.delete('fid');
+                    return prevParams;
+                  },
+                  { replace: true },
+                );
+              }}
             >
               <Icon.Close className="h-4 w-4" />
             </Button>
@@ -355,9 +364,9 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
             <div className="flex items-center gap-3">
               <Button
                 variant="ghost"
-                icon={<Icon.Back className="h-4 w-4" />} // <ArrowDownHalfTriangle className="w-[1.3rem] rotate-90" />
+                icon={<Icon.Back className="size-4" />} // <ArrowDownHalfTriangle className="w-[1.3rem] rotate-90" />
                 id="my-files-modal-back-button"
-                className=""
+                className="-ml-[14px] text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
                 size="sm"
                 onClick={() => {
                   setSearchParams(
@@ -369,7 +378,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
                   );
                 }}
               />
-              <p className="max-w-[20rem] cursor-default truncate bg-red-500/0 text-lg font-semibold">
+              <p className="max-w-[20rem] cursor-default truncate text-lg font-semibold text-text-paragraph">
                 {folder.folderName}
               </p>
             </div>
@@ -387,7 +396,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
       </div>
 
       {selectedFiles.length > 0 && (
-        <div className="fixed bottom-0 z-50 flex w-full justify-between rounded border-t border-stroke-card bg-header-card px-8 py-4 text-text-paragraph">
+        <div className="fixed bottom-[-1px] z-[999] flex w-full justify-between rounded border-t border-stroke-card bg-header-card px-8 py-4 text-text-paragraph">
           <div className="flex items-center gap-2 font-semibold">
             <button onClick={() => setSelectedFiles([])}>
               <Icon.Close className="size-4" />
@@ -401,7 +410,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
             <Button
               size="sm"
               variant="outline"
-              className="bg-card-button text-sm text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
+              className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
               onClick={() => setSelectedFiles([])}
             >
               Cancel

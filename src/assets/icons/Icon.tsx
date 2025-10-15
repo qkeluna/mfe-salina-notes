@@ -5,6 +5,8 @@ import Back from './Back';
 import PlusIcon from './Plus';
 import Trash from './Trash';
 import CheckCircle from './CheckCircle';
+import Download from './Download';
+import FullscreenIcon from './FullscreenIcon';
 
 const Icon = {
   SortIcon,
@@ -14,6 +16,8 @@ const Icon = {
   PlusIcon,
   Trash,
   CheckCircle,
+  Download,
+  FullscreenIcon,
 };
 
 export default Icon;

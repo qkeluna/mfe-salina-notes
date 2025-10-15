@@ -6,7 +6,6 @@ import { GetFilesPayload } from '@/lib/typings/IFile';
 import { cn } from '@/lib/utils';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useFolderStore } from '@/zustand/stores/folderStore';
-import { useMainStore } from '@/zustand/stores/mainStore';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { useEffect, useMemo } from 'react';
 import { useInView } from 'react-intersection-observer';
@@ -17,11 +16,11 @@ import SingleFile from './SingleFile';
 import FilesLoader from './loaders/FilesLoader';
 
 const FolderView = () => {
-  const { modalConfig } = useMainStore(['modalConfig']);
+  // const { modalConfig } = useMainStore(['modalConfig']);
   const { getFolders } = useFolderService();
   const { folderIdPath } = useParams();
-  const { setFolder, folder } = useFolderStore();
-  const { setSingleFile, singleFile, isListLayout } = useFileStore();
+  const { setFolder } = useFolderStore();
+  const { setSingleFile, isListLayout } = useFileStore();
   const { addMyFilesModalOpen } = useMyFilesStore();
   const { getInifiniteFiles } = useFileServices();
   const [searchParams] = useSearchParams();
@@ -67,6 +66,7 @@ const FolderView = () => {
       platform: 'unified',
       file_name: fileNameSort!,
       file_type: fileTypeSort!,
+      ...(fid && { folder_id: fid }),
     },
     isEnabled: !!foldersData?.data[0]._id,
     staleTime: 0,
@@ -77,7 +77,9 @@ const FolderView = () => {
 
     const data = infiniteFiles.pages.flatMap((queryPage) => queryPage.data);
 
-    return data;
+    return data.filter(
+      (file) => file.file_type === 'pdf' && file.is_default === false,
+    );
   }, [infiniteFiles]);
 
   const getNextFiles = useMemo(() => {
@@ -112,16 +114,16 @@ const FolderView = () => {
     setSingleFile({ hasFiles: false });
   }, [getFilesData]);
 
-  useEffect(() => {
-    if (!folder.folderName && foldersData?.data[0]?.folder_name) {
-      setFolder({ folderName: foldersData.data[0].folder_name });
-    }
-  }, [
-    modalConfig.modalOpen,
-    foldersData,
-    singleFile.isOpenModal,
-    folder.isOpenModal,
-  ]);
+  // useEffect(() => {
+  //   if (!folder.folderName && foldersData?.data[0]?.folder_name) {
+  //     setFolder({ folderName: foldersData.data[0].folder_name });
+  //   }
+  // }, [
+  //   modalConfig.modalOpen,
+  //   foldersData,
+  //   singleFile.isOpenModal,
+  //   folder.isOpenModal,
+  // ]);
 
   if (getFilesLoading || (isRefecthingFiles && !isFetchingNextPage)) {
     if (isListLayout) {
@@ -158,7 +160,7 @@ const FolderView = () => {
 
   if (!getFilesData?.length && !isFolderDataLoading) {
     return (
-      <div className="ltter flex h-[10rem] items-center justify-center bg-red-600/0 text-[1.1rem]">
+      <div className="flex h-[10rem] items-center justify-center text-[1.1rem] text-text-paragraph">
         Empty Folder
       </div>
     );
