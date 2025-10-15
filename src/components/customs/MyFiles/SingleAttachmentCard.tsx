@@ -113,7 +113,7 @@ const SingleAttachmentCard = ({
             className="flex w-full items-center rounded-lg bg-single-file p-4 transition-all duration-200 hover:shadow-shadowSubtle"
           >
             <div className="flex w-full items-center justify-between">
-              <div className="flex items-start justify-between gap-1">
+              <div className="flex min-w-0 flex-1 items-start justify-between gap-1">
                 {/* File Icon and Info */}
                 <div className="flex min-w-0 flex-1 items-start gap-3">
                   <div className="min-w-0 flex-1">
