@@ -163,12 +163,12 @@
     --color-message-bar-main: 48 50 53;
     --color-accent-main: var(--color-brand-primary);
     --color-user-chat: 57 57 55;
-    --color-card-main: 57 57 55;
+    --color-card-main: 47 47 47 ; /* 57 57 55*/
     --color-input-and-foreground-main: 43 42 39;
     --color-input-custom-textarea: 43 42 39;
     --color-nav-main: 32 32 32;
     --color-language-dropdown-nav: 57 57 55;
-    --color-single-folder: 57 57 55;
+    --color-single-folder: 47 47 47;
     --color-folder-main: 57 57 55;
     --color-code-block: 57 57 55;
     --color-skeleton-main: 50 50 48;

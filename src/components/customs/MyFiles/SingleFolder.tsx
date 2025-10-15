@@ -26,9 +26,16 @@ const SingleFolder = ({
   const { addMyFilesModalOpen } = useMyFilesStore();
 
   const handleViewFolder = () => {
-    setFolder({ folderName: folder_name, folderId: _id });
+    setFolder({ folderName: folder_name });
     if (folder_type === 'notes' || folderType === 'notes') {
-      navigate(`${pathname}/folders/${_id}`);
+      // navigate(`${pathname}/folders/${_id}`);
+      setSearchParams(
+        (prev) => {
+          prev.set('fid', _id);
+          return prev;
+        },
+        { replace: true },
+      );
       setNotes([]);
       return;
     }
@@ -38,14 +45,19 @@ const SingleFolder = ({
   return (
     <div
       className={cn(
-        'flex cursor-pointer items-center justify-between rounded-lg bg-folder-main py-1 pl-4 duration-300 hover:bg-hover-dropdown',
+        'flex cursor-pointer items-center justify-between rounded-lg bg-single-folder py-1 pl-4 duration-300 hover:bg-hover-dropdown',
         addMyFilesModalOpen && 'py-2.5',
       )}
       onClick={() => {
         if (addMyFilesModalOpen) {
+          setFolder({ folderName: folder_name });
           setSearchParams(
             (prev) => {
               prev.set('fid', _id);
+              // prev.delete('rid');
+              // prev.delete('query');
+              // prev.delete('type');
+              // prev.delete('sort');
               return prev;
             },
             { replace: true },

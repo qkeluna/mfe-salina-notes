@@ -36,14 +36,6 @@ export const myFilesLang = {
       value: 'document',
     },
     {
-      label: 'Video',
-      value: 'video',
-    },
-    {
-      label: 'Audio',
-      value: 'audio',
-    },
-    {
       label: 'Folders',
       value: 'folders',
     },
