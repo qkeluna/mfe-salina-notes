@@ -5,10 +5,10 @@ import { uploadProgressService } from '@/dataServices/bebot/uploadProgress';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
 import { videoFiles } from '@/lib/static/myFiles/fileType';
-import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from 'react-query';
 import ProgressBar from '../ProgressBar/ProgressBar';
+import { useWebSocket } from '../Wrappers/WebsocketProvider';
 
 type FileProgressProps = {
   progress: number;
