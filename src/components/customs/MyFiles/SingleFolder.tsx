@@ -26,9 +26,16 @@ const SingleFolder = ({
   const { addMyFilesModalOpen } = useMyFilesStore();
 
   const handleViewFolder = () => {
-    setFolder({ folderName: folder_name, folderId: _id });
+    setFolder({ folderName: folder_name });
     if (folder_type === 'notes' || folderType === 'notes') {
-      navigate(`${pathname}/folders/${_id}`);
+      // navigate(`${pathname}/folders/${_id}`);
+      setSearchParams(
+        (prev) => {
+          prev.set('fid', _id);
+          return prev;
+        },
+        { replace: true },
+      );
       setNotes([]);
       return;
     }
@@ -43,9 +50,14 @@ const SingleFolder = ({
       )}
       onClick={() => {
         if (addMyFilesModalOpen) {
+          setFolder({ folderName: folder_name });
           setSearchParams(
             (prev) => {
               prev.set('fid', _id);
+              // prev.delete('rid');
+              // prev.delete('query');
+              // prev.delete('type');
+              // prev.delete('sort');
               return prev;
             },
             { replace: true },

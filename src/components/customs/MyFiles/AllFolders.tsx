@@ -223,7 +223,7 @@ const AllFolders = ({ folderType, isModal }: AllFoldersType) => {
             variant="ghost"
             className="mt-4 px-1.5 transition-all duration-500"
           >
-            <span className="flex items-center gap-1">
+            <span className="flex items-center gap-1 text-text-paragraph">
               {isShowless ? 'Show less' : 'Show more'}
               {isShowless ? (
                 <MdKeyboardArrowUp size={15} />
