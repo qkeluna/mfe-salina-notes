@@ -10,8 +10,6 @@ import {
 } from '@/components/ui/alert-dialog';
 // import { ReactPlugin } from '@stagewise-plugins/react';
 // import { StagewiseToolbar } from '@stagewise/toolbar-react';
-import axios from 'axios';
-import { useCallback, useEffect } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './App.css';
@@ -19,13 +17,11 @@ import { Modal } from './components/customs/Wrappers';
 import { Button } from './components/ui';
 import { useTheme } from './components/ui/theme-provider';
 import { chatLang } from './lib/lang/chatLang';
-import { IIPInfoResponse } from './lib/typings/IGeolocation';
 import { cn } from './lib/utils';
 import Provider from './Provider';
 import { PrivateRoutes } from './routes';
 import { AUTH_ROUTES } from './routings/publicRoutes';
 import { useAuthStore } from './zustand/stores/authStore';
-import { useLogStore } from './zustand/stores/logStore';
 import { useMainStore } from './zustand/stores/mainStore';
 // import { shareStore } from './zustand/stores/shareStore';
 
@@ -62,26 +58,6 @@ const App = () => {
     }
     return <PrivateRoutes />;
   };
-  const { logsParameter, setLogsParameter } = useLogStore();
-
-  const fetchData = useCallback(async () => {
-    try {
-      await axios
-        .get<IIPInfoResponse>('https://ipapi.co/json/')
-        .then((response) => {
-          setLogsParameter(response.data);
-        });
-    } catch (error: any) {
-      // eslint-disable-next-line no-console
-      console.error(error);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!logsParameter) {
-      fetchData();
-    }
-  }, [logsParameter]);
 
   if (!user.token && !user._id) {
     window.location.href = AUTH_ROUTES.LOGIN;
