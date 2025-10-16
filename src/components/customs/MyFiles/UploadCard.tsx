@@ -5,6 +5,7 @@
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
+import { useTheme } from '@/components/ui/theme-provider';
 import { toast } from '@/components/ui/use-toast';
 import { projectHistoryService } from '@/dataServices/bebot/project';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
@@ -30,8 +31,6 @@ import { IProject } from '@/lib/typings/IProject';
 import { ITranscribeSchema } from '@/lib/typings/ISalina';
 import { IPart, LinkProps, UploadedFileProps } from '@/lib/typings/IUpload';
 import { cn, getFileExtension } from '@/lib/utils';
-import { useTheme } from '@/components/ui/theme-provider';
-import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useLogStore } from '@/zustand/stores/logStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -47,6 +46,7 @@ import ProgressBar from '../ProgressBar/ProgressBar';
 import ActivityCardProgress from '../Sidebar/ActivitySidebar/ActivityCardProgress';
 import { ActivityFileCardLoadingLogo } from '../Sidebar/ActivitySidebar/ActivityUploadLoadingLogo';
 import { TooltipWrapper } from '../Wrappers';
+import { useWebSocket } from '../Wrappers/WebsocketProvider';
 
 type RedirectPath = {
   path: string;

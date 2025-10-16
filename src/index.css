@@ -105,6 +105,7 @@
     --color-header-search: var(--color-neutral-white);
     --color-single-file: var(--color-neutral-card);
     --color-add-reference-button: var(--color-text-paragraph);
+    --color-audio-visualizer: var(--color-neutral-white);
 
     /* icon */
     --color-icon-main: 1 1 11;
@@ -192,6 +193,7 @@
     --color-input-field: 38 38 38; /* 32 32 32 */ 
     --color-folder-main: 57 57 55;
     --color-single-file: 47 47 47;
+    --color-audio-visualizer: 58 58 58;
 
     /* icon */
     --color-icon-main: 255 255 255;

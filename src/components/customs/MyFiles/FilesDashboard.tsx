@@ -20,9 +20,6 @@ const FilesDashboard = ({ isModal }: FilesDashboardProps) => {
 
   useEffect(() => {
     return () => {
-      // if (pathname !== '/files') {
-      //   console.log('clear upload');
-      // }
       clearUploadToApp();
     };
   }, []);

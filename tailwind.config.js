@@ -144,6 +144,8 @@ module.exports = {
         'single-file': 'rgb(var(--color-single-file) / <alpha-value>)',
         'add-reference-button':
           'rgb(var(--color-add-reference-button) / <alpha-value>)',
+        'audio-visualizer':
+          'rgb(var(--color-audio-visualizer) / <alpha-value>)',
 
         // icon
         'icon-main': 'rgb(var(--color-icon-main) / <alpha-value>)',

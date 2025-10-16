@@ -18,8 +18,9 @@ import { useMutation } from 'react-query';
 import ActiveNoteCard from '../Notes/ActiveNoteCard';
 import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 // import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
-import Heading from '../Typography/Heading';
 import CustomPDFToolbar from '../PdfViewer/CustomPDFToolbar';
+import Heading from '../Typography/Heading';
+import VideoUploadPlayer from '../Video/VideoUploadPlayer';
 // import WorknoteViewer from './WorknoteViewer';
 
 // Union type for selected item - can be either a file or note
@@ -143,9 +144,9 @@ const SelectedFileModal = ({ selectedItem }: Props) => {
       return <SkeletonComponent height="100%" width="100%" />;
     }
 
-    // if (loadedVideoId === selectedItem.process_id) {
-    //   return <VideoUploadPlayer key={selectedItem.process_id} />;
-    // }
+    if (loadedVideoId === selectedItem.process_id) {
+      return <VideoUploadPlayer key={selectedItem.process_id} />;
+    }
 
     return <SkeletonComponent height="100%" width="100%" />;
   };
@@ -292,6 +293,7 @@ const SelectedFileModal = ({ selectedItem }: Props) => {
 
     loadVideoFile();
   }, [
+    selectedItem._id,
     isFile(selectedItem) ? selectedItem.process_id : null,
     isFile(selectedItem) ? selectedItem.file_type : null,
     loadedVideoId,
@@ -343,7 +345,10 @@ const SelectedFileModal = ({ selectedItem }: Props) => {
     <div className="flex w-full flex-col gap-4 p-4">
       {!displayInfo.isNote && (
         <>
-          <Heading level={4} className="max-w-[90%] text-xl font-semibold">
+          <Heading
+            level={4}
+            className="max-w-[90%] truncate text-xl font-semibold"
+          >
             {displayInfo.title}
           </Heading>
 
