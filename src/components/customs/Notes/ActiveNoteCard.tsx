@@ -47,7 +47,6 @@ import AddMyFilesModal from '../MyFiles/AddMyFilesModal';
 import SingleAttachmentCard from '../MyFiles/SingleAttachmentCard';
 import ActiveNoteCardSkeleton from '../Skeletons/ActiveNoteCardSkeleton';
 import BlockNoteContent from './BlockNoteContent';
-import ChatwithNotesModal from './ChatwithNotesModal';
 
 const ActiveNoteCard = ({ noteid, close }: any) => {
   const { selectedNote, setSelectedNote } = useNotesStore();
@@ -249,7 +248,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
           ) : (
             <>
               {/* Close button */}
-              <div className="flex flex-col items-end">
+              <div className="mb-[20px] flex flex-col items-end">
                 <div
                   className={cn(
                     'hover:cursor-pointer hover:bg-hover-main',
@@ -323,7 +322,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                     }
                   >
                     <div className="flex flex-row items-center gap-2">
-                      <ChatwithNotesModal notedIdProp={noteid} />
+                      {/* <ChatwithNotesModal notedIdProp={noteid} /> */}
                       <DropdownMenu
                         open={isDropdownOpen}
                         onOpenChange={setIsDropdownOpen}
@@ -382,7 +381,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               </div>
 
               {/* Note content and image */}
-              <div className="mb-2 mt-2 flex items-center justify-center">
+              <div className="flex items-center justify-center">
                 {/* Handle media display logic */}
                 {(() => {
                   // Check if it's a YouTube note
