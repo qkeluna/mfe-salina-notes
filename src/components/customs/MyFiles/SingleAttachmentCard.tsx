@@ -94,6 +94,16 @@ const SingleAttachmentCard = ({
     }
   };
 
+  const getFileLabel = (fileObj: any) => {
+    if (fileObj.worknote_id != null) {
+      return 'Worknote';
+    }
+    if (fileObj.file_type === 'pdf') {
+      return 'Document';
+    }
+    return fileObj.file_type;
+  };
+
   if (!fileObjects || fileObjects.length === 0) {
     return null;
   }
@@ -129,12 +139,13 @@ const SingleAttachmentCard = ({
                       <span>•</span>
                       <span
                         className={
-                          fileObj.worknote_id != null ? '' : 'uppercase'
+                          fileObj.worknote_id != null ||
+                          fileObj.file_type === 'pdf'
+                            ? ''
+                            : 'uppercase'
                         }
                       >
-                        {fileObj.worknote_id != null
-                          ? 'Worknote'
-                          : fileObj.file_type}
+                        {getFileLabel(fileObj)}
                       </span>
                     </div>
                   </div>
