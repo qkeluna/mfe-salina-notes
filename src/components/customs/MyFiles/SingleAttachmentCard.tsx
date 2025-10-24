@@ -5,6 +5,7 @@ import { Button } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { toastLang } from '@/lib/lang/toastLang';
+import { videoFiles } from '@/lib/static/myFiles/fileType';
 import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
@@ -94,6 +95,12 @@ const SingleAttachmentCard = ({
     }
   };
 
+  const getDisplayFileType = (fileObj: any) => {
+    if (fileObj.worknote_id != null) return 'Worknote';
+    if (videoFiles.includes(fileObj.file_type!)) return fileObj.file_type;
+    return 'Document';
+  };
+
   if (!fileObjects || fileObjects.length === 0) {
     return null;
   }
@@ -127,14 +134,8 @@ const SingleAttachmentCard = ({
                     <div className="text-text-secondary mt-1 flex items-center gap-2 text-sm">
                       <span className="text-sm">Click to open</span>
                       <span>•</span>
-                      <span
-                        className={
-                          fileObj.worknote_id != null ? '' : 'uppercase'
-                        }
-                      >
-                        {fileObj.worknote_id != null
-                          ? 'Worknote'
-                          : fileObj.file_type}
+                      <span className="capitalize">
+                        {getDisplayFileType(fileObj)}
                       </span>
                     </div>
                   </div>
