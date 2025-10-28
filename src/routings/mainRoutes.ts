@@ -25,7 +25,7 @@ export const MAIN_ROUTES = {
   ACCOUNT_SETTINGS: '/account/settings',
   PRIVACY_POLICY: '/home/privacy-policy',
   TERMS_OF_SERVICE: '/home/terms-of-service',
-  RELEASE_NOTES: '/release-notes',
+  RELEASE_NOTES: '/home/release-notes',
   CREDITS: '/account/credits',
   AGENTS: {
     MY_AGENTS: '/my-agents',

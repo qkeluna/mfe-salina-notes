@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ellipseText } from '@/lib/helpers/ellipseText';
 import { getUserAvatar } from '@/lib/helpers/getUserAvatar';
+import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMemo } from 'react';
@@ -52,14 +53,14 @@ export const ProfileSidebarItem = () => {
         window.location.href = MAIN_ROUTES.ACCOUNT_SETTINGS;
       },
     },
-    {
-      key: '6',
-      label: 'Credits',
-      className: 'hover:bg-hover-home-dropdown p-2 cursor-pointer',
-      onClick: () => {
-        window.location.href = MAIN_ROUTES.CREDITS;
-      },
-    },
+    // {
+    //   key: '6',
+    //   label: 'Credits',
+    //   className: 'hover:bg-hover-home-dropdown p-2 cursor-pointer',
+    //   onClick: () => {
+    //     window.location.href = MAIN_ROUTES.CREDITS;
+    //   },
+    // },
     {
       key: '3',
       label: 'Release Notes',
@@ -107,7 +108,11 @@ export const ProfileSidebarItem = () => {
               e.stopPropagation();
               item.onClick?.();
             }}
-            className="cursor-pointer hover:bg-hover-home-dropdown"
+            className={cn(
+              'cursor-pointer hover:bg-hover-home-dropdown',
+              item.key === '5' &&
+                'cursor-default hover:bg-transparent focus:bg-transparent',
+            )}
             key={item.key}
           >
             {item.label}
