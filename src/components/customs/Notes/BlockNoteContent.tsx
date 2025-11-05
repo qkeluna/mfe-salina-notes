@@ -7,25 +7,26 @@ import { chatExtensionService } from '@/dataServices/salina/chatExtension';
 import { cn } from '@/lib/utils';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 // import { debounce } from 'lodash';
+import VideoPlaylist from '@/assets/icons/VideoPlaylist';
 import { toast } from '@/components/ui/use-toast';
-import { CONFIG } from '@/config/config';
-import { toastLang } from '@/lib/lang/toastLang';
 import '@/styles/SkeletonLoader.css';
+import { BlockNoteSchema, defaultBlockSpecs } from '@blocknote/core';
 import '@blocknote/core/fonts/inter.css';
 import { BlockNoteView } from '@blocknote/mantine';
 import '@blocknote/mantine/style.css';
 import {
   AddBlockButton,
   DragHandleButton,
+  EmbedTab,
   FilePanel,
   FilePanelController,
   SideMenu,
   SideMenuController,
-  UploadTab,
   useCreateBlockNote,
 } from '@blocknote/react';
 import '@blocknote/react/style.css';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import NoteExplain from './NoteExplain';
 
@@ -71,50 +72,64 @@ const BlockNoteContent = ({
     left: number;
   } | null>(null);
 
+  // Disable the Audio block from the built-in schema
+  const schema = useMemo(() => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { audio, ...remainingBlockSpecs } = defaultBlockSpecs;
+    return BlockNoteSchema.create({
+      blockSpecs: {
+        // remainingBlockSpecs contains all the other blocks
+        ...remainingBlockSpecs,
+      },
+    });
+  }, []);
+
   const editor = useCreateBlockNote({
-    uploadFile: async (file: File) => {
-      setIsUploading(true);
-      setIsEmbedding(true);
+    schema,
+    // Upload functionality disabled - only Embed tab is available
+    // uploadFile: async (file: File) => {
+    //   setIsUploading(true);
+    //   setIsEmbedding(true);
 
-      try {
-        const body = new FormData();
-        body.append('file', file);
-        body.append('note_id', noteId); // <- required by backend
+    //   try {
+    //     const body = new FormData();
+    //     body.append('file', file);
+    //     body.append('note_id', noteId); // <- required by backend
 
-        const res = await fetch(`${CONFIG.BEBOT_API_URL_V2}/note/upload`, {
-          method: 'POST',
-          // NOTE: don't set Content-Type when sending FormData
-          headers: {
-            Authorization: `Bearer ${authToken}`,
-            Accept: 'application/json',
-          },
-          body,
-        });
+    //     const res = await fetch(`${CONFIG.BEBOT_API_URL_V2}/note/upload`, {
+    //       method: 'POST',
+    //       // NOTE: don't set Content-Type when sending FormData
+    //       headers: {
+    //         Authorization: `Bearer ${authToken}`,
+    //         Accept: 'application/json',
+    //       },
+    //       body,
+    //     });
 
-        // Handle non-2xx
-        if (!res.ok) {
-          const text = await res.text().catch(() => '');
-          throw new Error(
-            `Upload failed (${res.status}): ${text || res.statusText}`,
-          );
-        }
+    //     // Handle non-2xx
+    //     if (!res.ok) {
+    //       const text = await res.text().catch(() => '');
+    //       throw new Error(
+    //         `Upload failed (${res.status}): ${text || res.statusText}`,
+    //       );
+    //     }
 
-        const json = await res.json();
+    //     const json = await res.json();
 
-        // The response shape has changed - data is the direct URL string
-        const link: string = json?.data;
+    //     // The response shape has changed - data is the direct URL string
+    //     const link: string = json?.data;
 
-        if (!link) {
-          throw new Error('Upload succeeded but no URL returned in data');
-        }
+    //     if (!link) {
+    //       throw new Error('Upload succeeded but no URL returned in data');
+    //     }
 
-        // Return the direct link so BlockNote embeds it in the document
-        return link;
-      } finally {
-        setIsUploading(false);
-        // keep isEmbedding true until the user finishes drop/insert
-      }
-    },
+    //     // Return the direct link so BlockNote embeds it in the document
+    //     return link;
+    //   } finally {
+    //     setIsUploading(false);
+    //     // keep isEmbedding true until the user finishes drop/insert
+    //   }
+    // },
   });
 
   const serializeBlocks = (document: any) => {
@@ -172,6 +187,189 @@ const BlockNoteContent = ({
   };
 
   /**
+   * Check if a URL is a YouTube URL
+   */
+  const isYouTubeUrl = (url: string): boolean => {
+    try {
+      const urlObj = new URL(url);
+      const hostname = urlObj.hostname.toLowerCase();
+      return (
+        hostname.includes('youtube.com') ||
+        hostname.includes('youtu.be') ||
+        hostname.includes('m.youtube.com')
+      );
+    } catch {
+      return false;
+    }
+  };
+
+  /**
+   * Extract video ID from YouTube URL
+   */
+  const extractVideoId = (url: string): string | null => {
+    try {
+      const urlObj = new URL(url);
+      const hostname = urlObj.hostname.toLowerCase();
+
+      // Handle youtu.be short URLs
+      if (hostname.includes('youtu.be')) {
+        const match = urlObj.pathname.match(/\/([^/?]+)/);
+        return match ? match[1] : null;
+      }
+
+      // Handle youtube.com URLs
+      if (hostname.includes('youtube.com')) {
+        // Check for v= parameter
+        const vParam = urlObj.searchParams.get('v');
+        if (vParam) return vParam;
+
+        // Check for /shorts/ path
+        const shortsMatch = urlObj.pathname.match(/\/shorts\/([^/?]+)/);
+        if (shortsMatch) return shortsMatch[1];
+
+        // Check for /embed/ path
+        const embedMatch = urlObj.pathname.match(/\/embed\/([^/?]+)/);
+        if (embedMatch) return embedMatch[1];
+      }
+
+      return null;
+    } catch {
+      return null;
+    }
+  };
+
+  /**
+   * Get YouTube player proxy URL (or embed URL if proxy not available)
+   */
+  const getYouTubePlayerProxyUrl = (videoId: string): string => {
+    // we are in web app, so use standard YouTube embed URL
+    // return `${CONFIG.BEBOT_API_URL_V2}/youtube/proxy/${videoId}`;
+    return `https://www.youtube.com/embed/${videoId}`;
+  };
+
+  /**
+   * Convert video URL to embed URL for various platforms
+   */
+  const getEmbedUrl = (url: string): string => {
+    try {
+      // Clean up URL first
+      const cleanUrl = url.trim();
+
+      // Handle URLs that might already be embed URLs
+      if (
+        cleanUrl.includes('/embed/') ||
+        cleanUrl.includes('youtube.com/embed')
+      ) {
+        return cleanUrl;
+      }
+
+      const urlObj = new URL(cleanUrl);
+      const hostname = urlObj.hostname.toLowerCase();
+      const { pathname: urlPathname } = urlObj;
+
+      // YouTube - use embed URL
+      if (isYouTubeUrl(cleanUrl)) {
+        const videoId = extractVideoId(cleanUrl);
+        if (videoId) {
+          const embedUrl = getYouTubePlayerProxyUrl(videoId);
+          // Ensure we return a valid embed URL
+          if (embedUrl && embedUrl.includes('/embed/')) {
+            return embedUrl;
+          }
+        }
+        // If extraction failed, return original URL
+        return cleanUrl;
+      }
+
+      // Vimeo - supports various URL formats
+      if (hostname.includes('vimeo.com')) {
+        const vimeoMatch = urlPathname.match(/\/(\d+)/);
+        if (vimeoMatch) {
+          const [, id] = vimeoMatch;
+          if (id) {
+            return `https://player.vimeo.com/video/${id}`;
+          }
+        }
+        return url;
+      }
+
+      // Dailymotion
+      if (hostname.includes('dailymotion.com') || hostname.includes('dai.ly')) {
+        let videoId: string | null = null;
+
+        if (hostname.includes('dai.ly')) {
+          const [first] = urlPathname.substring(1).split('?');
+          videoId = first;
+        } else {
+          const match = urlPathname.match(/\/video\/([^/?]+)/);
+          if (match) {
+            const [, id] = match;
+            if (id) {
+              videoId = id;
+            }
+          }
+        }
+
+        if (videoId) {
+          return `https://www.dailymotion.com/embed/video/${videoId}`;
+        }
+        return url;
+      }
+
+      // Twitch - return original URL to trigger fallback button
+      if (hostname.includes('twitch.tv')) {
+        return url;
+      }
+
+      // Loom
+      if (hostname.includes('loom.com')) {
+        const loomMatch = urlPathname.match(/\/share\/([^/?]+)/);
+        if (loomMatch) {
+          const [, id] = loomMatch;
+          if (id) {
+            return `https://www.loom.com/embed/${id}`;
+          }
+        }
+        return url;
+      }
+
+      // Wistia
+      if (hostname.includes('wistia.com') || hostname.includes('wistia.net')) {
+        const wistiaMatch = urlPathname.match(/\/medias\/([^/?]+)/);
+        if (wistiaMatch) {
+          const [, id] = wistiaMatch;
+          if (id) {
+            return `https://fast.wistia.net/embed/iframe/${id}`;
+          }
+        }
+        return url;
+      }
+
+      // Vidyard
+      if (hostname.includes('vidyard.com')) {
+        const vidyardMatch = urlPathname.match(/\/(watch|embed)\/([^/?]+)/);
+        if (vidyardMatch) {
+          const [, , id] = vidyardMatch;
+          if (id) {
+            return `https://play.vidyard.com/${id}.html`;
+          }
+        }
+        return url;
+      }
+
+      // If the URL already appears to be an embed URL, return it as-is
+      if (url.includes('/embed/') || url.includes('/iframe/')) {
+        return url;
+      }
+
+      // For any other URL, try to use it directly
+      return url;
+    } catch (error) {
+      return url;
+    }
+  };
+
+  /**
    * Handles the Explain button functionality
    * Gets selected text and triggers explain feature with streaming
    */
@@ -190,41 +388,13 @@ const BlockNoteContent = ({
       }
 
       // Get selected text content
-      const selectedBlocks = selection.blocks
-        .map((blockId) => editor.getBlock(blockId))
-        .filter(Boolean);
-
-      if (selectedBlocks.length === 0) {
-        toast({
-          title: 'No Content Selected',
-          description: 'Please select some text content to explain.',
-          variant: 'destructive',
-          duration: 3000,
-        });
-        return;
-      }
-
-      // Extract text from selected blocks
-      let selectedText = '';
-      selectedBlocks.forEach((block) => {
-        if (block && block.content && Array.isArray(block.content)) {
-          // Extract text from content
-          const contentText = block.content
-            .map((content: any) => content.text || '')
-            .join('')
-            .trim();
-          if (contentText) {
-            selectedText += `${contentText} `;
-          }
-        }
-      });
-
-      selectedText = selectedText.trim();
+      const domSelection = window.getSelection();
+      const selectedText = domSelection?.toString().trim() || '';
 
       if (!selectedText) {
         toast({
-          title: 'No Text Found',
-          description: 'Please select text content to explain.',
+          title: 'No Content Selected',
+          description: 'Please select some text content to explain.',
           variant: 'destructive',
           duration: 3000,
         });
@@ -259,7 +429,6 @@ const BlockNoteContent = ({
           }
 
           // Fallback: Try to get the actual selection range for positioning if toolbar not found
-          const domSelection = window.getSelection();
           if (domSelection && domSelection.rangeCount > 0) {
             const range = domSelection.getRangeAt(0);
             const rect = range.getBoundingClientRect();
@@ -303,7 +472,6 @@ const BlockNoteContent = ({
       // This will cause BlockNote to hide the formatting toolbar automatically
       try {
         // Clear the browser selection first
-        const domSelection = window.getSelection();
         if (domSelection) {
           domSelection.removeAllRanges();
         }
@@ -821,91 +989,172 @@ const BlockNoteContent = ({
   };
 
   // Trigger download of file attachment when clicking on its block
+  // useEffect(() => {
+  //   const addDirectDownloadBehavior = () => {
+  //     const fileElements = document.querySelectorAll('div[data-url]');
+
+  //     fileElements.forEach((element) => {
+  //       const dataUrl = element.getAttribute('data-url');
+
+  //       if (dataUrl && !element.hasAttribute('data-direct-download')) {
+  //         element.setAttribute('data-direct-download', 'true');
+
+  //         element.addEventListener('click', async (e) => {
+  //           // Check if the click is on a side menu element or button
+  //           const target = e.target as HTMLElement;
+
+  //           // Skip if clicking on side menu elements, buttons, or their children
+  //           if (
+  //             target.closest('.bn-side-menu') ||
+  //             target.closest('[data-test="dragHandleMenu"]') ||
+  //             target.closest('[data-test="addBlockButton"]') ||
+  //             target.closest('button') ||
+  //             target.closest('.bn-drag-handle') ||
+  //             target.closest('.bn-add-block-button') ||
+  //             target.classList.contains('bn-button') ||
+  //             target.closest('.bn-button')
+  //           ) {
+  //             return;
+  //           }
+
+  //           // Prevent the default menu from appearing only for file content clicks
+  //           e.preventDefault();
+  //           e.stopPropagation();
+
+  //           try {
+  //             const response = await fetch(dataUrl, {
+  //               headers: {
+  //                 Authorization: `Bearer ${authToken}`,
+  //               },
+  //             });
+
+  //             if (!response.ok) {
+  //               throw new Error(`Failed to fetch file: ${response.statusText}`);
+  //             }
+
+  //             // Get the blob data
+  //             const blob = await response.blob();
+
+  //             // Extract filename from URL or use a default
+  //             const urlParts = dataUrl.split('/');
+  //             const filename = urlParts[urlParts.length - 1] || 'download';
+
+  //             // Create object URL and trigger download
+  //             const objectUrl = URL.createObjectURL(blob);
+  //             const link = document.createElement('a');
+  //             link.href = objectUrl;
+  //             link.download = filename;
+  //             link.style.display = 'none';
+
+  //             document.body.appendChild(link);
+  //             link.click();
+  //             document.body.removeChild(link);
+
+  //             // Clean up the object URL
+  //             URL.revokeObjectURL(objectUrl);
+  //             toast({
+  //               title: toastLang.success,
+  //               description:
+  //                 'The file was successfully downloaded to your device.',
+  //               variant: 'success',
+  //               duration: 3000,
+  //             });
+  //           } catch (error) {
+  //             // Fallback to opening in new tab if download fails
+  //             // window.open(dataUrl, '_blank');
+  //           }
+  //         });
+  //       }
+  //     });
+  //   };
+
+  //   // Add behavior on mount and when content changes
+  //   addDirectDownloadBehavior();
+
+  //   // Use MutationObserver to detect when new file blocks are added
+  //   const observer = new MutationObserver(() => {
+  //     addDirectDownloadBehavior();
+  //   });
+
+  //   const editorContainer = document.querySelector('.bn-container');
+  //   if (editorContainer) {
+  //     observer.observe(editorContainer, {
+  //       childList: true,
+  //       subtree: true,
+  //     });
+  //   }
+
+  //   return () => {
+  //     observer.disconnect();
+  //   };
+  // }, [editor, authToken]);
+
+  // Open file when clicking on bn-file-name-with-icon
   useEffect(() => {
-    const addDirectDownloadBehavior = () => {
-      const fileElements = document.querySelectorAll('div[data-url]');
+    const addFileClickBehavior = () => {
+      const fileElements = document.querySelectorAll('.bn-file-name-with-icon');
 
       fileElements.forEach((element) => {
-        const dataUrl = element.getAttribute('data-url');
-
-        if (dataUrl && !element.hasAttribute('data-direct-download')) {
-          element.setAttribute('data-direct-download', 'true');
-
-          element.addEventListener('click', async (e) => {
-            // Check if the click is on a side menu element or button
-            const target = e.target as HTMLElement;
-
-            // Skip if clicking on side menu elements, buttons, or their children
-            if (
-              target.closest('.bn-side-menu') ||
-              target.closest('[data-test="dragHandleMenu"]') ||
-              target.closest('[data-test="addBlockButton"]') ||
-              target.closest('button') ||
-              target.closest('.bn-drag-handle') ||
-              target.closest('.bn-add-block-button') ||
-              target.classList.contains('bn-button') ||
-              target.closest('.bn-button')
-            ) {
-              return;
-            }
-
-            // Prevent the default menu from appearing only for file content clicks
-            e.preventDefault();
-            e.stopPropagation();
-
-            try {
-              const response = await fetch(dataUrl, {
-                headers: {
-                  Authorization: `Bearer ${authToken}`,
-                },
-              });
-
-              if (!response.ok) {
-                throw new Error(`Failed to fetch file: ${response.statusText}`);
-              }
-
-              // Get the blob data
-              const blob = await response.blob();
-
-              // Extract filename from URL or use a default
-              const urlParts = dataUrl.split('/');
-              const filename = urlParts[urlParts.length - 1] || 'download';
-
-              // Create object URL and trigger download
-              const objectUrl = URL.createObjectURL(blob);
-              const link = document.createElement('a');
-              link.href = objectUrl;
-              link.download = filename;
-              link.style.display = 'none';
-
-              document.body.appendChild(link);
-              link.click();
-              document.body.removeChild(link);
-
-              // Clean up the object URL
-              URL.revokeObjectURL(objectUrl);
-              toast({
-                title: toastLang.success,
-                description:
-                  'The file was successfully downloaded to your device.',
-                variant: 'success',
-                duration: 3000,
-              });
-            } catch (error) {
-              // Fallback to opening in new tab if download fails
-              window.open(dataUrl, '_blank');
-            }
-          });
+        if (element.hasAttribute('data-file-click-handler')) {
+          return; // Already has handler
         }
+
+        element.setAttribute('data-file-click-handler', 'true');
+
+        element.addEventListener('click', async (e) => {
+          // Check if the click is on a side menu element or button
+          const target = e.target as HTMLElement;
+
+          // Skip if clicking on side menu elements, buttons, or their children
+          if (
+            target.closest('.bn-side-menu') ||
+            target.closest('[data-test="dragHandleMenu"]') ||
+            target.closest('[data-test="addBlockButton"]') ||
+            target.closest('button') ||
+            target.closest('.bn-drag-handle') ||
+            target.closest('.bn-add-block-button') ||
+            target.classList.contains('bn-button') ||
+            target.closest('.bn-button')
+          ) {
+            return;
+          }
+
+          // Prevent the default menu from appearing
+          e.preventDefault();
+          e.stopPropagation();
+
+          // Find the file URL - check the element itself or its parent
+          let fileUrl =
+            element.getAttribute('data-url') ||
+            (element.closest('[data-url]') as HTMLElement)?.getAttribute(
+              'data-url',
+            );
+
+          if (!fileUrl) {
+            // Try to find URL in parent block
+            const parentBlock = element.closest('[data-id]');
+            if (parentBlock) {
+              const blockData = parentBlock.getAttribute('data-url');
+              if (blockData) {
+                fileUrl = blockData;
+              }
+            }
+          }
+
+          if (fileUrl) {
+            // Open file in new tab
+            window.open(fileUrl, '_blank');
+          }
+        });
       });
     };
 
     // Add behavior on mount and when content changes
-    addDirectDownloadBehavior();
+    addFileClickBehavior();
 
     // Use MutationObserver to detect when new file blocks are added
     const observer = new MutationObserver(() => {
-      addDirectDownloadBehavior();
+      addFileClickBehavior();
     });
 
     const editorContainer = document.querySelector('.bn-container');
@@ -919,7 +1168,449 @@ const BlockNoteContent = ({
     return () => {
       observer.disconnect();
     };
-  }, [editor, authToken]);
+  }, [editor]);
+
+  // Replace video blocks with iframe embeds or fallback button
+  useEffect(() => {
+    const container = document.querySelector('.bn-container') as HTMLElement;
+    if (!container) return;
+
+    const replaceVideoBlocks = () => {
+      // Find all video blocks - try multiple selectors
+      const videoBlocks = container.querySelectorAll(
+        '.bn-block-content[data-content-type="video"], [data-content-type="video"], .bn-block[data-content-type="video"]',
+      );
+
+      videoBlocks.forEach((videoBlock) => {
+        // Skip if already replaced with iframe or button
+        if (
+          videoBlock.querySelector('iframe') ||
+          videoBlock.querySelector('.video-fallback-button')
+        ) {
+          return;
+        }
+
+        // Try multiple ways to find the video URL
+        // BlockNote stores video URLs in various places - try all of them
+
+        // 1. Try data-url attribute on the video block itself
+        let videoUrl =
+          (videoBlock as HTMLElement).getAttribute('data-url') ||
+          videoBlock.querySelector('[data-url]')?.getAttribute('data-url');
+
+        // 2. Try src attribute (sometimes used for media)
+        if (!videoUrl) {
+          videoUrl =
+            videoBlock.querySelector('[src]')?.getAttribute('src') || '';
+        }
+
+        // 3. Try to get from anchor tag
+        if (!videoUrl) {
+          const linkElement = videoBlock.querySelector(
+            'a[href]',
+          ) as HTMLAnchorElement;
+          if (linkElement) {
+            videoUrl = linkElement.getAttribute('href') || linkElement.href;
+          }
+        }
+
+        // 4. Try any href attribute
+        if (!videoUrl) {
+          const hrefElement = videoBlock.querySelector('[href]');
+          if (hrefElement) {
+            videoUrl = hrefElement.getAttribute('href') || '';
+          }
+        }
+
+        // 5. Try to get from the block's data attributes or parent
+        if (!videoUrl) {
+          const parentBlock = videoBlock.closest('[data-id]');
+          if (parentBlock) {
+            videoUrl = parentBlock.getAttribute('data-url') || '';
+
+            // Also try to find URL in parent's children
+            if (!videoUrl) {
+              const parentLink = parentBlock.querySelector(
+                'a[href]',
+              ) as HTMLAnchorElement;
+              if (parentLink) {
+                videoUrl = parentLink.getAttribute('href') || parentLink.href;
+              }
+            }
+          }
+        }
+
+        // 6. Try to find URL in the block's content or text
+        if (!videoUrl) {
+          const textContent = videoBlock.textContent || '';
+          // Try to extract URL from text content (YouTube URLs)
+          const urlMatch = textContent.match(
+            /(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/.+/,
+          );
+          if (urlMatch) {
+            const [matchedUrl] = urlMatch;
+            videoUrl = matchedUrl;
+            // Make sure it starts with http:// or https://
+            if (!videoUrl.startsWith('http')) {
+              videoUrl = `https://${videoUrl}`;
+            }
+          }
+        }
+
+        // 7. Try to get from BlockNote's block structure via editor API
+        // This is a fallback - try to find the block in the editor and get its URL
+        if (!videoUrl) {
+          try {
+            const blockId =
+              videoBlock.getAttribute('data-id') ||
+              videoBlock.closest('[data-id]')?.getAttribute('data-id');
+            if (blockId) {
+              const block = editor.getBlock(blockId);
+              if (
+                block &&
+                block.type === 'video' &&
+                (block as any).props?.url
+              ) {
+                videoUrl = (block as any).props.url;
+              }
+            }
+          } catch (e) {
+            // Silently fail if we can't access editor API
+          }
+        }
+
+        if (!videoUrl) return;
+
+        // Clean up the URL (remove any trailing whitespace or invalid characters)
+        videoUrl = videoUrl.trim();
+
+        const embedUrl = getEmbedUrl(videoUrl);
+        const isYouTube = isYouTubeUrl(videoUrl);
+
+        // Find the video wrapper element - try multiple selectors
+        let visualMediaWrapper = videoBlock.querySelector(
+          '.bn-visual-media-wrapper',
+        ) as HTMLElement;
+
+        if (!visualMediaWrapper) {
+          // Try alternative selectors
+          visualMediaWrapper = videoBlock.querySelector(
+            '.bn-file-block-content-wrapper, .bn-block-content-wrapper, [class*="visual"], [class*="media"]',
+          ) as HTMLElement;
+        }
+
+        // If still not found, use the video block itself
+        if (!visualMediaWrapper) {
+          visualMediaWrapper = videoBlock as HTMLElement;
+        }
+
+        // Check if embed URL is a valid embed format
+        const isEmbedUrl =
+          embedUrl.includes('/embed/') ||
+          embedUrl.includes('/iframe/') ||
+          embedUrl.includes('player.') ||
+          embedUrl.includes('embed?') ||
+          embedUrl.includes('.html');
+
+        const shouldShowFallback = isYouTube
+          ? embedUrl === videoUrl && !embedUrl.includes('/embed/')
+          : embedUrl === videoUrl && !isEmbedUrl;
+
+        if (
+          shouldShowFallback &&
+          !(isYouTube && embedUrl.includes('/embed/'))
+        ) {
+          // Create fallback button container
+          const fallbackContainer = document.createElement('div');
+          fallbackContainer.className = 'video-fallback-container';
+          fallbackContainer.style.cssText = `
+            width: 100%;
+            padding: 24px;
+            background-color: #EAEAEA;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 7px;
+            margin: 16px 0;
+            box-sizing: border-box;
+            line-height: 0;
+            overflow: hidden;
+          `;
+
+          // Create button
+          const button = document.createElement('button');
+          button.className = 'video-fallback-button';
+          button.style.cssText = `
+            padding: 8px 12px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            border: none;
+            cursor: pointer;
+            background-color: #000000;
+            color: white;
+            transition: background-color 0.2s;
+          `;
+          button.addEventListener('mouseenter', () => {
+            button.style.backgroundColor = '#333333';
+          });
+          button.addEventListener('mouseleave', () => {
+            button.style.backgroundColor = '#000000';
+          });
+
+          // Create video playlist icon container
+          const iconContainer = document.createElement('div');
+          iconContainer.style.cssText =
+            'display: flex; align-items: center; padding-right: 2px;';
+          const iconRoot = createRoot(iconContainer);
+          iconRoot.render(
+            <VideoPlaylist width={18} height={18} stroke="white" />,
+          );
+
+          // Create text
+          const text = document.createElement('span');
+          text.textContent = 'Watch Video';
+          text.style.cssText = `
+            font-family: Inter, sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 22px;
+          `;
+
+          button.appendChild(iconContainer);
+          button.appendChild(text);
+
+          // Add click handler
+          button.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (videoUrl) {
+              window.open(videoUrl, '_blank', 'noopener,noreferrer');
+            }
+          });
+
+          fallbackContainer.appendChild(button);
+
+          // Replace the video element with fallback button
+          visualMediaWrapper.innerHTML = '';
+          visualMediaWrapper.appendChild(fallbackContainer);
+          visualMediaWrapper.style.width = '100%';
+          visualMediaWrapper.style.maxWidth = '100%';
+          visualMediaWrapper.style.display = 'block';
+          visualMediaWrapper.style.lineHeight = '0';
+          visualMediaWrapper.style.overflow = 'hidden';
+
+          // Also ensure parent containers are full width
+          const fileBlockWrapper = videoBlock.querySelector(
+            '.bn-file-block-content-wrapper',
+          ) as HTMLElement;
+          if (fileBlockWrapper) {
+            fileBlockWrapper.style.width = '100%';
+            fileBlockWrapper.style.maxWidth = '100%';
+          }
+
+          return;
+        }
+
+        // Create iframe element
+        const iframe = document.createElement('iframe');
+        iframe.src = embedUrl;
+        iframe.width = '100%';
+        // Make YouTube videos smaller with responsive sizing
+        if (isYouTube) {
+          iframe.style.maxWidth = '640px';
+          iframe.style.aspectRatio = '16/9';
+          iframe.style.width = '100%';
+          iframe.style.height = 'auto';
+          iframe.style.display = 'block';
+          iframe.style.margin = '0';
+          iframe.style.padding = '0';
+          iframe.style.border = 'none';
+          iframe.style.outline = 'none';
+          iframe.height = '360'; // 16:9 aspect ratio for 640px width
+        } else {
+          iframe.height = '600';
+          iframe.style.maxWidth = '100%';
+          iframe.style.display = 'block';
+          iframe.style.margin = '0';
+          iframe.style.padding = '0';
+          iframe.style.border = 'none';
+          iframe.style.outline = 'none';
+        }
+        iframe.frameBorder = '0';
+        iframe.allow =
+          'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        iframe.allowFullscreen = true;
+        iframe.style.borderRadius = '8px';
+        iframe.style.overflow = 'hidden';
+        iframe.setAttribute('scrolling', 'no');
+
+        // Helper function to create fallback button
+        const createFallbackButton = () => {
+          const fallbackContainer = document.createElement('div');
+          fallbackContainer.className = 'video-fallback-container';
+          fallbackContainer.style.cssText = `
+            width: 100%;
+            padding: 24px;
+            background-color: #EAEAEA;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 7px;
+            margin: 16px 0;
+            box-sizing: border-box;
+            line-height: 0;
+            overflow: hidden;
+          `;
+
+          const button = document.createElement('button');
+          button.className = 'video-fallback-button';
+          button.style.cssText = `
+            padding: 8px 12px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            border: none;
+            cursor: pointer;
+            background-color: #000000;
+            color: white;
+            transition: background-color 0.2s;
+          `;
+          button.addEventListener('mouseenter', () => {
+            button.style.backgroundColor = '#333333';
+          });
+          button.addEventListener('mouseleave', () => {
+            button.style.backgroundColor = '#000000';
+          });
+
+          // Create video playlist icon container
+          const iconContainer = document.createElement('div');
+          iconContainer.style.cssText =
+            'display: flex; align-items: center; padding-right: 2px;';
+          const iconRoot = createRoot(iconContainer);
+          iconRoot.render(
+            <VideoPlaylist width={16} height={16} stroke="white" />,
+          );
+
+          const text = document.createElement('span');
+          text.textContent = 'Watch on YouTube';
+          text.style.cssText = `
+            font-family: Inter, sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 22px;
+          `;
+
+          button.appendChild(iconContainer);
+          button.appendChild(text);
+          button.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (videoUrl) {
+              window.open(videoUrl, '_blank', 'noopener,noreferrer');
+            }
+          });
+
+          fallbackContainer.appendChild(button);
+          return fallbackContainer;
+        };
+
+        // Check if iframe loads successfully
+        let hasLoaded = false;
+        let fallbackShown = false;
+
+        const showFallback = () => {
+          if (!fallbackShown && iframe.parentElement === visualMediaWrapper) {
+            fallbackShown = true;
+            const fallbackContainer = createFallbackButton();
+            visualMediaWrapper.innerHTML = '';
+            visualMediaWrapper.appendChild(fallbackContainer);
+            visualMediaWrapper.style.lineHeight = '0';
+            visualMediaWrapper.style.overflow = 'hidden';
+          }
+        };
+
+        // Set a timeout to check if iframe loaded
+        const loadTimeout = setTimeout(() => {
+          if (
+            !hasLoaded &&
+            iframe.parentElement === visualMediaWrapper &&
+            !fallbackShown
+          ) {
+            showFallback();
+          }
+        }, 3000);
+
+        // Clear timeout if iframe loads successfully
+        iframe.onload = () => {
+          hasLoaded = true;
+          clearTimeout(loadTimeout);
+        };
+
+        iframe.onerror = () => {
+          if (!fallbackShown) {
+            showFallback();
+          }
+        };
+
+        // Replace the video element with iframe
+        visualMediaWrapper.innerHTML = '';
+
+        // For YouTube videos, wrap in a centered container
+        if (isYouTube) {
+          const youtubeContainer = document.createElement('div');
+          youtubeContainer.style.cssText = `
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            margin: 16px 0;
+            padding: 0;
+            line-height: 0;
+          `;
+          youtubeContainer.appendChild(iframe);
+          visualMediaWrapper.appendChild(youtubeContainer);
+        } else {
+          visualMediaWrapper.appendChild(iframe);
+        }
+
+        visualMediaWrapper.style.width = '100%';
+        visualMediaWrapper.style.maxWidth = '100%';
+        visualMediaWrapper.style.display = 'block';
+        visualMediaWrapper.style.lineHeight = '0';
+        visualMediaWrapper.style.overflow = 'hidden';
+
+        // Also ensure parent containers are full width
+        const fileBlockWrapper = videoBlock.querySelector(
+          '.bn-file-block-content-wrapper',
+        ) as HTMLElement;
+        if (fileBlockWrapper) {
+          fileBlockWrapper.style.width = '100%';
+          fileBlockWrapper.style.maxWidth = '100%';
+        }
+      });
+    };
+
+    // Initial replacement
+    replaceVideoBlocks();
+
+    // Watch for new video blocks being added
+    const observer = new MutationObserver(() => {
+      replaceVideoBlocks();
+    });
+
+    observer.observe(container, {
+      childList: true,
+      subtree: true,
+    });
+
+    // eslint-disable-next-line consistent-return
+    return function cleanup() {
+      observer.disconnect();
+    };
+  }, [editor]);
 
   // Add Explain button to the existing FormattingToolbar via DOM manipulation
   useEffect(() => {
@@ -1062,32 +1753,27 @@ const BlockNoteContent = ({
       >
         <FilePanelController
           filePanel={(props) => {
-            // Check if the block type is video, audio, or file
-            const isMediaBlock = ['video', 'audio', 'file'].includes(
+            // Check if the block type is video, file, or image
+            const isMediaBlock = ['video', 'file', 'image'].includes(
               props.block.type,
             );
 
             if (isMediaBlock) {
-              // For video, audio, and file blocks, only show Upload tab and hide Embed tab
+              // For video, file, and image blocks, only show Embed tab and hide Upload tab
               return (
                 <FilePanel
                   {...props}
                   tabs={[
                     {
-                      name: 'Upload',
-                      tabPanel: (
-                        <UploadTab
-                          block={props.block}
-                          setLoading={() => {}} // Placeholder for loading state
-                        />
-                      ),
+                      name: 'Embed',
+                      tabPanel: <EmbedTab block={props.block} />,
                     },
                   ]}
                 />
               );
             }
 
-            // For other blocks (like images), show the default file panel with all tabs
+            // For other blocks, show the default file panel with all tabs
             return <FilePanel {...props} />;
           }}
         />
