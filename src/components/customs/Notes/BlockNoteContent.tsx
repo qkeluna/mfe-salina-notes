@@ -388,41 +388,13 @@ const BlockNoteContent = ({
       }
 
       // Get selected text content
-      const selectedBlocks = selection.blocks
-        .map((blockId) => editor.getBlock(blockId))
-        .filter(Boolean);
-
-      if (selectedBlocks.length === 0) {
-        toast({
-          title: 'No Content Selected',
-          description: 'Please select some text content to explain.',
-          variant: 'destructive',
-          duration: 3000,
-        });
-        return;
-      }
-
-      // Extract text from selected blocks
-      let selectedText = '';
-      selectedBlocks.forEach((block) => {
-        if (block && block.content && Array.isArray(block.content)) {
-          // Extract text from content
-          const contentText = block.content
-            .map((content: any) => content.text || '')
-            .join('')
-            .trim();
-          if (contentText) {
-            selectedText += `${contentText} `;
-          }
-        }
-      });
-
-      selectedText = selectedText.trim();
+      const domSelection = window.getSelection();
+      const selectedText = domSelection?.toString().trim() || '';
 
       if (!selectedText) {
         toast({
-          title: 'No Text Found',
-          description: 'Please select text content to explain.',
+          title: 'No Content Selected',
+          description: 'Please select some text content to explain.',
           variant: 'destructive',
           duration: 3000,
         });
@@ -457,7 +429,6 @@ const BlockNoteContent = ({
           }
 
           // Fallback: Try to get the actual selection range for positioning if toolbar not found
-          const domSelection = window.getSelection();
           if (domSelection && domSelection.rangeCount > 0) {
             const range = domSelection.getRangeAt(0);
             const rect = range.getBoundingClientRect();
@@ -501,7 +472,6 @@ const BlockNoteContent = ({
       // This will cause BlockNote to hide the formatting toolbar automatically
       try {
         // Clear the browser selection first
-        const domSelection = window.getSelection();
         if (domSelection) {
           domSelection.removeAllRanges();
         }
