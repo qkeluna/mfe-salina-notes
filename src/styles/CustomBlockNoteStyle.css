@@ -82,6 +82,33 @@
   padding-inline: 24px !important;
 }
 
+/* Hide download button in file block formatting toolbar */
+.bn-block-content[data-content-type='file']
+  ~ .bn-formatting-toolbar
+  button[aria-label*='download' i],
+.bn-block-content[data-content-type='file']
+  ~ .bn-formatting-toolbar
+  button[aria-label*='Download'],
+.bn-block-content[data-content-type='file']
+  ~ .bn-formatting-toolbar
+  button:has(svg path[d*='M12 15']),
+.bn-block-content[data-content-type='file']
+  ~ .bn-formatting-toolbar
+  button:has(svg path[d*='M16 18']),
+.bn-block-content[data-content-type='file']
+  ~ .bn-formatting-toolbar
+  button:last-child,
+.bn-block-content[data-content-type='file']
+  ~ .bn-formatting-toolbar
+  [data-testid*='download'],
+.bn-block-content[data-content-type='file']
+  ~ .bn-formatting-toolbar
+  [data-testid*='Download'],
+.bn-formatting-toolbar button[aria-label*='download' i],
+.bn-formatting-toolbar button[aria-label*='Download'] {
+  display: none !important;
+}
+
 /* Define background colors using BlockNote theme variables */
 [data-background-color='orange'] {
   --block-bg-color: var(--bn-colors-highlights-orange-background);
@@ -150,4 +177,38 @@
 body:has(.mantine-Menu-dropdown) .bn-table-handle,
 .mantine-Menu-dropdown ~ .bn-table-handle {
   opacity: 0 !important;
+}
+
+/* YouTube video styling - make videos smaller and centered */
+[data-content-type='video'] iframe[src*='youtube.com/embed'] {
+  max-width: 640px !important;
+  aspect-ratio: 16/9 !important;
+  width: 100% !important;
+  height: auto !important;
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  outline: none !important;
+}
+
+/* Remove extra spacing from video containers */
+[data-content-type='video'] .bn-visual-media-wrapper,
+[data-content-type='video'] .bn-file-block-content-wrapper {
+  line-height: 0 !important;
+}
+
+[data-content-type='video'] .bn-visual-media-wrapper iframe,
+[data-content-type='video'] .bn-file-block-content-wrapper iframe {
+  line-height: 0 !important;
+}
+
+/* Remove extra spacing from fallback video containers */
+.video-fallback-container {
+  line-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.video-fallback-container button {
+  line-height: normal !important;
 }
